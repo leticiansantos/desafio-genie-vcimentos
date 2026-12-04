@@ -323,6 +323,16 @@ def traduzir_config(caminho):
         if isinstance(o, str) and path in campos and o.strip() and not (path in QUIZ and o in dados):
             cont[1] += 1
             t = cat.get(o)
+            # Install by company file: the text already carries the company name, while the catalog keeps the
+            # sector-pack form with markers. Look it up with the markers and put the real values back.
+            trocas = [(v, m) for v, m in ((EMP, "__EMPRESA__"), (cfg.get("empresa_curta", ""), "__EMPRESA_CURTA__"),
+                                          (cfg.get("canal_teams", ""), "__CANAL__")) if v and not v.startswith("__")]
+            if not t:
+                for v, m in sorted(trocas, key=lambda x: -len(x[0])):
+                    t = cat.get(o.replace(v, m))
+                    if t:
+                        t = {k: t[k].replace(m, v) for k in ("en", "es")}
+                        break
             if t:
                 cont[0] += 1
                 return {"pt": o, "en": t["en"], "es": t["es"]}

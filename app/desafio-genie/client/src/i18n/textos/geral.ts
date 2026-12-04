@@ -29,6 +29,7 @@ export const geral = secao({
     },
     tentarNovamente: 'Tentar de novo',
     fechar: 'Fechar',
+    wizard: { voltar: 'Voltar', proximo: 'Próximo', concluir: 'Concluir', passo: 'Passo {{atual}} de {{total}}' },
     emPreparacao: {
       titulo: 'O Desafio Genie está sendo preparado',
       texto: 'Os embaixadores estão terminando a configuração do programa. Volte em breve: o link continua o mesmo.',
@@ -62,6 +63,7 @@ export const geral = secao({
     },
     tentarNovamente: 'Try again',
     fechar: 'Close',
+    wizard: { voltar: 'Back', proximo: 'Next', concluir: 'Finish', passo: 'Step {{atual}} of {{total}}' },
     emPreparacao: {
       titulo: 'Desafio Genie is being prepared',
       texto: 'The ambassadors are finishing the program setup. Come back soon: the link stays the same.',
@@ -95,6 +97,7 @@ export const geral = secao({
     },
     tentarNovamente: 'Intentar de nuevo',
     fechar: 'Cerrar',
+    wizard: { voltar: 'Atrás', proximo: 'Siguiente', concluir: 'Terminar', passo: 'Paso {{atual}} de {{total}}' },
     emPreparacao: {
       titulo: 'El Desafio Genie se está preparando',
       texto: 'Los embajadores están terminando la configuración del programa. Vuelve pronto: el enlace sigue siendo el mismo.',
