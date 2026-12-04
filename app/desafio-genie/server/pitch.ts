@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Application, Request, Response } from 'express';
 import { chat, descreverTela, despertarStt, despertarVoz, sintetizar, temModelo, transcrever } from './modelos';
+import { idiomaDe, type Idioma } from './textos';
 
 /**
  * Genie Pitch in the app: a spoken pitch of up to 5 minutes, scored by an AI panel (evaluation) or commented on (practice).
@@ -16,6 +17,13 @@ export const ABERTURA = 'Olá, eu sou a banca do Genie Pitch. Você tem cinco mi
 export const ENCERRAMENTO = 'Tempo encerrado. Obrigada, já estou avaliando o seu pitch.';
 // The browser speaks sentence by sentence: these are the only sentences the voice endpoint may synthesize.
 const FRASES_BANCA = new Set([ABERTURA, ENCERRAMENTO, 'Obrigada, já estou avaliando o seu pitch.'].flatMap((t) => t.split(/(?<=[.!?…])\s+/).map((f) => f.trim())));
+// The panel speaks the person's language. The served voice (Kokoro, pf_dora) is Portuguese: in English and Spanish the
+// browser voice speaks, in the page language.
+const FALAS: Record<Exclude<Idioma, 'pt'>, { abertura: string; encerramento: string }> = {
+  en: { abertura: "Hello, I am the Genie Pitch panel. You have five minutes and I will not interrupt. Which use case are you going to present? You can start.", encerramento: 'Time is up. Thank you, I am already evaluating your pitch.' },
+  es: { abertura: 'Hola, soy el jurado del Genie Pitch. Tiene cinco minutos y no voy a interrumpir. ¿Qué caso de uso va a presentar? Puede empezar.', encerramento: 'Se acabó el tiempo. Gracias, ya estoy evaluando su pitch.' },
+};
+const falasDe = (l: Idioma) => (l === 'pt' ? { abertura: ABERTURA, encerramento: ENCERRAMENTO } : FALAS[l]);
 
 export interface Criterio { id: string; nome: string; peso: number; procura: string; regra: string }
 export const RUBRICA: Criterio[] = [
@@ -25,8 +33,35 @@ export const RUBRICA: Criterio[] = [
   { id: 'exemplo', nome: 'Demonstração no Genie One', peso: 15, procura: 'Na tela compartilhada do Genie One, uma pergunta real feita ao Genie e a explicação, em voz, da pergunta e do resultado da resposta (o que o número ou o gráfico mostra e o que a pessoa decidiu com isso).', regra: 'Sem a tela do Genie One: máximo 20. Mostrou a tela mas não explicou a pergunta e o resultado: máximo 50.' },
   { id: 'clareza', nome: 'Clareza e próximo passo', peso: 15, procura: 'Estrutura clara, bom uso do tempo e um próximo passo ou pedido explícito (escalar, levar a outra área).', regra: 'Pitch com menos de 2 minutos de fala, ou sem conclusão: máximo 60.' },
 ];
+/** The rubric shown to the person, in English and Spanish (the panel itself always reads the Portuguese one). */
+const RUBRICA_IDIOMA: Record<Exclude<Idioma, 'pt'>, Record<string, { nome: string; procura: string; regra: string }>> = {
+  en: {
+    dor: { nome: 'Business pain', procura: 'A concrete problem of the area: who suffers, how often and how much it costs (hours, money, risk, rework).', regra: 'Without a concrete and specific pain, the maximum score is 40.' },
+    caso: { nome: 'Use case with Genie', procura: 'Which Genie question or agent, on which data, and how it fits the routine of who uses it. A correct description of what Genie does.', regra: 'A generic "AI" promise without saying what Genie does: maximum 40.' },
+    resultado: { nome: 'Results achieved', procura: 'A measured or estimated result with a number (hours, money, %, lead time), before and after, and who benefits.', regra: 'No number at all: maximum 50. A result only promised, without basis: maximum 60.' },
+    exemplo: { nome: 'Demo in Genie One', procura: 'On the shared Genie One screen, a real question asked to Genie and the spoken explanation of the question and of the result of the answer (what the number or chart shows and what the person decided with it).', regra: 'Without the Genie One screen: maximum 20. Showed the screen but did not explain the question and the result: maximum 50.' },
+    clareza: { nome: 'Clarity and next step', procura: 'A clear structure, good use of time and an explicit next step or request (scale up, take it to another area).', regra: 'A pitch with less than 2 minutes of talk, or without a conclusion: maximum 60.' },
+  },
+  es: {
+    dor: { nome: 'Dolor del negocio', procura: 'Un problema concreto del área: quién lo sufre, con qué frecuencia y cuánto cuesta (horas, dinero, riesgo, retrabajo).', regra: 'Sin un dolor concreto y específico, la nota máxima es 40.' },
+    caso: { nome: 'Caso de uso con Genie', procura: 'Qué pregunta o agente de Genie, sobre qué datos, y cómo entra en la rutina de quien lo usa. Descripción correcta de lo que hace Genie.', regra: 'Promesa genérica de "IA" sin decir qué hace Genie: máximo 40.' },
+    resultado: { nome: 'Resultados alcanzados', procura: 'Resultado medido o estimado con número (horas, dinero, %, plazo), antes y después, y quién gana.', regra: 'Sin ningún número: máximo 50. Resultado solo prometido, sin base: máximo 60.' },
+    exemplo: { nome: 'Demostración en Genie One', procura: 'En la pantalla compartida de Genie One, una pregunta real hecha a Genie y la explicación, en voz, de la pregunta y del resultado de la respuesta (qué muestra el número o el gráfico y qué decidió la persona con eso).', regra: 'Sin la pantalla de Genie One: máximo 20. Mostró la pantalla pero no explicó la pregunta y el resultado: máximo 50.' },
+    clareza: { nome: 'Claridad y próximo paso', procura: 'Estructura clara, buen uso del tiempo y un próximo paso o pedido explícito (escalar, llevarlo a otra área).', regra: 'Pitch con menos de 2 minutos de habla, o sin conclusión: máximo 60.' },
+  },
+};
+const rubricaDe = (l: Idioma): Criterio[] => (l === 'pt' ? RUBRICA : RUBRICA.map((c) => ({ ...c, ...RUBRICA_IDIOMA[l][c.id] })));
+const NOME_IDIOMA: Record<Idioma, string> = { pt: 'português do Brasil', en: 'inglês (English)', es: 'espanhol (español)' };
+
 // Example of a ~90 pitch; each company can bring its own (exemplo_pitch in the company file).
 export let EXEMPLO_BOM = 'Na Qualidade, a análise de desvios por bobina levava 2 dias por relatório. Com o Genie da Qualidade, o analista pergunta "quais desvios de espessura subiram nesta semana na Laminação a Frio?" e recebe a resposta em 1 minuto. Em dezembro isso reduziu 30 horas por mês e antecipou duas paradas de manutenção. O próximo passo é levar o mesmo Genie para a Galvanização.';
+
+const idiomaPitch = (v: unknown): Idioma => (v === 'en' || v === 'es' ? v : 'pt');
+/** The default example pitch, shown in English and Spanish when the company has none of its own. */
+const EXEMPLO_PADRAO: Record<Exclude<Idioma, 'pt'>, string> = {
+  en: 'In Quality, analyzing deviations by coil took 2 days per report. With the Quality Genie, the analyst asks "which thickness deviations went up this week in Laminação a Frio?" and gets the answer in 1 minute. In December this saved 30 hours a month and anticipated two maintenance stops. The next step is to take the same Genie to Galvanização.',
+  es: 'En Calidad, el análisis de desvíos por bobina tomaba 2 días por informe. Con el Genie de Calidad, el analista pregunta "¿qué desvíos de espesor subieron esta semana en Laminação a Frio?" y recibe la respuesta en 1 minuto. En diciembre eso ahorró 30 horas al mes y anticipó dos paradas de mantenimiento. El próximo paso es llevar el mismo Genie a Galvanização.',
+};
 
 export function definirExemplo(texto: string) { if (texto.trim()) EXEMPLO_BOM = texto.trim(); }
 
@@ -53,6 +88,8 @@ interface Ctx {
   wrap: (fn: (req: Request, res: Response) => Promise<void>) => (req: Request, res: Response) => Promise<void>;
   /** A pitch was evaluated: missions M6 (practice) and M7 (evaluation) may be complete now. */
   aoConcluir: (email: string, modo: string, duracao: number, req: Request) => Promise<void>;
+  /** Example pitch of the company in the language of the request (empty: the default example). */
+  exemplo: (req: Request) => string;
   /** Ranking of the best evaluation scores (position 1 first). */
   ranking: () => Promise<{ email: string; nota: number; em: string }[]>;
 }
@@ -62,6 +99,8 @@ export const PITCH_DDL = (S: string) => [
      iniciado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), concluido_em TIMESTAMPTZ, duracao_s INT, caso TEXT, transcricao TEXT,
      telas JSONB NOT NULL DEFAULT '[]'::jsonb, avaliacao JSONB, nota INT, motivo TEXT)`,
   `CREATE INDEX IF NOT EXISTS pitch_email_ix ON ${S}.pitch (email, iniciado_em)`,
+  // v4: language of the pitch (pt, en, es): transcription and panel comments in that language.
+  `ALTER TABLE ${S}.pitch ADD COLUMN IF NOT EXISTS idioma TEXT`,
   `CREATE TABLE IF NOT EXISTS ${S}.pitch_trecho (pitch_id BIGINT NOT NULL, ordem INT NOT NULL, texto TEXT NOT NULL, segundos REAL NOT NULL,
      PRIMARY KEY (pitch_id, ordem))`,
 ];
@@ -79,7 +118,7 @@ export function notaFinal(criterios: { id: string; nota: number }[], segundosFal
   return segundosFala < 60 ? Math.min(nota, 30) : nota;
 }
 
-const PROMPT = (modo: string) => `Você é a banca do Genie Pitch, um desafio interno de uma empresa em que cada participante apresenta, em até 5 minutos, um caso de uso do Genie (a ferramenta da Databricks que responde perguntas em linguagem natural sobre os dados da empresa).
+const PROMPT = (modo: string, idioma: Idioma) => `Você é a banca do Genie Pitch, um desafio interno de uma empresa em que cada participante apresenta, em até 5 minutos, um caso de uso do Genie (a ferramenta da Databricks que responde perguntas em linguagem natural sobre os dados da empresa).
 
 A pessoa deve compartilhar a tela do Genie One durante o pitch e explicar a pergunta que fez e o resultado da resposta. Se não houver descrição de tela, diga isso no critério "exemplo".
 
@@ -98,6 +137,8 @@ Exemplo de pitch que merece cerca de 90: "${EXEMPLO_BOM}"
 
 ${modo === 'treino' ? 'Este é um TREINO: o foco é o feedback. Seja concreto e construtivo: em "faltou" diga exatamente o que acrescentar, e em "melhorias" dê 3 ações práticas para a próxima tentativa, com exemplo de frase quando ajudar.' : 'Esta é uma AVALIAÇÃO que vale para o ranking.'}
 
+A pessoa fez o pitch em ${NOME_IDIOMA[idioma]}. Escreva "caso", "faltou", "comentario", "pontos_fortes" e "melhorias" em ${NOME_IDIOMA[idioma]}; em "evidencia" copie o trecho exatamente como está na transcrição.
+
 Responda SOMENTE com JSON válido, sem texto antes ou depois, neste formato:
 {"caso": "nome curto do caso de uso apresentado", "criterios": [{"id": "dor", "nota": 0, "evidencia": "trecho da fala", "faltou": "o que faltou", "comentario": "uma frase"}, ...os 5 critérios na ordem...], "pontos_fortes": ["..."], "melhorias": ["...", "...", "..."]}`;
 
@@ -106,13 +147,13 @@ function palavras(t: string): Set<string> {
   return new Set(t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3));
 }
 
-async function avaliar(transcricao: string, telas: string[], segundos: number, modo: string): Promise<AvaliacaoIA> {
+async function avaliar(transcricao: string, telas: string[], segundos: number, modo: string, idioma: Idioma = 'pt'): Promise<AvaliacaoIA> {
   const limpa = (t: string) => t.replace(/<\/?(transcricao|telas)>/gi, '');
   const conteudo = `Duração da fala: ${Math.round(segundos)} segundos.\n\n<transcricao>\n${limpa(transcricao.slice(0, 30_000))}\n</transcricao>\n\n<telas>\n${telas.length ? telas.map((t, i) => `${i + 1}. ${limpa(t)}`).join('\n') : '(nenhuma tela compartilhada)'}\n</telas>`;
   let erro: unknown = null;
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
-      const raw = await chat('default', [{ role: 'system', content: PROMPT(modo) }, { role: 'user', content: conteudo }], 2500);
+      const raw = await chat('default', [{ role: 'system', content: PROMPT(modo, idioma) }, { role: 'user', content: conteudo }], 2500);
       const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
       const a = Avaliacao.parse(JSON.parse(json));
       // The caps are applied again here, and the criteria shown carry the capped value, so the screen and the score agree.
@@ -150,11 +191,12 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
 
   app.get('/api/pitch/config', (req, res) => {
     const j = janela(); const d = ctx.hojeVer(req);
-    despertarVoz(ABERTURA);
+    const l = idiomaDe(req);
+    if (l === 'pt') despertarVoz(ABERTURA);
     despertarStt();
     res.json({
-      rubrica: RUBRICA, duracaoMax: DURACAO_MAX, abertura: ABERTURA, encerramento: ENCERRAMENTO, exemplo: EXEMPLO_BOM,
-      janela: j, aberto: d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts'),
+      rubrica: rubricaDe(l), duracaoMax: DURACAO_MAX, ...falasDe(l), exemplo: ctx.exemplo(req) || (l === 'pt' ? EXEMPLO_BOM : EXEMPLO_PADRAO[l]),
+      janela: j, aberto: d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts') && l === 'pt',
     });
   });
 
@@ -172,7 +214,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     // An earlier pitch left open (page closed mid-way) is closed as abandoned.
     // One statement: closes any open attempt of the person (another tab) and opens the new one.
     const r = await q(`WITH fecha AS (UPDATE ${S}.pitch SET status = 'abandonado' WHERE email = $1 AND status = 'em_andamento' RETURNING id)
-      INSERT INTO ${S}.pitch (email, modo) SELECT $1, $2 RETURNING id`, [email, b.data.modo]);
+      INSERT INTO ${S}.pitch (email, modo, idioma) SELECT $1, $2, $3 RETURNING id`, [email, b.data.modo, idiomaDe(req)]);
     res.json({ ok: true, id: String(r.rows[0]?.id) });
   }));
 
@@ -189,7 +231,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const bytesPorSegundo = audio.readUInt32LE(28);
     const segundos = bytesPorSegundo > 0 ? Math.min(90, (audio.length - 44) / bytesPorSegundo) : 0;
     if (!(segundos > 0)) { res.status(400).json({ error: 'Áudio inválido' }); return; }
-    const texto = await transcrever(audio); // the audio is not kept anywhere
+    const texto = await transcrever(audio, idiomaPitch(p.idioma)); // the audio is not kept anywhere
     // Only while the pitch is still open: a chunk that arrives after the end is ignored.
     const ok = await q(`INSERT INTO ${S}.pitch_trecho (pitch_id, ordem, texto, segundos)
       SELECT $1, $2, $3, $4 WHERE EXISTS (SELECT 1 FROM ${S}.pitch WHERE id = $1 AND status = 'em_andamento')
@@ -224,7 +266,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     }
     const telas = z.array(z.string()).catch([]).parse(p.telas);
     let a: AvaliacaoIA;
-    try { a = await avaliar(transcricao, telas, segundos, s(p.modo)); } catch (e) {
+    try { a = await avaliar(transcricao, telas, segundos, s(p.modo), idiomaPitch(p.idioma)); } catch (e) {
       console.error('[pitch] avaliação', (e as Error).message);
       await q(`UPDATE ${S}.pitch SET status = 'erro', concluido_em = NOW(), duracao_s = $2, transcricao = $3 WHERE id = $1`, [p.id, total, transcricao]);
       res.status(502).json({ error: 'A banca não conseguiu avaliar agora. Tente de novo em instantes; sua fala não foi perdida.' }); return;

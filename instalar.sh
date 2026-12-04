@@ -23,7 +23,7 @@ echo "Conectado como $EU"
 echo
 echo "Warehouses disponíveis:"
 databricks warehouses list --profile "$PROFILE" -o json | py -c 'import json,sys
-for w in json.load(sys.stdin): print(f"  {w[\"id\"]}  {w[\"name\"]}  ({w.get(\"state\",\"\")})")'
+for w in json.load(sys.stdin): print("  " + w["id"] + "  " + w["name"] + "  (" + w.get("state", "") + ")")'
 WAREHOUSE_ID="$(perguntar "ID do warehouse (serverless pequeno, com desligamento automático)")"
 CATALOG="$(perguntar "Catálogo do Unity Catalog onde você pode criar schema" "main")"
 SCHEMA="$(perguntar "Schema do programa" "desafio_genie")"

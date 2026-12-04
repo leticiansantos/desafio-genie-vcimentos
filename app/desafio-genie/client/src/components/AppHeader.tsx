@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import {
   Button, DropdownMenu, Input, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@databricks/appkit-ui/react';
-import { CalendarClock, CalendarPlus, ChevronDown, CircleHelp, ExternalLink, LogOut, MousePointerClick, PlayCircle } from 'lucide-react';
+import { CalendarClock, CalendarPlus, ChevronDown, CircleHelp, ExternalLink, LogOut, MessageCircleQuestion, MousePointerClick, PlayCircle } from 'lucide-react';
 import { post } from '../api';
 import { hojeParam } from '../api';
 import { guiaDe } from '../lib/guides';
 import { useMe } from '../lib/me';
 import { nomeExibido } from '../lib/pessoa';
-import { NAV } from '../lib/nav';
+import { nav } from '../lib/nav';
 import { proximoPasso } from '../lib/jornada';
 import { tourDaPagina } from '../lib/tours';
+import { idiomaAtual, useIdioma } from '../i18n';
+import { TrocaIdioma } from './TrocaIdioma';
 import { AppBrand, ClientMark, PersonMark } from './ui';
 import { GuideDialog } from './GuideDialog';
 
@@ -22,6 +24,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 /** Sticky top bar: customer and Databricks marks, navigation, page guide and the signed-in person. */
 export function AppHeader() {
+  const { t } = useIdioma();
   const { me, abrirTour, abrirTourTela } = useMe();
   const pendente = me?.participante?.registrado ? proximoPasso(me).fase === 'passo' : false;
   const { pathname } = useLocation();
@@ -29,12 +32,12 @@ export function AppHeader() {
   const [guia, setGuia] = useState(false);
   const simulado = new URLSearchParams(window.location.search).has('hoje');
   const nome = me ? nomeExibido(me) : '';
-  const itens = NAV.filter((n) => (!n.restrito || me?.embaixador) && !n.semTopo);
+  const itens = nav().filter((n) => (!n.restrito || me?.embaixador) && !n.semTopo);
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
       <div className="max-w-6xl mx-auto h-14 px-3 md:px-6 flex items-center gap-3">
-        <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label="Início">
+        <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label={t('geral.nav.inicio')}>
           {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={30} />}
           <span className="text-muted-foreground/60 text-sm" aria-hidden>×</span>
           <span className="min-w-0">
@@ -45,23 +48,24 @@ export function AppHeader() {
 
         <nav data-tour="nav" className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-2 xl:ml-4 shrink-0">
           {itens.map((n) => (
-            <NavLink key={n.to} to={n.to + hojeParam()} end={n.to === '/'} className={({ isActive }) => linkClass({ isActive: isActive || Boolean(n.tambem?.includes(pathname)) })}>{n.label}{n.to === '/' && pendente && <span className="ml-1 inline-block size-1.5 -translate-y-1.5 rounded-full bg-[var(--brand)]" aria-label="passo pendente" />}{n.restrito && (me?.pendentesModeracao ?? 0) > 0 && <span className="ml-1.5 rounded-full bg-[var(--warn)] px-1.5 text-[10px] font-semibold text-white tnum" title="Publicações aguardando aprovação">{me?.pendentesModeracao}</span>}</NavLink>
+            <NavLink key={n.to} to={n.to + hojeParam()} end={n.to === '/'} className={({ isActive }) => linkClass({ isActive: isActive || Boolean(n.tambem?.includes(pathname)) })}>{n.label}{n.to === '/' && pendente && <span className="ml-1 inline-block size-1.5 -translate-y-1.5 rounded-full bg-[var(--brand)]" aria-label={t('geral.cabecalho.passoPendente')} />}{n.restrito && (me?.pendentesModeracao ?? 0) > 0 && <span className="ml-1.5 rounded-full bg-[var(--warn)] px-1.5 text-[10px] font-semibold text-white tnum" title={t('geral.cabecalho.aguardandoModeracao')}>{me?.pendentesModeracao}</span>}</NavLink>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
           {me?.embaixador && simulado && me.hoje && <DataSimulada hoje={me.hoje} inicio={me.programaInicio} fim={me.programaFim} />}
-          <Button data-tour="ajuda" variant="ghost" size="icon" onClick={() => setGuia(true)} aria-label="Guia desta página">
+          <TrocaIdioma />
+          <Button data-tour="ajuda" variant="ghost" size="icon" onClick={() => setGuia(true)} aria-label={t('geral.cabecalho.guiaPagina')}>
             <CircleHelp className="size-[18px]" />
           </Button>
           {me && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button type="button" data-tour="menu-pessoa" className="flex items-center gap-2 rounded-full pl-1 pr-2 py-1 hover:bg-muted transition-colors" aria-label={`Conta de ${nome}`}>
+                <button type="button" data-tour="menu-pessoa" className="flex items-center gap-2 rounded-full pl-1 pr-2 py-1 hover:bg-muted transition-colors" aria-label={t('geral.cabecalho.conta', { nome })}>
                   <PersonMark name={nome} size={30} />
                   <span className="hidden xl:block text-left leading-tight max-w-44">
                     <span className="block text-sm font-medium truncate">{nome}</span>
-                    <span className="block text-[11px] text-muted-foreground truncate">{me.participante?.area ?? 'Ainda não registrado'}</span>
+                    <span className="block text-[11px] text-muted-foreground truncate">{me.participante?.area ?? t('geral.cabecalho.naoRegistrado')}</span>
                   </span>
                   <ChevronDown className="hidden xl:block size-3.5 text-muted-foreground" />
                 </button>
@@ -70,17 +74,18 @@ export function AppHeader() {
                 <DropdownMenuLabel className="font-normal">
                   <div className="text-sm font-medium truncate">{nome}</div>
                   <div className="text-xs text-muted-foreground truncate">{me.email}</div>
-                  {me.participante?.registrado && <div className="mt-1 text-xs text-[var(--brand)] tnum">{me.participante.pontos} pontos{me.participante.posicao ? ` · ${me.participante.posicao}º lugar` : ''}</div>}
+                  {me.participante?.registrado && <div className="mt-1 text-xs text-[var(--brand)] tnum">{t('geral.cabecalho.pontos', { pontos: me.participante.pontos })}{me.participante.posicao ? ` · ${t('geral.cabecalho.lugar', { posicao: me.participante.posicao })}` : ''}</div>}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {me.genieOneUrl && <DropdownMenuItem asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />Abrir o Genie One</a></DropdownMenuItem>}
-                <DropdownMenuItem asChild><a href="/api/calendario.ics"><CalendarPlus className="size-4" />Missões no meu calendário</a></DropdownMenuItem>
-                <DropdownMenuItem onSelect={abrirTour}><PlayCircle className="size-4" />Como funciona o programa</DropdownMenuItem>
-                {tourPagina && <DropdownMenuItem onSelect={() => abrirTourTela(tourPagina)}><MousePointerClick className="size-4" />Mostrar esta página na tela</DropdownMenuItem>}
+                {me.genieOneUrl && <DropdownMenuItem asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />{t('geral.menu.abrirGenieOne')}</a></DropdownMenuItem>}
+                <DropdownMenuItem asChild><Link to={'/minhas-perguntas' + hojeParam()}><MessageCircleQuestion className="size-4" />{t('geral.menu.minhasPerguntas')}</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><a href={`/api/calendario.ics?lang=${idiomaAtual()}`}><CalendarPlus className="size-4" />{t('geral.menu.calendario')}</a></DropdownMenuItem>
+                <DropdownMenuItem onSelect={abrirTour}><PlayCircle className="size-4" />{t('geral.menu.comoFunciona')}</DropdownMenuItem>
+                {tourPagina && <DropdownMenuItem onSelect={() => abrirTourTela(tourPagina)}><MousePointerClick className="size-4" />{t('geral.menu.mostrarTela')}</DropdownMenuItem>}
                 {me.participante && <DropdownMenuItem className="text-[var(--bad)]" onSelect={() => {
-                  if (!window.confirm('Sair do programa? Seu cadastro, pontos, perguntas, pitches e publicações no app serão apagados. Não dá para desfazer.')) return;
-                  void post('/api/sair', { confirmo: true }).then((r) => { if (r.ok) window.location.assign('/'); else window.alert(r.error ?? 'Não foi possível sair agora.'); });
-                }}><LogOut className="size-4" />Sair do programa e apagar meus dados</DropdownMenuItem>}
+                  if (!window.confirm(t('geral.menu.confirmarSair'))) return;
+                  void post('/api/sair', { confirmo: true }).then((r) => { if (r.ok) window.location.assign('/'); else window.alert(r.error ?? t('geral.menu.naoSaiu')); });
+                }}><LogOut className="size-4" />{t('geral.menu.sair')}</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -95,6 +100,7 @@ const somaDias = (iso: string, n: number) => new Date(Date.parse(iso + 'T12:00:0
 
 /** Ambassadors' simulated date: a date picker in the chip, red with a warning when the date falls outside the program. */
 function DataSimulada({ hoje, inicio, fim }: { hoje: string; inicio: string; fim: string }) {
+  const { t } = useIdioma();
   const { pathname } = useLocation();
   const fora = Boolean(inicio && fim) && (hoje < somaDias(inicio, -14) || hoje > somaDias(fim, 7));
   // Every page reads the simulated date when it loads its data: reload the page at the new date (same as a refresh).
@@ -106,20 +112,20 @@ function DataSimulada({ hoje, inicio, fim }: { hoje: string; inicio: string; fim
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold tnum ${fora ? 'border-[var(--bad)] text-[var(--bad)] bg-[var(--bad-bg)]' : 'border-[var(--warn)] text-[var(--warn)] bg-[var(--warn-bg)]'}`}
-          title={fora ? 'Data simulada fora do programa' : 'Data simulada (só embaixadores)'}>
-          <CalendarClock className="size-3.5" /><span className="hidden 2xl:inline">Data simulada</span>{hoje.split('-').reverse().slice(0, 2).join('/')}{fora && <span>· fora do programa</span>}
+          title={fora ? t('geral.simulada.foraTitulo') : t('geral.simulada.chipTitulo')}>
+          <CalendarClock className="size-3.5" /><span className="hidden 2xl:inline">{t('geral.simulada.chip')}</span>{hoje.split('-').reverse().slice(0, 2).join('/')}{fora && <span>{t('geral.simulada.foraChip')}</span>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-3 space-y-2">
-        <DropdownMenuLabel className="px-0">Ver o app numa data</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-0">{t('geral.simulada.titulo')}</DropdownMenuLabel>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (valida) ir(escolhida); }}>
-          <Input type="date" value={escolhida} aria-label="Data simulada" onChange={(e) => setEscolhida(e.target.value)} onKeyDown={(e) => e.stopPropagation()} className="tnum" />
-          <Button type="submit" size="sm" disabled={!valida || escolhida === hoje}>Ver</Button>
+          <Input type="date" value={escolhida} aria-label={t('geral.simulada.campo')} onChange={(e) => setEscolhida(e.target.value)} onKeyDown={(e) => e.stopPropagation()} className="tnum" />
+          <Button type="submit" size="sm" disabled={!valida || escolhida === hoje}>{t('geral.simulada.ver')}</Button>
         </form>
-        {fora && <p className="text-xs text-[var(--bad)] leading-snug">{dm(hoje)} está fora do programa ({dm(inicio)} a {dm(fim)}): todas as missões aparecem bloqueadas ou encerradas. Confira o ano.</p>}
-        <p className="text-xs text-muted-foreground leading-snug">Só muda o que você vê{' '}(os pontos seguem a data real). Programa: {dm(inicio)} a {dm(fim)}.</p>
+        {fora && <p className="text-xs text-[var(--bad)] leading-snug">{t('geral.simulada.fora', { data: dm(hoje), inicio: dm(inicio), fim: dm(fim) })}</p>}
+        <p className="text-xs text-muted-foreground leading-snug">{t('geral.simulada.aviso', { inicio: dm(inicio), fim: dm(fim) })}</p>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => ir(null)}>Voltar para hoje (data real)</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => ir(null)}>{t('geral.simulada.voltar')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

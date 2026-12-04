@@ -31,7 +31,20 @@ TX = {"resumo": "produção diária por linha, desvios de qualidade, registros d
       "m3": "Qual linha teve o maior rendimento médio de 24 a 30/11/2026?", "m3_dica": "Pergunte ao Genie: 'rendimento médio por linha entre 24 e 30 de novembro'",
       "m4": "Em novembro, qual segmento de cliente teve o maior percentual de entregas no prazo?", "m4_dica": "Pergunte ao Genie: 'percentual de entregas no prazo por segmento em novembro'",
       "m5": "Qual tipo de desvio de qualidade mais se repetiu em novembro?", "m5_dica": "Pergunte ao Genie: 'quais desvios mais se repetiram em novembro?'",
-      "ilustracao": "com a maior tonelagem", **_v.get("textos", {})}
+      "ilustracao": "com a maior tonelagem",
+      # Learn area: pairs of questions (before and after) that teach how to ask for business value. Industrial defaults.
+      "boas_perguntas": [
+        {"ruim": "Como está a produção?", "bom": "Quantas toneladas cada linha produziu em novembro, comparado com outubro?",
+         "porque": "Tem métrica, período, recorte e comparação: a resposta já mostra onde cresceu e onde caiu."},
+        {"ruim": "Tem problema de qualidade?", "bom": "Quais os 3 tipos de desvio de qualidade que mais se repetiram em novembro, por linha?",
+         "porque": "Pede um ranking curto e o recorte certo para decidir onde agir primeiro."},
+        {"ruim": "Me mostre as entregas", "bom": "Qual o percentual de entregas no prazo por segmento de cliente em novembro? Destaque os abaixo de 85%.",
+         "porque": "Liga o número a uma meta, o que transforma a resposta numa decisão."},
+        {"ruim": "Por que caiu?", "bom": "O rendimento médio por linha caiu entre 24 e 30/11? Compare com a semana anterior, por dia.",
+         "porque": "Dá contexto (o quê, onde, quando) para o Genie investigar a causa."},
+        {"ruim": "Segurança", "bom": "Quantos quase acidentes houve por área em novembro, e em qual área eles cresceram em relação a outubro?",
+         "porque": "Uma palavra solta não diz o que medir; a versão boa aponta onde reforçar a prevenção."},
+      ], **_v.get("textos", {})}
 
 def q(v):
     if v is None: return "NULL"
@@ -101,7 +114,8 @@ table("programa", [("item","STRING"),("valor","STRING")], [list(r) for r in prog
 dicas_txt = [
   "Diga o período na pergunta: 'em novembro', 'nos últimos 3 meses'.",
   "Diga o recorte: 'por linha', 'por cliente', 'por área'.",
-  "Continue a conversa: 'e só da Galvanização?'.",
+  # Follow-up example with a line of this industry's fictitious operation (not a steel line in a cement plant).
+  f"Continue a conversa: 'e só para {((cfg.get('usina', {}).get('linhas') or [{}, {}])[1:2] or [{}])[0].get('linha', 'Galvanização')}?'.",
   "Peça um gráfico: 'mostre em gráfico de barras'.",
   "Clique para ver a consulta SQL que o Genie usou.",
   "Instale o app Genie no celular e pergunte no turno.",
@@ -276,8 +290,49 @@ json.dump({"empresa": EMP, "empresa_curta": cfg["empresa_curta"], "embaixadores"
            "missoes": cal, "tabelas": f"{fq}", "programa": [{"item": a, "valor": b} for a, b in programa],
            "regras": [{"acao": a, "pontos": b, "observacao": c} for a, b, c in regras], "faq": [{"pergunta": a, "resposta": b} for a, b in faq],
            "regulamento": regulamento, "sobre": sobre, "videos": videos, "cursos": cursos, "meta": META,
-           "operacao": {"rotulo": ROT, "linha_exemplo": top_linha_nov, "pergunta_exemplo": TX["pergunta_exemplo"], "ilustracao": TX["ilustracao"]}, "exemplo_pitch": EXEMPLO_PITCH, "uso_demo": cfg.get("uso_demo", {})}, open(os.path.join(out, "missoes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print(f"ok: {len(sql)} comandos; produção {len(prod)}, desvios {len(desv)}, segurança {len(seg)}, entregas {len(ent)}")
+           "operacao": {"rotulo": ROT, "linha_exemplo": top_linha_nov, "pergunta_exemplo": TX["pergunta_exemplo"], "ilustracao": TX["ilustracao"]}, "exemplo_pitch": EXEMPLO_PITCH, "boas_perguntas": TX["boas_perguntas"], "uso_demo": cfg.get("uso_demo", {})}, open(os.path.join(out, "missoes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+# English and Spanish: the prose fields listed in dados/traducoes/campos.json become {"pt", "en", "es"} when the catalog
+# (dados/traducoes/parte*.json, keyed by the Portuguese text) has both translations; the rest stays a plain Portuguese string.
+def traduzir_config(caminho):
+    import glob as _glob
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "traducoes")
+    if not os.path.exists(os.path.join(base, "campos.json")):
+        return 0, 0
+    campos = set(json.load(open(os.path.join(base, "campos.json"), encoding="utf-8")))
+    cat = {}
+    for f in sorted(_glob.glob(os.path.join(base, "parte*.json"))):
+        cat.update({k: v for k, v in json.load(open(f, encoding="utf-8")).items() if v.get("en") and v.get("es")})
+    cont = [0, 0]
+    # Quiz options and answers that are values of the fictitious data (line, defect, client names) stay as in the data,
+    # because Genie answers with the value in the tables.
+    dados = set()
+    def junta(o):
+        if isinstance(o, dict):
+            for v in o.values(): junta(v)
+        elif isinstance(o, list):
+            for v in o: junta(v)
+        elif isinstance(o, str):
+            dados.add(o)
+    junta(cfg.get("usina", {}))
+    QUIZ = {".missoes[].quiz.opcoes[]", ".missoes[].quiz.resposta"}
+    def walk(o, path):
+        if isinstance(o, dict):
+            return {k: walk(v, f"{path}.{k}") for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v, f"{path}[]") for v in o]
+        if isinstance(o, str) and path in campos and o.strip() and not (path in QUIZ and o in dados):
+            cont[1] += 1
+            t = cat.get(o)
+            if t:
+                cont[0] += 1
+                return {"pt": o, "en": t["en"], "es": t["es"]}
+        return o
+    d = json.load(open(caminho, encoding="utf-8"))
+    json.dump(walk(d, ""), open(caminho, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return cont[0], cont[1]
+
+trad, total = traduzir_config(os.path.join(out, "missoes.json"))
+print(f"ok: {len(sql)} comandos; produção {len(prod)}, desvios {len(desv)}, segurança {len(seg)}, entregas {len(ent)}; traduzidos {trad} de {total} textos")
 print("gabarito:", {k: v["resposta"] for k, v in quizzes.items()})
 # Last: every table() above, including the learn area, goes into the SQL file.
 open(os.path.join(out, "tabelas.sql"), "w", encoding="utf-8").write("\n".join(sql) + "\n")

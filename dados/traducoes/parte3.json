@@ -1,0 +1,366 @@
+{
+ "1º ao 10º lugar": {
+  "en": "1st to 10th place",
+  "es": "1º al 10º lugar"
+ },
+ "200 usuários ativos do Genie em dezembro e 200 em janeiro; abaixo disso, o programa não se qualifica": {
+  "en": "200 active Genie users in December and 200 in January; below that, the program does not qualify",
+  "es": "200 usuarios activos de Genie en diciembre y 200 en enero; por debajo de eso, el programa no califica"
+ },
+ "3 minutos": {
+  "en": "3 minutes",
+  "es": "3 minutos"
+ },
+ "4º ao 10º lugar no Genie Pitch": {
+  "en": "4th to 10th place in the Genie Pitch",
+  "es": "4º al 10º lugar en el Genie Pitch"
+ },
+ "Aciaria Elétrica": {
+  "en": "Aciaria Elétrica",
+  "es": "Aciaria Elétrica"
+ },
+ "As 10 maiores notas do Genie Pitch recebem o mesmo prêmio: o kit Databricks com mochila e garrafa térmica, o badge Top 10 e o diploma com o badge Top 10.": {
+  "en": "The 10 highest Genie Pitch scores receive the same prize: the Databricks kit with backpack and thermal bottle, the Top 10 badge, and the diploma with the Top 10 badge.",
+  "es": "Las 10 notas más altas del Genie Pitch reciben el mismo premio: el kit Databricks con mochila y termo, la insignia Top 10 y el diploma con la insignia Top 10."
+ },
+ "Automotivo": {
+  "en": "Automotive",
+  "es": "Automotriz"
+ },
+ "Britagem": {
+  "en": "Crushing",
+  "es": "Trituración"
+ },
+ "Cada pessoa da área que faz pelo menos uma pergunta no Genie no mês.": {
+  "en": "Each person in the area who asks at least one question to Genie in the month.",
+  "es": "Cada persona del área que hace al menos una pregunta a Genie en el mes."
+ },
+ "Começar": {
+  "en": "Start",
+  "es": "Empezar"
+ },
+ "Como funciona o Genie Pitch?": {
+  "en": "How does the Genie Pitch work?",
+  "es": "¿Cómo funciona el Genie Pitch?"
+ },
+ "Como publico na comunidade?": {
+  "en": "How do I post to the Community?",
+  "es": "¿Cómo publico en la Comunidad?"
+ },
+ "Conservação de pista": {
+  "en": "Pavement upkeep",
+  "es": "Conservación de pista"
+ },
+ "Da quarta à décima maior nota em 28/01": {
+  "en": "From 4th to 10th highest score on Jan 28",
+  "es": "Del 4º al 10º mayor puntaje el 28/01"
+ },
+ "Decapagem": {
+  "en": "Pickling",
+  "es": "Decapado"
+ },
+ "Destaque da semana na comunidade": {
+  "en": "Community spotlight of the week",
+  "es": "Destacado de la semana en la comunidad"
+ },
+ "Dimensional do perfil": {
+  "en": "Profile dimension",
+  "es": "Dimensión del perfil"
+ },
+ "Dor do negócio (25%), caso de uso com o Genie (20%), resultados alcançados com números (25%), demonstração no Genie One explicando a pergunta e o resultado (15%) e clareza com próximo passo (15%). Sem a tela do Genie One, a demonstração vale no máximo 20.": {
+  "en": "Business pain (25%), use case with Genie (20%), results achieved with numbers (25%), demo in Genie One explaining the question and the result (15%), and clarity with a next step (15%). Without the Genie One screen, the demo is worth at most 20.",
+  "es": "Dolor de negocio (25%), caso de uso con Genie (20%), resultados logrados con números (25%), demostración en Genie One explicando la pregunta y el resultado (15%) y claridad con un próximo paso (15%). Sin la pantalla de Genie One, la demostración vale como máximo 20."
+ },
+ "Em novembro, qual tipo de serviço teve o maior percentual de conclusão no prazo?": {
+  "en": "In November, which type of service had the highest percentage of on-time completion?",
+  "es": "En noviembre, ¿qué tipo de servicio tuvo el mayor porcentaje de finalización a tiempo?"
+ },
+ "Embalagem rasgada": {
+  "en": "Torn packaging",
+  "es": "Embalaje rasgado"
+ },
+ "Entrar no programa e entender o que conta como usuário ativo": {
+  "en": "Join the program and understand what counts as an active user",
+  "es": "Entrar al programa y entender qué cuenta como usuario activo"
+ },
+ "Extrusão": {
+  "en": "Extrusion",
+  "es": "Extrusión"
+ },
+ "Finura fora de faixa": {
+  "en": "Fineness out of range",
+  "es": "Finura fuera de rango"
+ },
+ "Forno 2": {
+  "en": "Forno 2",
+  "es": "Forno 2"
+ },
+ "Fundição": {
+  "en": "Casting",
+  "es": "Fundición"
+ },
+ "Garrafa térmica": {
+  "en": "Thermal bottle",
+  "es": "Termo"
+ },
+ "Genie no bolso": {
+  "en": "Genie in your pocket",
+  "es": "Genie en el bolsillo"
+ },
+ "Impureza de ferro": {
+  "en": "Iron impurity",
+  "es": "Impureza de hierro"
+ },
+ "Introdução ao Genie One para negócio, sem SQL.": {
+  "en": "Introduction to Genie One for business users, no SQL.",
+  "es": "Introducción a Genie One para negocio, sin SQL."
+ },
+ "Junte notas de reunião e outros textos a um Genie Agent para ele responder com citações, ao lado dos dados estruturados.": {
+  "en": "Add meeting notes and other texts to a Genie Agent so it answers with citations, alongside the structured data.",
+  "es": "Agrega notas de reunión y otros textos a un Genie Agent para que responda con citas, junto con los datos estructurados."
+ },
+ "Laminação a Frio": {
+  "en": "Laminação a Frio",
+  "es": "Laminação a Frio"
+ },
+ "Laminação de Vergalhões": {
+  "en": "Laminação de Vergalhões",
+  "es": "Laminação de Vergalhões"
+ },
+ "Liga o número a uma meta, o que transforma a resposta numa decisão.": {
+  "en": "It links the number to a target, which turns the answer into a decision.",
+  "es": "Vincula el número a una meta, lo que convierte la respuesta en una decisión."
+ },
+ "M1 e M2": {
+  "en": "M1 and M2",
+  "es": "M1 y M2"
+ },
+ "M4, M5 e M6": {
+  "en": "M4, M5, and M6",
+  "es": "M4, M5 y M6"
+ },
+ "Me mostre os serviços": {
+  "en": "Show me the services",
+  "es": "Muéstrame los servicios"
+ },
+ "Mina Subterrânea": {
+  "en": "Underground Mine",
+  "es": "Mina Subterránea"
+ },
+ "Mochila de nylon 20 litros Databricks.": {
+  "en": "Databricks 20-liter nylon backpack.",
+  "es": "Mochila de nailon de 20 litros Databricks."
+ },
+ "Mínimo do programa": {
+  "en": "Program minimum",
+  "es": "Mínimo del programa"
+ },
+ "Na M5, até 16/01": {
+  "en": "In M5, by Jan 16",
+  "es": "En M5, hasta el 16/01"
+ },
+ "Na concessionária fictícia, qual praça de pedágio teve mais tráfego em novembro de 2026?": {
+  "en": "In the fictitious toll road concession, which toll plaza had the most traffic in November 2026?",
+  "es": "En la concesionaria ficticia, ¿qué plaza de peaje tuvo más tráfico en noviembre de 2026?"
+ },
+ "Na mina fictícia, qual linha produziu mais toneladas em novembro de 2026?": {
+  "en": "At the fictitious mine, which line produced the most tons in November 2026?",
+  "es": "En la mina ficticia, ¿qué línea produjo más toneladas en noviembre de 2026?"
+ },
+ "Na usina fictícia, qual linha produziu mais toneladas em novembro de 2026?": {
+  "en": "At the fictitious plant, which line produced the most tons in November 2026?",
+  "es": "En la planta ficticia, ¿qué línea produjo más toneladas en noviembre de 2026?"
+ },
+ "No Planejamento de Mina, consolidar a produção por frente de lavra levava 1 dia por semana. Com o Genie da Mina, o planejador pergunta \"qual frente teve o menor teor de zinco nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 20 horas por mês e evitou dois lotes fora de especificação no concentrador. O próximo passo é levar o mesmo Genie para o Beneficiamento.": {
+  "en": "In Mine Planning, consolidating production by mining front used to take 1 day a week. With the Mine Genie, the planner asks \"which front had the lowest zinc grade this week?\" and gets the answer in 1 minute. In December this saved 20 hours a month and prevented two out-of-spec batches at the concentrator. The next step is to take the same Genie to Beneficiation.",
+  "es": "En la Planificación de Mina, consolidar la producción por frente de extracción tomaba 1 día por semana. Con el Genie de la Mina, el planificador pregunta \"¿qué frente tuvo el menor tenor de zinc esta semana?\" y recibe la respuesta en 1 minuto. En diciembre, esto ahorró 20 horas al mes y evitó dos lotes fuera de especificación en la concentradora. El siguiente paso es llevar el mismo Genie a Beneficiamiento."
+ },
+ "Não tem dia de evento: de 19 a 28/01/2027 você faz o pitch na página Pitch do app, em até 5 minutos, compartilhando a tela do Genie One. Uma banca de IA dá nota de 0 a 100. Você pode treinar sem nota e repetir a avaliação quantas vezes quiser; vale a maior nota. As 10 maiores notas em 28/01 ganham pontos extras e prêmios.": {
+  "en": "There is no event day: from Jan 19 to Jan 28, 2027, you deliver your pitch on the app's Pitch page, in up to 5 minutes, sharing your Genie One screen. An AI panel gives a score from 0 to 100. You can practice without a score and repeat the evaluation as many times as you like; the highest score counts. The top 10 scores on Jan 28 earn extra points and prizes.",
+  "es": "No hay día de evento: del 19 al 28/01/2027 presentas tu pitch en la página Pitch de la app, en hasta 5 minutos, compartiendo la pantalla de Genie One. Un jurado de IA da una nota de 0 a 100. Puedes practicar sin nota y repetir la evaluación las veces que quieras; cuenta la nota más alta. Las 10 notas más altas del 28/01 reciben puntos extra y premios."
+ },
+ "Não. O Genie respeita as permissões do Unity Catalog.": {
+  "en": "No. Genie respects Unity Catalog permissions.",
+  "es": "No. Genie respeta los permisos de Unity Catalog."
+ },
+ "Não. São sintéticos, sobre o programa e uma fábrica de alumínio fictícia.": {
+  "en": "No. They are synthetic, about the program and a fictitious aluminum factory.",
+  "es": "No. Son sintéticos, sobre el programa y una fábrica de aluminio ficticia."
+ },
+ "Não. São sintéticos, sobre o programa e uma usina fictícia.": {
+  "en": "No. They are synthetic, about the program and a fictitious plant.",
+  "es": "No. Son sintéticos, sobre el programa y una planta ficticia."
+ },
+ "O básico do Genie One: explorar os dados da empresa, montar gráficos, criar documentos e automatizar tarefas repetitivas.": {
+  "en": "The basics of Genie One: explore company data, build charts, create documents, and automate repetitive tasks.",
+  "es": "Lo básico de Genie One: explorar los datos de la empresa, armar gráficos, crear documentos y automatizar tareas repetitivas."
+ },
+ "O placar e a comunidade mostram seu nome, sua área e seus pontos, com o aceite que você deu no cadastro. O texto das perguntas fica visível só para os embaixadores.": {
+  "en": "The leaderboard and the Community show your name, your area, and your points, based on the consent you gave at sign-up. The text of the questions is visible only to the ambassadors.",
+  "es": "El ranking y la Comunidad muestran tu nombre, tu área y tus puntos, con la aceptación que diste al registrarte. El texto de las preguntas solo es visible para los embajadores."
+ },
+ "O que conta para o placar da minha área?": {
+  "en": "What counts toward my area's leaderboard?",
+  "es": "¿Qué cuenta para el ranking de mi área?"
+ },
+ "O registro é pessoal e fica completo com a primeira pergunta respondida pelo Genie no app.": {
+  "en": "Registration is personal and is complete once Genie answers your first question in the app.",
+  "es": "El registro es personal y queda completo cuando Genie responde tu primera pregunta en la app."
+ },
+ "O uso do Genie One da área é declarado pela pessoa e pode ser conferido pelos embaixadores.": {
+  "en": "Each person self-reports their area's Genie One usage, and the ambassadors may verify it.",
+  "es": "El uso de Genie One del área lo declara cada persona y puede ser verificado por los embajadores."
+ },
+ "Onde aprendo mais sobre o Genie?": {
+  "en": "Where can I learn more about Genie?",
+  "es": "¿Dónde puedo aprender más sobre Genie?"
+ },
+ "Os dados do app são apagados até 90 dias depois do fim do programa.": {
+  "en": "App data is deleted within 90 days after the program ends.",
+  "es": "Los datos de la app se eliminan hasta 90 días después del fin del programa."
+ },
+ "Os pontos de cada missão só contam dentro das datas dela.": {
+  "en": "Each mission's points only count within its dates.",
+  "es": "Los puntos de cada misión solo cuentan dentro de sus fechas."
+ },
+ "Painéis e perguntas ao Genie, numa versão mais curta.": {
+  "en": "Dashboards and questions to Genie, in a shorter version.",
+  "es": "Paneles y preguntas a Genie, en una versión más corta."
+ },
+ "Para quem concluir o registro e usar o Genie em dezembro e em janeiro": {
+  "en": "For those who complete registration and use Genie in December and January",
+  "es": "Para quienes completen el registro y usen Genie en diciembre y enero"
+ },
+ "Perdi uma missão, e agora?": {
+  "en": "I missed a mission, what now?",
+  "es": "Me perdí una misión, ¿y ahora qué?"
+ },
+ "Pergunte ao Genie: 'disponibilidade média de pistas por praça entre 24 e 30 de novembro'": {
+  "en": "Ask Genie: 'average lane availability by toll plaza between November 24 and 30'",
+  "es": "Pregúntale a Genie: 'disponibilidad promedio de carriles por plaza entre el 24 y el 30 de noviembre'"
+ },
+ "Pergunte ao Genie: 'quais desvios mais se repetiram em novembro?'": {
+  "en": "Ask Genie: 'which deviations recurred the most in November?'",
+  "es": "Pregúntale a Genie: '¿qué desvíos se repitieron más en noviembre?'"
+ },
+ "Pergunte ao Genie: 'qual o último dia que conta em dezembro?'": {
+  "en": "Ask Genie: 'what is the last day that counts in December?'",
+  "es": "Pregúntale a Genie: '¿cuál es el último día que cuenta en diciembre?'"
+ },
+ "Pitch de até 5 minutos avaliado pela banca de IA, com a tela do Genie One; vale a maior nota": {
+  "en": "Pitch of up to 5 minutes scored by the AI panel, with the Genie One screen; the highest score counts",
+  "es": "Pitch de hasta 5 minutos evaluado por el jurado de IA, con la pantalla de Genie One; cuenta la nota más alta"
+ },
+ "Por que o quiz da missão está bloqueado?": {
+  "en": "Why is the mission quiz locked?",
+  "es": "¿Por qué está bloqueado el quiz de la misión?"
+ },
+ "Praça Sul": {
+  "en": "Praça Sul",
+  "es": "Praça Sul"
+ },
+ "Primeira pergunta do ano; o placar do mês recomeça": {
+  "en": "First question of the year; the monthly leaderboard restarts",
+  "es": "Primera pregunta del año; el ranking del mes vuelve a empezar"
+ },
+ "Publicação escolhida pelos embaixadores": {
+  "en": "Post chosen by the ambassadors",
+  "es": "Publicación elegida por los embajadores"
+ },
+ "Qual linha produziu mais toneladas em novembro?": {
+  "en": "Which line produced the most tons in November?",
+  "es": "¿Qué línea produjo más toneladas en noviembre?"
+ },
+ "Qual o percentual de serviços concluídos no prazo por tipo de serviço em novembro? Destaque os abaixo de 85%.": {
+  "en": "What is the percentage of services completed on time by service type in November? Highlight those below 85%.",
+  "es": "¿Cuál es el porcentaje de servicios completados a tiempo por tipo de servicio en noviembre? Destaca los que estén por debajo del 85%."
+ },
+ "Qual tipo de desvio de qualidade mais se repetiu em novembro?": {
+  "en": "Which type of quality deviation recurred the most in November?",
+  "es": "¿Qué tipo de desvío de calidad se repitió más en noviembre?"
+ },
+ "Quantas toneladas cada linha produziu em novembro, comparado com outubro?": {
+  "en": "How many tons did each line produce in November, compared with October?",
+  "es": "¿Cuántas toneladas produjo cada línea en noviembre, comparado con octubre?"
+ },
+ "Quantos quase acidentes houve por área em novembro, e em qual área eles cresceram em relação a outubro?": {
+  "en": "How many near misses occurred by area in November, and in which area did they grow compared with October?",
+  "es": "¿Cuántos casi accidentes hubo por área en noviembre, y en qué área aumentaron respecto a octubre?"
+ },
+ "Quiz bônus da concessionária fictícia durante o recesso": {
+  "en": "Bonus quiz from the fictitious concession during the break",
+  "es": "Quiz bonus de la concesionaria ficticia durante el receso"
+ },
+ "Quiz bônus da mina fictícia durante o recesso": {
+  "en": "Bonus quiz from the fictitious mine during the break",
+  "es": "Quiz bonus de la mina ficticia durante el receso"
+ },
+ "Recebe o diploma de participação quem concluir o registro e usar o Genie em dezembro e em janeiro.": {
+  "en": "Those who complete registration and use Genie in December and January receive the participation diploma.",
+  "es": "Recibe el diploma de participación quien complete el registro y use Genie en diciembre y enero."
+ },
+ "Registro e primeira pergunta no app": {
+  "en": "Registration and first question in the app",
+  "es": "Registro y primera pregunta en la app"
+ },
+ "Risco superficial": {
+  "en": "Surface risk",
+  "es": "Riesgo superficial"
+ },
+ "Segurança": {
+  "en": "Safety",
+  "es": "Seguridad"
+ },
+ "Tarefa agendada no Genie One": {
+  "en": "Scheduled task in Genie One",
+  "es": "Tarea programada en Genie One"
+ },
+ "Tem problema de qualidade?": {
+  "en": "Is there a quality problem?",
+  "es": "¿Hay un problema de calidad?"
+ },
+ "Teve muita ocorrência?": {
+  "en": "Were there many incidents?",
+  "es": "¿Hubo muchas incidencias?"
+ },
+ "Todos os participantes": {
+  "en": "All participants",
+  "es": "Todos los participantes"
+ },
+ "Treinar o pitch com a banca de IA, sem nota, e responder o quiz das regras": {
+  "en": "Practice the pitch with the AI panel, without a score, and answer the rules quiz",
+  "es": "Practicar el pitch con el jurado de IA, sin nota, y responder el quiz de las reglas"
+ },
+ "Uma palavra solta não diz o que medir; a versão boa aponta onde reforçar a prevenção.": {
+  "en": "A loose word does not say what to measure; a good version points to where to strengthen prevention.",
+  "es": "Una palabra suelta no dice qué medir; una buena versión señala dónde reforzar la prevención."
+ },
+ "Umidade do concentrado alta": {
+  "en": "High concentrate moisture",
+  "es": "Humedad del concentrado alta"
+ },
+ "Você pode sair do programa a qualquer momento pelo menu do seu nome: seus dados no app (cadastro, perguntas, pitches e publicações) são apagados.": {
+  "en": "You can leave the program at any time from the menu under your name: your data in the app (registration, questions, pitches, and posts) will be deleted.",
+  "es": "Puedes salir del programa en cualquier momento desde el menú con tu nombre: tus datos en la app (registro, preguntas, pitches y publicaciones) se eliminan."
+ },
+ "__CANAL__": {
+  "en": "__CANAL__",
+  "es": "__CANAL__"
+ },
+ "com a maior tonelagem": {
+  "en": "with the highest tonnage",
+  "es": "con el mayor tonelaje"
+ },
+ "fábrica de alumínio fictícia": {
+  "en": "fictitious aluminum factory",
+  "es": "fábrica de aluminio ficticia"
+ },
+ "usina fictícia": {
+  "en": "fictitious plant",
+  "es": "planta ficticia"
+ },
+ "Último dia que conta em janeiro": {
+  "en": "Last day that counts in January",
+  "es": "Último día que cuenta en enero"
+ }
+}

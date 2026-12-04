@@ -9,6 +9,7 @@ import { fmtData, getJson } from '../api';
 import { Kpi, LoadError, PageHeader, PersonMark } from '../components/ui';
 import { Moderacao } from '../components/Moderacao';
 import { Personalizacao } from '../components/Personalizacao';
+import { OpcoesPerguntas } from '../components/OpcoesPerguntas';
 import { AdminVideos } from '../components/AdminVideos';
 import { AdminEmbaixadores } from '../components/AdminEmbaixadores';
 import { AdminPitch } from '../components/AdminPitch';
@@ -211,7 +212,7 @@ export function Embaixadores() {
 
         <TabsContent value="videos"><AdminVideos /></TabsContent>
         <TabsContent value="equipe"><AdminEmbaixadores /></TabsContent>
-        <TabsContent value="personalizacao"><Personalizacao /></TabsContent>
+        <TabsContent value="personalizacao" className="space-y-6"><Personalizacao /><OpcoesPerguntas /></TabsContent>
       </Tabs>
     </div>
   );

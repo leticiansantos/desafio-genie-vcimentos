@@ -278,6 +278,12 @@ if WIZARD:
 else:
     sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT USE SCHEMA ON SCHEMA {FQ} TO {q(SP)}",
          f"GRANT SELECT, MODIFY ON TABLE {FQ}.calendario_missoes TO {q(SP)}"], "App no calendário", tolerante=True)
+# "Esta pergunta" card: the app reads the Genie queries each person runs on the warehouse (Query History API needs CAN MONITOR).
+try:
+    api("PATCH", f"/api/2.0/permissions/warehouses/{WAREHOUSE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_MONITOR"}]})
+    print("App: vê as consultas do Genie no warehouse (CAN MONITOR), para o custo de cada pergunta")
+except Exception as e:
+    print(f"Aviso: não foi possível dar CAN MONITOR no warehouse ao app; o custo de cada pergunta fica indisponível: {str(e)[:200]}")
 SISTEMA = [f"GRANT USE CATALOG ON CATALOG system TO {q(SP)}"] + [f"GRANT USE SCHEMA ON SCHEMA system.{s} TO {q(SP)}" for s in ("billing", "access", "query")] + \
           [f"GRANT SELECT ON TABLE system.{t} TO {q(SP)}" for t in ("billing.usage", "billing.list_prices", "access.audit", "query.history")]
 PENDENTE = []

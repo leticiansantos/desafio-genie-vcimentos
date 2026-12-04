@@ -7,6 +7,7 @@ import {
 import { Calculator, Coins, RefreshCw } from 'lucide-react';
 import { fmtData, getJson } from '../api';
 import { Kpi, LoadError } from './ui';
+import { AdminPerguntas } from './AdminPerguntas';
 
 const Soma = { pessoas: z.number(), perguntas: z.number(), dias: z.number(), usd: z.number() };
 const Faixa = z.enum(['ocasional', 'regular', 'intenso']);
@@ -51,16 +52,21 @@ export function AdminPerfis() {
   const carregar = (m: string, atualizar = false) => { setBusy(true); pedir(m, atualizar); };
 
   if (erro) return <LoadError what={`Não foi possível carregar os perfis: ${erro}`} onRetry={() => carregar(mes)} />;
-  if (falha) return <Alert><AlertDescription className="space-y-2"><p>{falha.erro === 'permissao' ? 'O app ainda não pode ler as tabelas de sistema. Veja os comandos na aba Uso do Genie.' : `Erro ao consultar as tabelas de sistema: ${falha.mensagem}`}</p><Button size="sm" variant="outline" onClick={() => carregar(mes, true)}>Tentar de novo</Button></AlertDescription></Alert>;
+  if (falha) return <div className="space-y-4"><Alert><AlertDescription className="space-y-2"><p>{falha.erro === 'permissao' ? 'O app ainda não pode ler as tabelas de sistema. Veja os comandos na aba Uso do Genie.' : `Erro ao consultar as tabelas de sistema: ${falha.mensagem}`}</p><Button size="sm" variant="outline" onClick={() => carregar(mes, true)}>Tentar de novo</Button></AlertDescription></Alert><AdminPerguntas mes={mes} /></div>;
   if (!d) return <div className="space-y-3"><p className="text-sm text-muted-foreground">Calculando perfis e custo nas tabelas de sistema. A primeira vez no mês leva até 30 segundos.</p><div className="grid gap-3 grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28" />)}</div><Skeleton className="h-64 w-full" /></div>;
 
   const semCusto = d.custoErro !== null;
   const medio = d.total.pessoas ? d.total.usd / d.total.pessoas : 0;
   const projecao = d.faixas.map((f) => ({ ...f, n: Number(proj[f.faixa] || 0) }));
   const pessoasProj = projecao.reduce((a, f) => a + f.n, 0);
-  const custoProj = projecao.reduce((a, f) => a + f.n * f.usdPorPessoa, 0);
+  // A profile with nobody measured yet would project at zero: use the measured cost per question times a reference
+  // number of questions per person for that profile (the middle of its range of active days).
+  const usdPorPergunta = d.total.perguntas ? d.total.usd / d.total.perguntas : 0;
+  const REF_PERGUNTAS: Record<string, number> = { ocasional: 3, regular: 14, intenso: 25 };
+  const custoPessoa = (f: (typeof d.faixas)[number]) => (f.pessoas ? f.usdPorPessoa : usdPorPergunta * (REF_PERGUNTAS[f.faixa] ?? 0));
+  const estimados = projecao.filter((f) => f.n > 0 && !f.pessoas).map((f) => FAIXA[f.faixa].rotulo.toLowerCase());
+  const custoProj = projecao.reduce((a, f) => a + f.n * custoPessoa(f), 0);
   const novos = Math.max(0, pessoasProj - d.total.pessoas);
-  const credito = Math.min(d.credito.teto, novos * d.credito.porUsuarioAte);
   return (
     <div className="space-y-4">
       {d.demo && <Alert className="border-[var(--warn)] bg-[var(--warn-bg)]"><AlertDescription><b>Dados de demonstração.</b> Pessoas e custos fictícios. Na instalação do cliente, os perfis e o custo saem das tabelas de sistema do workspace da empresa.</AlertDescription></Alert>}
@@ -77,8 +83,8 @@ export function AdminPerfis() {
 
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi accent label="Pessoas ativas" value={String(d.total.pessoas)} note="usaram o Genie no mês" />
-        <Kpi label="Perguntas" value={d.total.perguntas.toLocaleString('pt-BR')} note={`${d.total.pessoas ? Math.round(d.total.perguntas / d.total.pessoas) : 0} por pessoa`} />
-        <Kpi label="Custo de warehouse" value={semCusto ? '–' : usd(d.total.usd)} note="medido, das consultas do Genie" />
+        <Kpi label="Perguntas" value={d.total.perguntas.toLocaleString('pt-BR')} note={`${d.total.pessoas ? Math.round(d.total.perguntas / d.total.pessoas) : 0} por pessoa, em todos os Genies (app e Genie One)`} />
+        <Kpi label="Custo de warehouse" value={semCusto ? '–' : usd(d.total.usd)} note={`medido, com o tempo ocioso rateado${d.total.perguntas && !semCusto ? ` · ${usd(d.total.usd / d.total.perguntas)} por pergunta` : ''}`} />
         <Kpi label="Custo médio por pessoa" value={semCusto ? '–' : usd(medio)} note="no mês" />
       </div>
       {semCusto && <Alert><AlertDescription>{d.custoErro === 'permissao'
@@ -120,6 +126,8 @@ export function AdminPerfis() {
         <p className="border-t px-4 py-2 text-xs text-muted-foreground">Sem área no app: pessoas que usam o Genie e ainda não se cadastraram no Desafio.</p>
       </CardContent></Card>
 
+      <AdminPerguntas mes={d.mes} />
+
       <Card className="shadow-none py-0"><CardContent className="p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2"><Calculator className="size-4 text-[var(--brand)]" /><span className="font-display text-lg">Projeção para 2027</span></div>
         <p className="text-sm text-muted-foreground">Quantas pessoas a empresa espera em cada perfil. O custo usa o custo médio medido de cada perfil neste mês.</p>
@@ -132,13 +140,12 @@ export function AdminPerfis() {
             </div>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Kpi label="Pessoas projetadas" value={String(pessoasProj)} note={`${novos} a mais que hoje`} />
-          <Kpi label="Custo de warehouse por mês" value={semCusto ? '–' : usd(custoProj)} note="estimado com o custo medido" />
-          <Kpi accent label="Crédito de referência" value={usd(credito)} note={`US$ ${d.credito.porUsuarioAte} por usuário novo até ${fmtData(d.credito.ate)}, até US$ ${(d.credito.teto / 1000).toFixed(0)} mil`} />
+          <Kpi label="Custo de warehouse por mês" value={semCusto ? '–' : usd(custoProj)} note={estimados.length ? `custo medido; ${estimados.join(' e ')} sem pessoas ainda: custo por pergunta × perguntas típicas do perfil` : 'estimado com o custo medido de cada perfil'} />
         </div>
         <p className="flex items-start gap-2 text-xs text-muted-foreground"><Coins className="size-3.5 shrink-0 mt-0.5" />
-          Custo de warehouse medido: o tempo das consultas do Genie de cada pessoa, em cada warehouse, sobre o custo de lista do warehouse no período. Não inclui o preço do Genie depois de 31/01/2027. O crédito é uma referência e depende dos requisitos do programa (commit ativo, patrocinador executivo e prontidão verde).</p>
+          Custo de warehouse medido: o tempo das consultas do Genie de cada pessoa, em cada warehouse, sobre o custo de lista do warehouse no período. Não inclui o preço do Genie depois de 31/01/2027.</p>
       </CardContent></Card>
     </div>
   );

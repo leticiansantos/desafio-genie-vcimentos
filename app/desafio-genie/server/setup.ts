@@ -68,8 +68,8 @@ function espacoGenie(d: DadosEmpresa, fq: string, setor: SetorResumo): { seriali
   const id = () => crypto.randomUUID().replace(/-/g, '');
   const tabelas = ['areas_programa', 'calendario_missoes', 'dicas_genie', 'faq', 'perguntas_exemplo', 'programa', 'regras_pontuacao', ...Object.values(voc.tabelas)];
   const amostras = ['Quantos dias faltam para o Genie Pitch?', 'Qual é a missão desta semana?', 'Quantos pontos vale cada ação do programa?', 'Qual a dica de hoje?', ...voc.perguntas];
-  const instr = `Você é o assistente do Programa Embaixador Genie da ${d.empresaCurta}. Responda em português do Brasil, em poucas frases, para uma pessoa de negócio, `
-    + 'sem citar nomes de tabelas ou colunas. Há dois assuntos: (1) o programa: missões, datas, regras de pontuação, prêmios, dicas, áreas e perguntas frequentes; '
+  const instr = `Você é o assistente do Programa Embaixador Genie da ${d.empresaCurta}. Responda no idioma da pergunta (português, inglês ou espanhol; na dúvida, português do Brasil), em poucas frases, para uma pessoa de negócio, `
+    + 'sem citar nomes de tabelas ou colunas. Nomes vindos dos dados (linhas, praças, áreas, clientes) ficam como estão nos dados, sem traduzir. Escreva datas como dd/mm/aaaa e não use travessões. Há dois assuntos: (1) o programa: missões, datas, regras de pontuação, prêmios, dicas, áreas e perguntas frequentes; '
     + `(2) uma ${setor.descricao_genie} FICTÍCIA usada para treinar perguntas: ${voc.resumo}. `
     + 'Todos os dados são sintéticos, inventados para o programa: diga isso quando perguntarem de onde vêm ou se são reais. '
     + "Para 'hoje' use CURRENT_DATE(). A missão desta semana é a de calendario_missoes em que CURRENT_DATE() está entre abre e fecha; se não houver, diga qual é a próxima. "

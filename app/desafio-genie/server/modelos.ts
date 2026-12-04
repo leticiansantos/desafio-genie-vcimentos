@@ -77,27 +77,28 @@ async function chamarWhisperSystem(b64: string): Promise<unknown> {
   }
 }
 
-async function transcreverWhisper(wav: Buffer): Promise<string> {
+async function transcreverWhisper(wav: Buffer, idioma: 'pt' | 'en' | 'es'): Promise<string> {
   const b64 = wav.toString('base64');
+  // The system Whisper detects the language by itself; the project's Whisper takes it as a column.
   const out = tipoStt() === 'whisper-system'
     ? await chamarWhisperSystem(b64)
-    : await chamar('stt', { dataframe_records: [{ audio: b64, language: 'pt', prompt: VOCABULARIO }] });
+    : await chamar('stt', { dataframe_records: [{ audio: b64, language: idioma, prompt: VOCABULARIO }] });
   const t = textoPredicao(out);
   // Whisper writes the brand as it hears it: fix "Jini One", "GenAI One" and the like. A plain "GenAI" stays (it is a real term).
   return t.replace(/(^|[^\p{L}])(G[eê]n[ií]e?|Jini|GenAI|Eugenie)\s+(One|Uan|Wan)(?![\p{L}])/giu, '$1Genie One').replace(/(^|[^\p{L}])(Jini|Gen[ií])(?![\p{L}])/giu, '$1Genie').trim();
 }
 
 /** Literal transcription of one audio chunk of the pitch (WAV, 16 kHz mono). The audio is discarded right after. */
-export async function transcrever(wav: Buffer): Promise<string> {
+export async function transcrever(wav: Buffer, idioma: 'pt' | 'en' | 'es' = 'pt'): Promise<string> {
   if (sttWhisper()) {
     // A served Whisper may still be waking up (it scales to zero): one more try before losing a minute of the pitch.
-    const w = await transcreverWhisper(wav).catch((e: unknown) => { console.log('[pitch] transcrição: nova tentativa:', (e as Error).message); return transcreverWhisper(wav); });
+    const w = await transcreverWhisper(wav, idioma).catch((e: unknown) => { console.log('[pitch] transcrição: nova tentativa:', (e as Error).message); return transcreverWhisper(wav, idioma); });
     return silencio(w) ? '' : w;
   }
   const t = await chat('stt', [{
     role: 'user',
     content: [
-      { type: 'text', text: 'Transcreva literalmente, em português do Brasil, o que a pessoa fala neste áudio. O tema é o Genie da Databricks: escreva sempre "Genie", "Genie One" e "Databricks" com essa grafia (a fala pode soar como "Jini", "Gení" ou "GenAI"). Responda só com a transcrição, em texto corrido e com pontuação, sem comentários. Se não houver fala inteligível, responda exatamente [silêncio].' },
+      { type: 'text', text: `Transcreva literalmente, em ${({ pt: 'português do Brasil', en: 'inglês', es: 'espanhol' })[idioma]}, o que a pessoa fala neste áudio. O tema é o Genie da Databricks: escreva sempre "Genie", "Genie One" e "Databricks" com essa grafia (a fala pode soar como "Jini", "Gení" ou "GenAI"). Responda só com a transcrição, em texto corrido e com pontuação, sem comentários. Se não houver fala inteligível, responda exatamente [silêncio].` },
       { type: 'audio_url', audio_url: { url: `data:audio/wav;base64,${wav.toString('base64')}` } },
     ],
   }], 1500);
@@ -139,7 +140,7 @@ export function despertarStt(): void {
   wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVE', 8); wav.write('fmt ', 12);
   wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(16000, 24);
   wav.writeUInt32LE(32000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
-  transcreverWhisper(wav).catch((e: unknown) => console.log('[pitch] transcrição acordando:', (e as Error).message));
+  transcreverWhisper(wav, 'pt').catch((e: unknown) => console.log('[pitch] transcrição acordando:', (e as Error).message));
 }
 let ultimoDespertar = 0;
 /** The voice endpoint scales to zero: opening the pitch room wakes it, at most once every 5 minutes. */

@@ -7,6 +7,7 @@ import { bipe, Gravador, Speaker, Tela } from '../lib/pitchVoz';
 import { LoadError, PageHeader } from '../components/ui';
 import { useMe, useTourAuto } from '../lib/me';
 import { Premios } from '../components/Premios';
+import { idiomaAtual, localeAtual, useIdioma } from '../i18n';
 
 type Fase = 'preparar' | 'abertura' | 'falando' | 'enviando' | 'avaliando' | 'resultado';
 type Modo = 'treino' | 'avaliacao';
@@ -17,14 +18,15 @@ const TELA_CADA = 30;
 const faixa = (n: number) => (n >= 80 ? 'text-[var(--ok)]' : n >= 60 ? 'text-[var(--warn)]' : 'text-[var(--bad)]');
 
 function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: PitchConfig; melhor: number | null; onDeNovo: () => void; onVoltar: () => void }) {
+  const { t } = useIdioma();
   const [verTexto, setVerTexto] = useState(false);
   const a = p.avaliacao;
   if (p.status === 'sem_fala' || !a) {
     return (
       <Card className="shadow-none"><CardContent className="p-6 space-y-3">
-        <div className="font-display text-xl">Não ouvimos o seu pitch</div>
-        <p className="text-sm text-muted-foreground">A transcrição ficou curta demais para avaliar. Confira se o microfone certo está ligado e fale perto dele.</p>
-        <div className="flex gap-2"><Button variant="outline" onClick={onVoltar}><ArrowLeft className="size-4" />Voltar</Button><Button onClick={onDeNovo}><RotateCcw className="size-4" />Tentar de novo</Button></div>
+        <div className="font-display text-xl">{t('pitch.resultado.semFala')}</div>
+        <p className="text-sm text-muted-foreground">{t('pitch.resultado.semFalaTexto')}</p>
+        <div className="flex gap-2"><Button variant="outline" onClick={onVoltar}><ArrowLeft className="size-4" />{t('pitch.resultado.voltar')}</Button><Button onClick={onDeNovo}><RotateCcw className="size-4" />{t('pitch.resultado.tentarDeNovo')}</Button></div>
       </CardContent></Card>
     );
   }
@@ -32,27 +34,27 @@ function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: Pitc
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" onClick={onVoltar}><ArrowLeft className="size-4" />Voltar para a sala do pitch</Button>
-        <Button variant="ghost" size="sm" asChild><Link to={'/placar' + hojeParam()}><Trophy className="size-4" />Ver o placar</Link></Button>
+        <Button variant="ghost" size="sm" onClick={onVoltar}><ArrowLeft className="size-4" />{t('pitch.resultado.voltarSala')}</Button>
+        <Button variant="ghost" size="sm" asChild><Link to={'/placar' + hojeParam()}><Trophy className="size-4" />{t('pitch.resultado.verPlacar')}</Link></Button>
       </div>
-      {p.status === 'anulado' && <Alert variant="destructive"><AlertDescription>Este pitch foi anulado pelos embaixadores{p.motivo ? `: ${p.motivo}` : ''}. Ele não conta para o ranking.</AlertDescription></Alert>}
+      {p.status === 'anulado' && <Alert variant="destructive"><AlertDescription>{p.motivo ? t('pitch.resultado.anuladoMotivo', { motivo: p.motivo }) : t('pitch.resultado.anulado')}</AlertDescription></Alert>}
       <Card className="shadow-none py-0 gap-0 overflow-hidden border-[var(--cliente)]">
         <div className="h-1 bg-[var(--cliente)]" />
         <CardContent className="p-5 flex flex-wrap items-center gap-6">
           {avaliacao ? (
             <div className="text-center">
               <div className={`font-display text-6xl tnum leading-none ${faixa(p.nota ?? 0)}`}>{p.nota}</div>
-              <div className="text-xs text-muted-foreground mt-1">de 100</div>
+              <div className="text-xs text-muted-foreground mt-1">{t('pitch.resultado.deCem')}</div>
             </div>
           ) : <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><Mic className="size-8" /></span>}
           <div className="flex-1 min-w-56">
-            <div className="eyebrow" style={{ color: 'var(--cliente)' }}>{avaliacao ? 'Avaliação da banca' : 'Feedback do treino · sem nota'}</div>
-            <div className="font-display text-xl mt-0.5">{a.caso || 'Seu caso de uso'}</div>
-            <p className="text-sm text-muted-foreground mt-1">Duração {mmss(p.duracao)}{avaliacao && melhor !== null ? ` · sua melhor nota: ${melhor}` : ''}{p.telas.length ? ` · ${p.telas.length} ${p.telas.length === 1 ? 'tela analisada' : 'telas analisadas'}` : ''}</p>
+            <div className="eyebrow" style={{ color: 'var(--cliente)' }}>{avaliacao ? t('pitch.resultado.avaliacaoBanca') : t('pitch.resultado.feedbackTreino')}</div>
+            <div className="font-display text-xl mt-0.5">{a.caso || t('pitch.resultado.casoPadrao')}</div>
+            <p className="text-sm text-muted-foreground mt-1">{t('pitch.resultado.duracao', { tempo: mmss(p.duracao) })}{avaliacao && melhor !== null ? t('pitch.resultado.melhorNota', { n: melhor }) : ''}{p.telas.length ? ' · ' + (p.telas.length === 1 ? t('pitch.resultado.telaAnalisada', { n: p.telas.length }) : t('pitch.resultado.telasAnalisadas', { n: p.telas.length })) : ''}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setVerTexto(!verTexto)}><Captions className="size-4" />{verTexto ? 'Esconder' : 'Ver'} transcrição</Button>
-            <Button onClick={onDeNovo}><RotateCcw className="size-4" />Tentar de novo</Button>
+            <Button variant="outline" onClick={() => setVerTexto(!verTexto)}><Captions className="size-4" />{verTexto ? t('pitch.resultado.esconderTranscricao') : t('pitch.resultado.verTranscricao')}</Button>
+            <Button onClick={onDeNovo}><RotateCcw className="size-4" />{t('pitch.resultado.tentarDeNovo')}</Button>
           </div>
         </CardContent>
       </Card>
@@ -70,7 +72,7 @@ function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: Pitc
               {avaliacao && r && <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${r.nota}%` }} /></div>}
               {r?.comentario && <p>{r.comentario}</p>}
               {r?.evidencia && <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs italic text-muted-foreground">“{r.evidencia}”</p>}
-              {r?.faltou && <p className="text-xs"><span className="font-semibold text-[var(--warn)]">Faltou: </span>{r.faltou}</p>}
+              {r?.faltou && <p className="text-xs"><span className="font-semibold text-[var(--warn)]">{t('pitch.resultado.faltou')} </span>{r.faltou}</p>}
             </CardContent></Card>
           );
         })}
@@ -79,14 +81,14 @@ function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: Pitc
       <div className="grid gap-3 md:grid-cols-2">
         {a.pontos_fortes.length > 0 && (
           <Card className="shadow-none py-0 gap-0"><CardContent className="p-4">
-            <div className="eyebrow mb-2">Pontos fortes</div>
-            <ul className="space-y-1.5 text-sm">{a.pontos_fortes.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 className="size-4 shrink-0 mt-0.5 text-[var(--ok)]" />{t}</li>)}</ul>
+            <div className="eyebrow mb-2">{t('pitch.resultado.pontosFortes')}</div>
+            <ul className="space-y-1.5 text-sm">{a.pontos_fortes.map((x) => <li key={x} className="flex gap-2"><CheckCircle2 className="size-4 shrink-0 mt-0.5 text-[var(--ok)]" />{x}</li>)}</ul>
           </CardContent></Card>
         )}
         {a.melhorias.length > 0 && (
           <Card className="shadow-none py-0 gap-0 border-[var(--brand)]"><CardContent className="p-4">
-            <div className="eyebrow eyebrow-brand mb-2">Para a próxima tentativa</div>
-            <ol className="space-y-1.5 text-sm list-decimal pl-5">{a.melhorias.map((t) => <li key={t}>{t}</li>)}</ol>
+            <div className="eyebrow eyebrow-brand mb-2">{t('pitch.resultado.paraProxima')}</div>
+            <ol className="space-y-1.5 text-sm list-decimal pl-5">{a.melhorias.map((x) => <li key={x}>{x}</li>)}</ol>
           </CardContent></Card>
         )}
       </div>
@@ -96,6 +98,7 @@ function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: Pitc
 
 /** Genie Pitch room: the panel introduces itself, the person speaks up to 5 minutes, the AI panel comments or scores. */
 export function PitchPage() {
+  const { t, idioma } = useIdioma();
   const [cfg, setCfg] = useState<PitchConfig | null>(null);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [modo, setModo] = useState<Modo>('treino');
@@ -139,7 +142,7 @@ export function PitchPage() {
   useEffect(() => {
     getJson('/api/pitch/config' + hojeParam(), PitchConfigSchema).then((c) => { setCfg(c); setRestante(c.duracaoMax); }).catch((e: Error) => setErroCarga(e.message));
     carregarHistorico();
-  }, [carregarHistorico]);
+  }, [carregarHistorico, idioma]); // rubric, panel lines and example come in the page language
 
   // Leaving the page mid-pitch closes the microphone and the screen share.
   useEffect(() => () => {
@@ -157,10 +160,10 @@ export function PitchPage() {
     if (!id.current) return;
     setFase('avaliando'); setErro(null); setReavaliar(false);
     const r = await post(`/api/pitch/${id.current}/fim`, {});
-    if (!r.ok) { setErro(r.error ?? 'Erro na avaliação'); setReavaliar(true); setFase('preparar'); return; }
+    if (!r.ok) { setErro(r.error ?? t('pitch.erroAvaliacao')); setReavaliar(true); setFase('preparar'); return; }
     const p = await getJson(`/api/pitch/${id.current}`, PitchSchema);
     setResultado(p); setFase('resultado'); carregarHistorico();
-  }, [carregarHistorico]);
+  }, [carregarHistorico, t]);
 
   const finalizar = useCallback(async (porTempo: boolean) => {
     window.clearInterval(timer.current);
@@ -168,14 +171,14 @@ export function PitchPage() {
     setFase('enviando');
     grav.current?.parar();
     if (tela.current?.aberta) enviarTela();
-    const fim = porTempo ? 'Tempo encerrado. Obrigada, já estou avaliando o seu pitch.' : 'Obrigada, já estou avaliando o seu pitch.';
+    const fim = porTempo ? t('pitch.fimTempo') : t('pitch.fim');
     setFalaBanca(fim);
     speaker.current?.say(fim);
     await Promise.allSettled(envios.current);
     grav.current?.fechar(); tela.current?.fechar(); setTelaOn(false);
     setFase('avaliando');
     await avaliarAgora();
-  }, [enviarTela, avaliarAgora]);
+  }, [enviarTela, avaliarAgora, t]);
 
   useEffect(() => { encerrar.current = () => { void finalizar(false); }; }, [finalizar]);
 
@@ -205,7 +208,7 @@ export function PitchPage() {
     setErro(null); setLegenda([]); setResultado(null); envios.current = [];
     const g = new Gravador({
       onNivel: setNivel,
-      onPerdido: () => { setErro('O microfone parou de responder. O pitch foi encerrado com o que já foi ouvido.'); encerrar.current(); },
+      onPerdido: () => { setErro(t('pitch.erroMicParou')); encerrar.current(); },
       onTrecho: (wav, segundos, ordem) => {
         const pid = id.current;
         if (!pid) return;
@@ -214,11 +217,11 @@ export function PitchPage() {
         envios.current.push(envio);
       },
     });
-    try { await g.abrir(); } catch { setErro('Não foi possível usar o microfone. Libere o acesso ao microfone no navegador e tente de novo.'); return; }
+    try { await g.abrir(); } catch { setErro(t('pitch.erroMic')); return; }
     grav.current = g;
-    const res = await fetch('/api/pitch' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo }) });
+    const res = await fetch('/api/pitch' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify({ modo }) });
     const j = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-    if (!res.ok || !j.id) { g.fechar(); setErro(j.error ?? 'Não foi possível iniciar'); return; }
+    if (!res.ok || !j.id) { g.fechar(); setErro(j.error ?? t('pitch.erroIniciar')); return; }
     id.current = j.id;
     bancaFalou.current = false;
     const sp = new Speaker((s) => {
@@ -227,12 +230,13 @@ export function PitchPage() {
       // The opening ended: the clock starts now.
       if (!s && bancaFalou.current && faseRef.current === 'abertura') comecarRef.current();
     }, cfg.temVoz ? {
+      lang: localeAtual(),
       fetchAudio: async (frase, signal) => {
         const res = await fetch('/api/pitch-voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ frase }), signal });
         if (!res.ok) throw new Error('voz');
         return res.arrayBuffer();
       },
-    } : {});
+    } : { lang: localeAtual() });
     sp.unlock();
     speaker.current = sp;
     setRestante(cfg.duracaoMax);
@@ -247,15 +251,15 @@ export function PitchPage() {
     faseRef.current = fase;
     comecarRef.current = comecarFala;
     if (fase !== 'abertura') return;
-    const t = window.setTimeout(comecarFala, speaker.current?.available ? 25_000 : 4_000);
-    return () => window.clearTimeout(t);
+    const espera = window.setTimeout(comecarFala, speaker.current?.available ? 25_000 : 4_000);
+    return () => window.clearTimeout(espera);
   }, [fase, comecarFala]);
 
   const voltar = () => { setFase('preparar'); setResultado(null); setRestante(cfg?.duracaoMax ?? 300); faseRef.current = 'preparar'; };
 
   /** Leave the room mid-pitch: nothing is evaluated and the attempt does not count. */
   const cancelar = () => {
-    if (!window.confirm('Sair do pitch agora? Esta tentativa não será avaliada.')) return;
+    if (!window.confirm(t('pitch.sairConfirmar'))) return;
     window.clearInterval(timer.current);
     speaker.current?.stop(); grav.current?.fechar(); pararTela();
     if (id.current) void post(`/api/pitch/${id.current}/cancelar`, {});
@@ -264,19 +268,19 @@ export function PitchPage() {
   };
 
   const compartilhar = async () => {
-    const t = new Tela();
+    const novaTela = new Tela();
     try {
-      const s = await t.abrir(() => { setTelaOn(false); if (faseRef.current === 'falando') setErro('O compartilhamento da tela parou. Compartilhe a tela do Genie One de novo para a banca ver a sua demonstração.'); });
-      tela.current = t; setTelaOn(true);
+      const s = await novaTela.abrir(() => { setTelaOn(false); if (faseRef.current === 'falando') setErro(t('pitch.erroTelaParou')); });
+      tela.current = novaTela; setTelaOn(true);
       if (preview.current) { preview.current.srcObject = s; void preview.current.play(); }
     } catch (e) {
       // Cancelling the picker is fine; anything else is shown.
-      if ((e as Error).name !== 'NotAllowedError' && (e as Error).name !== 'AbortError') setErro('Não foi possível compartilhar a tela neste navegador. Use o Chrome ou o Edge num computador.');
+      if ((e as Error).name !== 'NotAllowedError' && (e as Error).name !== 'AbortError') setErro(t('pitch.erroTela'));
     }
   };
   function pararTela() { tela.current?.fechar(); tela.current = null; setTelaOn(false); }
 
-  if (erroCarga) return <LoadError what={`Não foi possível carregar o pitch: ${erroCarga}`} onRetry={() => window.location.reload()} />;
+  if (erroCarga) return <LoadError what={t('pitch.erroCarga', { erro: erroCarga })} onRetry={() => window.location.reload()} />;
   if (!cfg) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-96" /><Skeleton className="h-96" /></div></div>;
 
   const emCurso = fase === 'abertura' || fase === 'falando' || fase === 'enviando' || fase === 'avaliando';
@@ -286,14 +290,14 @@ export function PitchPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Pitch avaliado por IA, no app" title="Genie Pitch"
-        description={`Apresente seu caso de uso do Genie em até ${cfg.duracaoMax / 60} minutos para a banca de IA, mostrando a tela do Genie One. Treine quantas vezes quiser; na avaliação vale a sua maior nota.`}
+      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Pitch"
+        description={t('pitch.descricao', { min: cfg.duracaoMax / 60 })}
         actions={emCurso ? (
-          <Button variant="outline" size="sm" onClick={cancelar} disabled={fase === 'enviando' || fase === 'avaliando'}><LogOut className="size-4" />Sair sem avaliar</Button>
+          <Button variant="outline" size="sm" onClick={cancelar} disabled={fase === 'enviando' || fase === 'avaliando'}><LogOut className="size-4" />{t('pitch.sairSemAvaliar')}</Button>
         ) : (
           <>
-            {melhor !== null && <span className="rounded-full border bg-card px-3 py-1 text-xs tnum">Maior nota <b className={faixa(melhor)}>{melhor}</b>{rank?.posicao ? ` · ${rank.posicao}º de ${rank.total}${rank.provisorio ? ' (provisório)' : ''}` : ''}</span>}
-            <Button variant="ghost" size="sm" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />Voltar ao início</Link></Button>
+            {melhor !== null && <span className="rounded-full border bg-card px-3 py-1 text-xs tnum">{t('pitch.maiorNota')} <b className={faixa(melhor)}>{melhor}</b>{rank?.posicao ? ' · ' + t('pitch.posicao', { pos: rank.posicao, total: rank.total }) + (rank.provisorio ? t('pitch.provisorio') : '') : ''}</span>}
+            <Button variant="ghost" size="sm" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />{t('pitch.voltarInicio')}</Link></Button>
           </>
         )} />
 
@@ -302,36 +306,36 @@ export function PitchPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
           {semTela && (
-            <Alert className="lg:col-span-2"><AlertDescription>O Genie Pitch precisa de um computador: o celular não permite compartilhar a tela do Genie One. Use o Chrome ou o Edge no computador. Aqui você pode ler a rubrica e se preparar.</AlertDescription></Alert>
+            <Alert className="lg:col-span-2"><AlertDescription>{t('pitch.semTela')}</AlertDescription></Alert>
           )}
           {/* Scenario, persona and rubric: after the stage on small screens, so the start button comes first */}
           <Card className="shadow-none py-0 gap-0 bg-muted/40 order-2 lg:order-none"><CardContent className="p-5 space-y-5">
             <div>
-              <div className="eyebrow mb-1.5">Cenário</div>
-              <div className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2.5"><Trophy className="size-4 text-[var(--lava)]" /><span className="font-medium">Genie Pitch · pitch avaliado no app</span></div>
+              <div className="eyebrow mb-1.5">{t('pitch.cenario')}</div>
+              <div className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2.5"><Trophy className="size-4 text-[var(--lava)]" /><span className="font-medium">{t('pitch.cenarioValor')}</span></div>
             </div>
             <div>
-              <div className="eyebrow mb-1.5">Banca</div>
+              <div className="eyebrow mb-1.5">{t('pitch.banca')}</div>
               <div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5">
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--brand-soft)]"><img src="/brand/genie.svg" alt="" className="size-6" /></span>
-                <div className="min-w-0"><div className="font-medium flex items-center gap-2">Banca do Genie <span className="rounded-full bg-[var(--brand-soft)] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--brand)]">CRÍTICA</span></div>
-                  <div className="text-xs text-muted-foreground">Diretoria que decide se o caso merece escalar</div></div>
+                <div className="min-w-0"><div className="font-medium flex items-center gap-2">{t('pitch.bancaNome')} <span className="rounded-full bg-[var(--brand-soft)] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--brand)]">{t('pitch.critica')}</span></div>
+                  <div className="text-xs text-muted-foreground">{t('pitch.bancaDesc')}</div></div>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-sm"><Timer className="size-4" /><span className="font-semibold">A IA encerra o pitch após:</span> {cfg.duracaoMax / 60} minutos</div>
+            <div className="flex items-center gap-2 text-sm"><Timer className="size-4" /><span className="font-semibold">{t('pitch.encerraApos')}</span> {t('pitch.minutos', { min: cfg.duracaoMax / 60 })}</div>
             <div data-tour="pitch-modo">
-              <div className="eyebrow mb-1.5">Modo</div>
+              <div className="eyebrow mb-1.5">{t('pitch.modo')}</div>
               <div className="grid grid-cols-2 gap-2">
-                {([['treino', 'Treino', 'Sem nota. Feedback do que melhorar.'], ['avaliacao', 'Avaliação', 'Vale para o ranking. Conta a maior nota.']] as const).map(([k, t, d]) => (
+                {([['treino', t('pitch.treino'), t('pitch.treinoDesc')], ['avaliacao', t('pitch.avaliacao'), t('pitch.avaliacaoDesc')]] as const).map(([k, rotulo, d]) => (
                   <button key={k} type="button" disabled={emCurso} onClick={() => setModo(k)} aria-pressed={modo === k}
                     className={`rounded-lg border p-3 text-left text-sm transition-colors ${modo === k ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'bg-card hover:bg-muted'}`}>
-                    <span className="block font-medium">{t}</span><span className="block text-xs text-muted-foreground">{d}</span>
+                    <span className="block font-medium">{rotulo}</span><span className="block text-xs text-muted-foreground">{d}</span>
                   </button>
                 ))}
               </div>
             </div>
             <div data-tour="pitch-rubrica">
-              <div className="eyebrow mb-1.5">Rubrica</div>
+              <div className="eyebrow mb-1.5">{t('pitch.rubrica')}</div>
               <ul className="space-y-2.5 text-sm">
                 {cfg.rubrica.map((c) => (
                   <li key={c.id} className="flex gap-2"><CheckCircle2 className="size-4 shrink-0 mt-0.5 text-[var(--brand)]" />
@@ -339,9 +343,9 @@ export function PitchPage() {
                 ))}
               </ul>
             </div>
-            <details className="text-sm"><summary className="cursor-pointer font-medium">Exemplo de pitch que tira cerca de 90</summary><p className="mt-2 text-muted-foreground leading-relaxed">{cfg.exemplo}</p></details>
+            <details className="text-sm"><summary className="cursor-pointer font-medium">{t('pitch.exemplo')}</summary><p className="mt-2 text-muted-foreground leading-relaxed">{cfg.exemplo}</p></details>
             <div>
-              <div className="eyebrow mb-1.5">Prêmios das 10 maiores notas</div>
+              <div className="eyebrow mb-1.5">{t('pitch.premios')}</div>
               <Premios compacto />
             </div>
           </CardContent></Card>
@@ -353,15 +357,15 @@ export function PitchPage() {
                 <video ref={preview} muted playsInline className={`absolute inset-0 size-full object-contain bg-black ${telaOn ? '' : 'hidden'}`} />
                 {!telaOn && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6">
-                    {fase === 'preparar' && <p className="text-sm text-muted-foreground">Compartilhe a tela do Genie One para ela aparecer aqui. A banca fará uma breve introdução antes de você apresentar.</p>}
-                    {fase === 'abertura' && <p className="text-sm font-medium">A banca está falando…</p>}
-                    {fase === 'falando' && <p className="text-sm text-muted-foreground">Fale à vontade. A banca não vai interromper.</p>}
-                    {(fase === 'enviando' || fase === 'avaliando') && <p className="flex items-center gap-2 text-sm font-medium"><Spinner />A banca está avaliando o seu pitch…</p>}
+                    {fase === 'preparar' && <p className="text-sm text-muted-foreground">{t('pitch.preparar')}</p>}
+                    {fase === 'abertura' && <p className="text-sm font-medium">{t('pitch.aberturaBanca')}</p>}
+                    {fase === 'falando' && <p className="text-sm text-muted-foreground">{t('pitch.falandoInstr')}</p>}
+                    {(fase === 'enviando' || fase === 'avaliando') && <p className="flex items-center gap-2 text-sm font-medium"><Spinner />{t('pitch.avaliando')}</p>}
                   </div>
                 )}
                 <div className="absolute left-3 top-3 flex items-center gap-2 rounded-xl border bg-card/95 px-2.5 py-2 shadow-sm">
                   <span className={`relative inline-flex size-9 items-center justify-center rounded-full bg-[var(--brand-soft)] ${bancaFala ? 'ring-2 ring-[var(--brand)] animate-pulse' : ''}`}><img src="/brand/genie.svg" alt="" className="size-5" /></span>
-                  <span className="text-xs leading-tight"><span className="block font-semibold text-[var(--brand)]">Banca do Genie</span><span className="text-muted-foreground">{bancaFala ? 'falando' : fase === 'falando' ? 'ouvindo' : 'aguardando'}</span></span>
+                  <span className="text-xs leading-tight"><span className="block font-semibold text-[var(--brand)]">{t('pitch.bancaNome')}</span><span className="text-muted-foreground">{bancaFala ? t('pitch.falando') : fase === 'falando' ? t('pitch.ouvindo') : t('pitch.aguardando')}</span></span>
                 </div>
                 {(fase === 'falando' || fase === 'abertura') && (
                   <div className={`absolute right-3 top-3 rounded-xl px-3 py-1.5 font-display text-2xl tnum shadow-sm ${alerta === 'vermelho' ? 'bg-[var(--bad)] text-white' : alerta === 'amarelo' ? 'bg-[var(--warn)] text-white' : 'bg-card/95'}`}><span aria-live="off">{mmss(restante)}</span></div>
@@ -373,7 +377,7 @@ export function PitchPage() {
                 )}
                 {fase === 'falando' && restante <= 60 && (
                   <div className={`absolute inset-x-0 bottom-0 px-4 py-1.5 text-center text-xs font-semibold text-white ${alerta === 'vermelho' ? 'bg-[var(--bad)]' : 'bg-[var(--warn)]'}`}>
-                    {restante <= 10 ? `Encerrando em ${restante}…` : restante <= 30 ? 'Últimos 30 segundos: conclua com o resultado e o próximo passo' : 'Falta 1 minuto'}
+                    {restante <= 10 ? t('pitch.encerrando', { n: restante }) : restante <= 30 ? t('pitch.ultimos30') : t('pitch.falta1min')}
                   </div>
                 )}
               </div>
@@ -381,48 +385,48 @@ export function PitchPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <Button variant="outline" size="icon" disabled aria-label="Microfone">{emCurso ? <Mic className="size-4 text-[var(--ok)]" /> : <MicOff className="size-4" />}</Button>
-              <Button variant={verLegenda ? 'secondary' : 'outline'} size="icon" onClick={() => setVerLegenda(!verLegenda)} aria-label="Legenda ao vivo" aria-pressed={verLegenda} title="Legenda ao vivo"><Captions className="size-4" /></Button>
-              <Button variant={telaOn ? 'secondary' : 'outline'} size="icon" onClick={() => void (telaOn ? Promise.resolve(pararTela()) : compartilhar())} disabled={fase === 'enviando' || fase === 'avaliando'} aria-label="Compartilhar a tela do Genie One" aria-pressed={telaOn} title={telaOn ? 'Parar de compartilhar' : 'Compartilhar a tela do Genie One'}><MonitorUp className="size-4" /></Button>
+              <Button variant="outline" size="icon" disabled aria-label={t('pitch.microfone')}>{emCurso ? <Mic className="size-4 text-[var(--ok)]" /> : <MicOff className="size-4" />}</Button>
+              <Button variant={verLegenda ? 'secondary' : 'outline'} size="icon" onClick={() => setVerLegenda(!verLegenda)} aria-label={t('pitch.legendaAoVivo')} aria-pressed={verLegenda} title={t('pitch.legendaAoVivo')}><Captions className="size-4" /></Button>
+              <Button variant={telaOn ? 'secondary' : 'outline'} size="icon" onClick={() => void (telaOn ? Promise.resolve(pararTela()) : compartilhar())} disabled={fase === 'enviando' || fase === 'avaliando'} aria-label={t('pitch.compartilharTela')} aria-pressed={telaOn} title={telaOn ? t('pitch.pararCompartilhar') : t('pitch.compartilharTela')}><MonitorUp className="size-4" /></Button>
               {fase === 'falando' ? (
-                <Button className="min-w-44 bg-[var(--bad)] hover:bg-[var(--bad)]/90" onClick={() => { if (window.confirm('Encerrar o pitch agora e enviar para a banca avaliar?')) void finalizar(false); }}><Square className="size-4 fill-current" />Encerrar pitch</Button>
+                <Button className="min-w-44 bg-[var(--bad)] hover:bg-[var(--bad)]/90" onClick={() => { if (window.confirm(t('pitch.confirmarEncerrar'))) void finalizar(false); }}><Square className="size-4 fill-current" />{t('pitch.encerrarPitch')}</Button>
               ) : (
-                <Button data-tour="pitch-iniciar" className="min-w-44" disabled={bloqueado || semTela || !entendo || !telaOn || emCurso} onClick={() => void iniciar()} title={!telaOn ? 'Compartilhe a tela do Genie One para iniciar' : undefined}>{emCurso ? <Spinner /> : <Mic className="size-4" />}Iniciar {modo === 'treino' ? 'treino' : 'avaliação'}</Button>
+                <Button data-tour="pitch-iniciar" className="min-w-44" disabled={bloqueado || semTela || !entendo || !telaOn || emCurso} onClick={() => void iniciar()} title={!telaOn ? t('pitch.telaParaIniciar') : undefined}>{emCurso ? <Spinner /> : <Mic className="size-4" />}{modo === 'treino' ? t('pitch.iniciarTreino') : t('pitch.iniciarAvaliacao')}</Button>
               )}
             </div>
             {fase === 'preparar' && !bloqueado && !semTela && (!entendo || !telaOn) && (
-              <p className="text-center text-xs text-muted-foreground" aria-live="polite">Para iniciar, falta: {[!telaOn && 'compartilhar a tela do Genie One', !entendo && 'marcar o aceite'].filter(Boolean).join(' e ')}.</p>
+              <p className="text-center text-xs text-muted-foreground" aria-live="polite">{t('pitch.falta', { itens: [!telaOn && t('pitch.itemTela'), !entendo && t('pitch.itemAceite')].filter(Boolean).join(t('pitch.juntar')) })}</p>
             )}
 
             {/* What the panel says, also in text (for whoever cannot hear it) */}
             {falaBanca && (fase === 'abertura' || fase === 'enviando' || fase === 'avaliando') && (
-              <p className="rounded-lg bg-[var(--brand-soft)] px-3 py-2 text-sm" aria-live="polite"><b>Banca:</b> {falaBanca}</p>
+              <p className="rounded-lg bg-[var(--brand-soft)] px-3 py-2 text-sm" aria-live="polite"><b>{t('pitch.bancaLabel')}</b> {falaBanca}</p>
             )}
             {/* Screen readers hear the time only at the alerts, not every second */}
-            <span className="sr-only" aria-live="assertive">{fase === 'falando' && (restante === 60 || restante === 30 || restante === 10) ? `Faltam ${restante} segundos` : ''}</span>
+            <span className="sr-only" aria-live="assertive">{fase === 'falando' && (restante === 60 || restante === 30 || restante === 10) ? t('pitch.segundosRestantes', { n: restante }) : ''}</span>
             {verLegenda && legenda.filter(Boolean).length > 0 && (
               <Card className="shadow-none py-0 gap-0"><CardContent className="p-3 text-xs text-muted-foreground max-h-32 overflow-y-auto leading-relaxed">{legenda.filter(Boolean).join(' ')}</CardContent></Card>
             )}
-            {verLegenda && fase === 'falando' && legenda.length === 0 && <p className="text-center text-xs text-muted-foreground">A legenda aparece a cada minuto de fala.</p>}
+            {verLegenda && fase === 'falando' && legenda.length === 0 && <p className="text-center text-xs text-muted-foreground">{t('pitch.legendaVazia')}</p>}
 
-            {erro && <Alert variant="destructive"><AlertDescription className="flex flex-wrap items-center gap-2">{erro}{reavaliar && <Button size="sm" variant="outline" className="h-7" onClick={() => void avaliarAgora()}>Avaliar de novo</Button>}</AlertDescription></Alert>}
-            {!cfg.temFala && <Alert><AlertDescription>Esta instalação ainda não tem o modelo de fala configurado. Fale com os embaixadores.</AlertDescription></Alert>}
-            {cfg.temFala && !cfg.aberto && <Alert><AlertDescription>O pitch abre de {fmtData(cfg.janela.abre)} a {fmtData(cfg.janela.fecha)}. Até lá, prepare sua história com a rubrica ao lado.</AlertDescription></Alert>}
+            {erro && <Alert variant="destructive"><AlertDescription className="flex flex-wrap items-center gap-2">{erro}{reavaliar && <Button size="sm" variant="outline" className="h-7" onClick={() => void avaliarAgora()}>{t('pitch.avaliarDeNovo')}</Button>}</AlertDescription></Alert>}
+            {!cfg.temFala && <Alert><AlertDescription>{t('pitch.semModelo')}</AlertDescription></Alert>}
+            {cfg.temFala && !cfg.aberto && <Alert><AlertDescription>{t('pitch.janela', { abre: fmtData(cfg.janela.abre), fecha: fmtData(cfg.janela.fecha) })}</AlertDescription></Alert>}
 
             {fase === 'preparar' && (
               <Card data-tour="pitch-preparar" className="shadow-none py-0 gap-0"><CardContent className="p-4 space-y-3 text-sm">
-                <div className="eyebrow eyebrow-brand">Antes de iniciar</div>
+                <div className="eyebrow eyebrow-brand">{t('pitch.antesDeIniciar')}</div>
                 <ol className="space-y-2.5">
                   <li className="flex flex-wrap items-center gap-2"><span className="inline-flex size-5 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">1</span>
-                    <span className="flex-1 min-w-48">Abra o Genie One numa aba e deixe pronta a pergunta que você vai mostrar.</span>
-                    {me?.genieOneUrl && <Button size="sm" variant="outline" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />Abrir o Genie One</a></Button>}</li>
+                    <span className="flex-1 min-w-48">{t('pitch.passo1')}</span>
+                    {me?.genieOneUrl && <Button size="sm" variant="outline" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />{t('pitch.abrirGenieOne')}</a></Button>}</li>
                   <li className="flex flex-wrap items-center gap-2"><span className={`inline-flex size-5 items-center justify-center rounded-full text-[11px] font-semibold ${telaOn ? 'bg-[var(--ok)] text-white' : 'bg-[var(--brand-soft)] text-[var(--brand)]'}`}>{telaOn ? '✓' : '2'}</span>
-                    <span className="flex-1 min-w-48">Compartilhe a aba do Genie One (<b>obrigatório</b>). Durante o pitch, explique a pergunta que fez e o resultado da resposta.</span>
-                    <Button size="sm" variant={telaOn ? 'secondary' : 'default'} onClick={() => void (telaOn ? Promise.resolve(pararTela()) : compartilhar())}><MonitorUp className="size-4" />{telaOn ? 'Tela compartilhada' : 'Compartilhar a tela'}</Button></li>
+                    <span className="flex-1 min-w-48">{t('pitch.passo2a')}<b>{t('pitch.obrigatorio')}</b>{t('pitch.passo2b')}</span>
+                    <Button size="sm" variant={telaOn ? 'secondary' : 'default'} onClick={() => void (telaOn ? Promise.resolve(pararTela()) : compartilhar())}><MonitorUp className="size-4" />{telaOn ? t('pitch.telaCompartilhada') : t('pitch.compartilharTelaBtn')}</Button></li>
                   <li className="flex items-start gap-2"><span className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${entendo ? 'bg-[var(--ok)] text-white' : 'bg-[var(--brand-soft)] text-[var(--brand)]'}`}>{entendo ? '✓' : '3'}</span>
                     <Label htmlFor="entendo" className="flex flex-1 items-start gap-2 font-normal leading-snug cursor-pointer">
                       <Checkbox id="entendo" checked={entendo} onCheckedChange={(v) => setEntendo(v === true)} className="mt-0.5" />
-                      <span>Entendo que o áudio e a tela <b>não são gravados</b>: a banca vê quadros da tela e guarda só a descrição. Ficam no programa o texto transcrito e a avaliação, que os embaixadores podem ler.</span>
+                      <span>{t('pitch.passo3a')}<b>{t('pitch.naoGravados')}</b>{t('pitch.passo3b')}</span>
                     </Label></li>
                 </ol>
               </CardContent></Card>
@@ -433,14 +437,14 @@ export function PitchPage() {
 
       {historico.length > 0 && fase !== 'falando' && (
         <section>
-          <div className="eyebrow mb-2">Suas tentativas{melhor !== null ? ` · melhor nota ${melhor}` : ''}</div>
+          <div className="eyebrow mb-2">{t('pitch.suasTentativas')}{melhor !== null ? t('pitch.melhorNotaTentativas', { n: melhor }) : ''}</div>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {historico.slice(0, 9).map((p) => (
               <button key={p.id} type="button" onClick={() => { setResultado(p); setFase('resultado'); }}
                 className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-left hover:bg-muted/50">
                 <span className={`font-display text-xl tnum w-10 text-center ${p.nota !== null ? faixa(p.nota) : 'text-muted-foreground'}`}>{p.modo === 'avaliacao' && p.nota !== null ? p.nota : p.status === 'anulado' ? '×' : '•'}</span>
-                <span className="min-w-0"><span className="block text-sm font-medium truncate">{p.caso || (p.status === 'sem_fala' ? 'Sem fala' : 'Pitch')}</span>
-                  <span className="block text-xs text-muted-foreground">{p.modo === 'treino' ? 'Treino' : p.status === 'anulado' ? 'Anulado pelos embaixadores' : 'Avaliação'} · {new Date(p.iniciadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · {mmss(p.duracao)}</span></span>
+                <span className="min-w-0"><span className="block text-sm font-medium truncate">{p.caso || (p.status === 'sem_fala' ? t('pitch.semFala') : t('pitch.pitchPadrao'))}</span>
+                  <span className="block text-xs text-muted-foreground">{p.modo === 'treino' ? t('pitch.treino') : p.status === 'anulado' ? t('pitch.tentativaAnulada') : t('pitch.avaliacao')} · {new Date(p.iniciadoEm).toLocaleString(localeAtual(), { dateStyle: 'short', timeStyle: 'short' })} · {mmss(p.duracao)}</span></span>
               </button>
             ))}
           </div>

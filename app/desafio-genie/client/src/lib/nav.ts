@@ -1,4 +1,5 @@
 import { CircleHelp, Flag, GraduationCap, Home, Info, Mic, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { t } from '../i18n';
 
 export interface NavItem {
   to: string;
@@ -16,16 +17,19 @@ export interface NavItem {
 
 /**
  * Pages in the order of the journey: today's mission, the missions ahead, the final pitch, where you stand,
- * then the community, learning and the program rules. Ambassadors last.
+ * then the community, learning and the program rules. Ambassadors last. Labels are read at render time.
  */
-export const NAV: NavItem[] = [
-  { to: '/', label: 'Início', icon: Home },
-  { to: '/missoes', label: 'Missões', icon: Flag },
-  { to: '/pitch', label: 'Genie Pitch', icon: Mic },
-  { to: '/placar', label: 'Ranking', icon: Trophy, tambem: ['/conquistas'] },
-  { to: '/comunidade', label: 'Comunidade', icon: Users, noMais: true },
-  { to: '/aprenda', label: 'Aprenda', icon: GraduationCap, noMais: true },
-  { to: '/sobre', label: 'Sobre', icon: Info, noMais: true },
-  { to: '/faq', label: 'Perguntas frequentes', icon: CircleHelp, semTopo: true, noMais: true },
-  { to: '/embaixadores', label: 'Embaixadores', icon: ShieldCheck, restrito: true, noMais: true },
-];
+export function nav(): NavItem[] {
+  const n = (k: string) => t(`geral.nav.${k}`);
+  return [
+    { to: '/', label: n('inicio'), icon: Home },
+    { to: '/missoes', label: n('missoes'), icon: Flag },
+    { to: '/pitch', label: n('pitch'), icon: Mic },
+    { to: '/placar', label: n('ranking'), icon: Trophy, tambem: ['/conquistas'] },
+    { to: '/comunidade', label: n('comunidade'), icon: Users, noMais: true },
+    { to: '/aprenda', label: n('aprenda'), icon: GraduationCap, noMais: true },
+    { to: '/sobre', label: n('sobre'), icon: Info, noMais: true },
+    { to: '/faq', label: n('faq'), icon: CircleHelp, semTopo: true, noMais: true },
+    { to: '/embaixadores', label: n('embaixadores'), icon: ShieldCheck, restrito: true, noMais: true },
+  ];
+}

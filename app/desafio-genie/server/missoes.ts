@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { Application, Request, Response } from 'express';
 import { definirExemplo, PITCH_DDL, rotasPitch } from './pitch';
-import { rotasUsoGenie, sqlSp } from './usoGenie';
+import { custoMedioMes, rotasUsoGenie, sqlSp } from './usoGenie';
+import { medirConsultas } from './custoPergunta';
+import { avaliarPergunta } from '../shared/qualidadePergunta';
+import { idiomaDe, traduzirBadge, traduzirRespostas } from './textos';
 import { aplicarSetup, listarSetores, MODO_WIZARD, montarConfig, progressoSetup, setorExiste, verificarAcessos, type DadosEmpresa } from './setup';
 
 // ---------- config ----------
@@ -24,6 +27,7 @@ const ConfigSchema = z.object({
   operacao: z.object({ rotulo: z.string(), linha_exemplo: z.string(), pergunta_exemplo: z.string().default('Qual linha produziu mais toneladas em novembro?'), ilustracao: z.string().default('com a maior tonelagem') })
     .default({ rotulo: 'usina fictícia', linha_exemplo: 'Laminação a Quente', pergunta_exemplo: 'Qual linha produziu mais toneladas em novembro?', ilustracao: 'com a maior tonelagem' }),
   exemplo_pitch: z.string().default(''),
+  boas_perguntas: z.array(z.object({ ruim: z.string(), bom: z.string(), porque: z.string() })).default([]),
   uso_demo: z.record(z.string(), z.number()).default({}),
   sobre: z.object({ objetivo: z.string(), premios: z.array(z.object({ titulo: z.string(), texto: z.string(), imagem: z.string().optional() })), canal_teams: z.string() })
     .default({ objetivo: '', premios: [], canal_teams: '' }),
@@ -32,7 +36,26 @@ const ConfigSchema = z.object({
   cursos: z.array(z.object({ titulo: z.string(), publico: z.string(), duracao: z.string(), detalhe: z.string(), url: z.string(), gratuito: z.boolean() })).default([]),
 });
 export type Missao = z.infer<typeof MissaoSchema>;
-const CFG = ConfigSchema.parse(JSON.parse(readFileSync(join(process.cwd(), 'config', 'missoes.json'), 'utf-8')));
+type Config = z.infer<typeof ConfigSchema>;
+
+// Languages: the generator writes translated fields as {"pt", "en", "es"} (dados/traducoes); installs from before stay plain
+// Portuguese strings. CFG is always the Portuguese view (rules, ambassador area, Genie); CFG_IDIOMA has the en and es views,
+// used only for the texts served to participants (cfgDe).
+const ehTexto = (o: unknown): o is Record<'pt' | 'en' | 'es', string> =>
+  Boolean(o) && typeof o === 'object' && !Array.isArray(o) && typeof (o as { pt?: unknown }).pt === 'string'
+  && Object.keys(o as object).every((k) => k === 'pt' || k === 'en' || k === 'es');
+function escolher(v: unknown, l: 'pt' | 'en' | 'es'): unknown {
+  if (ehTexto(v)) return v[l] || v.pt;
+  if (Array.isArray(v)) return v.map((x) => escolher(x, l));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, escolher(x, l)]));
+  return v;
+}
+const BRUTO: unknown = JSON.parse(readFileSync(join(process.cwd(), 'config', 'missoes.json'), 'utf-8'));
+const CFG = ConfigSchema.parse(escolher(BRUTO, 'pt'));
+const CFG_IDIOMA: Record<'en' | 'es', Config> = { en: ConfigSchema.parse(escolher(BRUTO, 'en')), es: ConfigSchema.parse(escolher(BRUTO, 'es')) };
+/** Participant texts in the language of the request; dates and rules always come from CFG. */
+const cfgDe = (req: Request): Config => { const l = idiomaDe(req); return l === 'pt' ? CFG : CFG_IDIOMA[l]; };
+const missaoEm = (c: Config, codigo: string) => c.missoes.find((x) => x.codigo === codigo);
 const S = (process.env.PG_SCHEMA ?? 'missoes').replace(/[^a-z0-9_]/g, '');
 const EMBAIXADORES = (process.env.EMBAIXADORES ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 const GENIE_ONE_URL = process.env.GENIE_ONE_URL ?? '';
@@ -84,8 +107,9 @@ const PACOTE = new Map(CFG.missoes.map((m) => [m.codigo, { abre: m.abre, fecha: 
 /** Template install: replaces the program configuration in place with the company chosen in the wizard. */
 let SETUP_OK = !MODO_WIZARD;
 function aplicarConfig(novo: unknown) {
-  const c = ConfigSchema.parse(novo);
+  const c = ConfigSchema.parse(escolher(novo, 'pt'));
   Object.assign(CFG, c);
+  CFG_IDIOMA.en = ConfigSchema.parse(escolher(novo, 'en')); CFG_IDIOMA.es = ConfigSchema.parse(escolher(novo, 'es'));
   PACOTE.clear(); for (const m of CFG.missoes) PACOTE.set(m.codigo, { abre: m.abre, fecha: m.fecha });
   definirExemplo(CFG.exemplo_pitch);
 }
@@ -155,6 +179,17 @@ const DDL = [
   `CREATE INDEX IF NOT EXISTS reacao_email_ix ON ${S}.reacao (email)`,
   `CREATE TABLE IF NOT EXISTS ${S}.missao_agenda (missao TEXT PRIMARY KEY, abre DATE NOT NULL, fecha DATE NOT NULL, modo TEXT NOT NULL DEFAULT 'auto',
      aberta_em TIMESTAMPTZ, aberta_por TEXT, atualizado_por TEXT, atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), versao INT NOT NULL DEFAULT 1)`,
+  // v3: estimated warehouse cost of each question asked in the app (Query History API, right after the answer).
+  `CREATE TABLE IF NOT EXISTS ${S}.pergunta_custo (message_id TEXT PRIMARY KEY, email TEXT NOT NULL, statement_ids TEXT[] NOT NULL DEFAULT '{}',
+     estado TEXT NOT NULL DEFAULT 'calculando', tempo_ms BIGINT, bytes_lidos BIGINT, linhas BIGINT, usd DOUBLE PRECISION, usd_hora DOUBLE PRECISION,
+     warehouse TEXT, criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), calculado_em TIMESTAMPTZ)`,
+  `CREATE INDEX IF NOT EXISTS pergunta_custo_email_ix ON ${S}.pergunta_custo (email, criado_em)`,
+  // v3: question quality (0 to 4: period, metric, breakdown, focus), same rules as the tips in the chat.
+  `ALTER TABLE ${S}.pergunta_custo ADD COLUMN IF NOT EXISTS pergunta TEXT`,
+  `ALTER TABLE ${S}.pergunta_custo ADD COLUMN IF NOT EXISTS nota INT`,
+  `ALTER TABLE ${S}.pergunta_custo ADD COLUMN IF NOT EXISTS criterios JSONB`,
+  // v4: each person's language (pt, en, es), chosen with the globe in the header; valid before the registration too.
+  `CREATE TABLE IF NOT EXISTS ${S}.preferencia (email TEXT PRIMARY KEY, idioma TEXT NOT NULL, atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
 ];
 
 // ---------- pontuação ----------
@@ -239,16 +274,25 @@ function appUrl(req: Request): string {
   const h = req.header('x-forwarded-host') ?? '';
   return /^[a-z0-9.-]+\.databricksapps\.com$/i.test(h) ? `https://${h}` : '';
 }
-function ics(url: string): string {
+const ICS_TEXTO: Record<'pt' | 'en' | 'es', { aberta: (a: string, f: string) => string; app: string; alarme: string }> = {
+  pt: { aberta: (a, f) => `Missão aberta de ${a} a ${f}.`, app: 'App', alarme: 'Nova missão no app Desafio Genie' },
+  en: { aberta: (a, f) => `Mission open from ${a} to ${f}.`, app: 'App', alarme: 'New mission in the Desafio Genie app' },
+  es: { aberta: (a, f) => `Misión abierta del ${a} al ${f}.`, app: 'App', alarme: 'Nueva misión en la app Desafio Genie' },
+};
+/** Missions in the person's calendar, in their language (dates in ISO order are shown as in each language). */
+function ics(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
+  const tx = ICS_TEXTO[l]; const ct = l === 'pt' ? CFG : CFG_IDIOMA[l];
+  const dataEm = (iso: string) => { const [y, mo, d] = iso.split('-'); return l === 'en' ? `${mo}/${d}/${y}` : `${d}/${mo}/${y}`; };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Programa Embaixador Genie//Missoes//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const m of CFG.missoes) {
     const d = m.abre.replace(/-/g, '');
-    const desc = `${m.tema}. Missão aberta de ${m.abre.split('-').reverse().join('/')} a ${m.fecha.split('-').reverse().join('/')}.${url ? ' App: ' + url : ''}`;
+    const tm = missaoEm(ct, m.codigo) ?? m;
+    const desc = `${tm.tema}. ${tx.aberta(dataEm(m.abre), dataEm(m.fecha))}${url ? ` ${tx.app}: ${url}` : ''}`;
     lines.push('BEGIN:VEVENT', `UID:${m.codigo}-${CFG.empresa_curta.replace(/\W/g, '')}@missoes-genie`, `SEQUENCE:${AGENDA_VERSAO}`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=America/Sao_Paulo:${d}T090000`, `DTEND;TZID=America/Sao_Paulo:${d}T091500`,
-      `SUMMARY:Desafio Genie · ${m.codigo} ${m.titulo}`, `DESCRIPTION:${desc.replace(/,/g, '\\,')}`,
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Nova missão no app Desafio Genie', 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
+      `SUMMARY:Desafio Genie · ${m.codigo} ${tm.titulo}`, `DESCRIPTION:${desc.replace(/,/g, '\\,')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${tx.alarme}`, 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';
@@ -282,6 +326,8 @@ const VideoNovo = z.object({
   nivel: z.enum(['Começar', 'Ir além']),
 });
 const META_APRENDIZ = 3;
+/** "Pergunta de valor" badge: complete questions (score 4 of 4) about the data. Badge only, no points (the rules were already published). */
+const META_VALOR = 5;
 const Publicacao = z.object({
   tipo: z.enum(['descoberta', 'ideia']),
   titulo: z.string().trim().min(3).max(120).refine(SEM_HTML),
@@ -290,7 +336,8 @@ const Publicacao = z.object({
 });
 const Moderacao = z.object({ acao: z.enum(['aprovar', 'recusar', 'destaque', 'tirar_destaque']), motivo: z.string().trim().max(300).optional() });
 const Registro = z.object({ nome: z.string().trim().min(2).max(120), area: z.string().trim().min(2).max(80), consentimento: z.literal(true) });
-const Pergunta = z.object({ pergunta: z.string().trim().min(1).max(2000), conversationId: z.string().max(100).optional(), messageId: z.string().max(100) });
+const Pergunta = z.object({ pergunta: z.string().trim().min(1).max(2000), conversationId: z.string().max(100).optional(), messageId: z.string().max(100),
+  statementIds: z.array(z.string().regex(/^[0-9a-f-]{8,64}$/i)).max(5).default([]) });
 const Quiz = z.object({ resposta: z.string().max(200) });
 const GenieOne = z.object({ texto: z.string().trim().min(5).max(500) });
 const Ideia = z.object({ titulo: z.string().trim().min(3).max(150), problema: z.string().trim().min(3).max(1500), pergunta: z.string().trim().min(3).max(1500), resultado: z.string().trim().min(3).max(1500) });
@@ -318,11 +365,18 @@ const Marca = z.object({
   cor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
   boasVindas: z.string().trim().max(400).refine((t) => !/<[^>]*>/.test(t)).optional(),
   canalTeams: z.string().trim().max(120).refine((t) => !/<[^>]*>/.test(t)).optional(),
+  // Question cost and quality, chosen by the company: show the cost to participants, currency, tips while typing.
+  custoVisivel: z.boolean().optional(),
+  moeda: z.enum(['USD', 'BRL']).optional(),
+  cambio: z.number().min(1).max(20).optional(),
+  dicasPergunta: z.boolean().optional(),
 });
 async function marcaDe(kit: Kit) {
-  const { rows } = await kit.lakebase.query(`SELECT chave, valor FROM ${S}.config WHERE chave IN ('logo', 'cor_destaque', 'boas_vindas', 'canal_teams')`);
+  const { rows } = await kit.lakebase.query(`SELECT chave, valor FROM ${S}.config WHERE chave IN ('logo', 'cor_destaque', 'boas_vindas', 'canal_teams',
+    'custo_visivel', 'moeda', 'cambio', 'dicas_pergunta')`);
   const c = Object.fromEntries(rows.map((r) => [str(r.chave), str(r.valor)]));
-  return { logo: c.logo || null, cor: c.cor_destaque || null, boasVindas: c.boas_vindas ?? '', canalTeams: c.canal_teams ?? CFG.sobre.canal_teams };
+  return { logo: c.logo || null, cor: c.cor_destaque || null, boasVindas: c.boas_vindas ?? '', canalTeams: c.canal_teams ?? CFG.sobre.canal_teams,
+    custoVisivel: c.custo_visivel !== 'nao', moeda: c.moeda === 'BRL' ? 'BRL' : 'USD', cambio: Number(c.cambio) > 0 ? Number(c.cambio) : 5.5, dicasPergunta: c.dicas_pergunta !== 'nao' };
 }
 
 async function carregarEmbaixadores(kit: Kit) {
@@ -491,7 +545,24 @@ export async function setupMissoes(kit: Kit) {
     finally { if (req.method !== 'GET') cache.clear(); }
   };
 
+  /** Measures the cost of one answered question in the background and stores it (never blocks the answer). */
+  const medirPergunta = async (email: string, messageId: string, ids: string[], pergunta: string) => {
+    try {
+      const a = avaliarPergunta(pergunta);
+      await kit.lakebase.query(`INSERT INTO ${S}.pergunta_custo (message_id, email, statement_ids, estado, pergunta, nota, criterios)
+        VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
+        [messageId, email, ids, ids.length ? 'calculando' : 'sem_sql', pergunta, a.aplicavel ? a.nota : null, a.aplicavel ? JSON.stringify(a.criterios) : null]);
+      if (!ids.length) return;
+      const m = await medirConsultas(ids).catch((e: Error) => { console.warn('[custo] historico:', e.message.slice(0, 200)); return null; });
+      await kit.lakebase.query(`UPDATE ${S}.pergunta_custo SET estado = $2, tempo_ms = $3, bytes_lidos = $4, linhas = $5, usd = $6, usd_hora = $7, warehouse = $8,
+        calculado_em = NOW() WHERE message_id = $1`,
+        m ? [messageId, 'ok', m.tempoMs, m.bytesLidos, m.linhas, m.usd, m.taxa.usdHora, m.warehouse] : [messageId, 'indisponivel', null, null, null, null, null, null]);
+    } catch (e) { console.warn('[custo] gravar:', (e as Error).message.slice(0, 200)); }
+  };
+
   kit.server.extend((app) => {
+    // Participant messages in English or Spanish when the browser asks (X-Idioma); the routes keep writing Portuguese.
+    app.use('/api', traduzirRespostas);
     // No signed-in person (production without the proxy header) or no database: refuse instead of guessing.
     app.use('/api', (req, res, next) => {
       if (!userOf(req)) { res.status(401).json({ error: 'Sessão sem usuário identificado' }); return; }
@@ -561,11 +632,14 @@ export async function setupMissoes(kit: Kit) {
       const eu = linhas.find((l) => l.email === email);
       const ideia = ideiaR.rows[0] ?? null;
       const tour = tourR.rows.length > 0;
+      const idioma = str((await kit.lakebase.query(`SELECT idioma FROM ${S}.preferencia WHERE email = $1`, [email])).rows[0]?.idioma) || null;
       const pendentes = pendR ? num(pendR.rows[0]?.n) : 0;
-      res.json({ pendentesModeracao: pendentes, meta: CFG.meta, operacao: { rotulo: CFG.operacao.rotulo, linhaExemplo: CFG.operacao.linha_exemplo, perguntaExemplo: CFG.operacao.pergunta_exemplo, ilustracao: CFG.operacao.ilustracao },
+      const ct = cfgDe(req);
+      res.json({ pendentesModeracao: pendentes, meta: CFG.meta, operacao: { rotulo: ct.operacao.rotulo, linhaExemplo: CFG.operacao.linha_exemplo, perguntaExemplo: ct.operacao.pergunta_exemplo, ilustracao: ct.operacao.ilustracao, boasPerguntas: ct.boas_perguntas },
         programaInicio: CFG.missoes.reduce((a, m) => (m.abre < a ? m.abre : a), '9999-12-31'), programaFim: CFG.missoes.reduce((a, m) => (m.fecha > a ? m.fecha : a), ''),
         email, hoje: d, empresa: CFG.empresa, empresaCurta: CFG.empresa_curta, embaixadores: nomesEmbaixadores(), areas: CFG.areas,
-        embaixador: isEmbaixador(email), setupPendente: !SETUP_OK, genieOneUrl: GENIE_ONE_URL, logo: marca.logo, corDestaque: marca.cor, boasVindas: marca.boasVindas, tourVisto: tour,
+        embaixador: isEmbaixador(email), setupPendente: !SETUP_OK, genieOneUrl: GENIE_ONE_URL, logo: marca.logo, corDestaque: marca.cor, boasVindas: marca.boasVindas, tourVisto: tour, idioma,
+        perguntas: { custoVisivel: marca.custoVisivel || isEmbaixador(email), moeda: marca.moeda, cambio: marca.cambio, dicas: marca.dicasPergunta },
         regras: { ...PONTOS, hackdayPos: HACKDAY_POS, hackdayPosDemais: 60 },
         participante: eu ? { nome: eu.nome, area: eu.area, registrado: eu.registrado, pontos: eu.pontos, detalhes: eu.detalhes,
           posicao: eu.registrado ? ordenado.findIndex((l) => l.email === email) + 1 : null } : null,
@@ -574,9 +648,10 @@ export async function setupMissoes(kit: Kit) {
         ideia, pitchTreino: pe.treino, pitchAvaliado: pe.avaliado,
         missoes: CFG.missoes.map((m) => {
           const s = eu?.missoes[m.codigo];
-          return { codigo: m.codigo, titulo: m.titulo, abre: m.abre, fecha: m.fecha, janela: m.janela, tema: m.tema,
+          const tm = missaoEm(ct, m.codigo) ?? m;
+          return { codigo: m.codigo, titulo: tm.titulo, abre: m.abre, fecha: m.fecha, janela: tm.janela, tema: tm.tema,
             pontosMissao: m.pontos_missao, pontosQuiz: m.pontos_quiz, estado: estado(m, d), modo: modoDe(m), aguardando: aguardando(m, d),
-            quiz: m.quiz ? { pergunta: m.quiz.pergunta, dica: m.quiz.dica, opcoes: m.quiz.opcoes } : null,
+            quiz: m.quiz ? { pergunta: tm.quiz?.pergunta ?? m.quiz.pergunta, dica: tm.quiz?.dica ?? m.quiz.dica, opcoes: tm.quiz?.opcoes ?? m.quiz.opcoes } : null,
             status: { perguntaOk: Boolean(s?.pergunta_ok), quizOk: Boolean(s?.quiz_ok), quizTentativas: num(s?.quiz_tentativas),
               genieOne: Boolean(s?.genie_one), tarefa: Boolean(s?.tarefa), concluida: Boolean(s?.concluida_em) } };
         }),
@@ -584,6 +659,14 @@ export async function setupMissoes(kit: Kit) {
     }));
 
     // O tour de boas-vindas foi visto (abre sozinho só na primeira visita).
+    app.post('/api/me/idioma', wrap(async (req, res) => {
+      const b = z.object({ idioma: z.enum(['pt', 'en', 'es']) }).safeParse(req.body);
+      if (!b.success) { res.status(400).json({ error: 'Idioma inválido' }); return; }
+      await kit.lakebase.query(`INSERT INTO ${S}.preferencia (email, idioma) VALUES ($1, $2)
+        ON CONFLICT (email) DO UPDATE SET idioma = EXCLUDED.idioma, atualizado_em = NOW()`, [userOf(req), b.data.idioma]);
+      res.json({ ok: true });
+    }));
+
     app.post('/api/onboarding', wrap(async (req, res) => {
       await kit.lakebase.query(`INSERT INTO ${S}.evento (email, tipo) VALUES ($1, 'onboarding')`, [userOf(req)]);
       res.json({ ok: true });
@@ -599,7 +682,7 @@ export async function setupMissoes(kit: Kit) {
         `DELETE FROM ${S}.pitch_trecho WHERE pitch_id IN ${ids}`, `DELETE FROM ${S}.pitch WHERE email = $1`,
         `DELETE FROM ${S}.reacao WHERE email = $1`, `DELETE FROM ${S}.reacao WHERE publicacao_id IN (SELECT id FROM ${S}.publicacao WHERE email = $1)`,
         `DELETE FROM ${S}.publicacao WHERE email = $1`, `DELETE FROM ${S}.ideia WHERE email = $1`, `DELETE FROM ${S}.missao_status WHERE email = $1`,
-        `DELETE FROM ${S}.video_visto WHERE email = $1`, `DELETE FROM ${S}.hackday WHERE email = $1`, `DELETE FROM ${S}.evento WHERE email = $1`,
+        `DELETE FROM ${S}.video_visto WHERE email = $1`, `DELETE FROM ${S}.hackday WHERE email = $1`, `DELETE FROM ${S}.evento WHERE email = $1`, `DELETE FROM ${S}.pergunta_custo WHERE email = $1`, `DELETE FROM ${S}.preferencia WHERE email = $1`,
         `DELETE FROM ${S}.participante WHERE email = $1`,
       ]) await kit.lakebase.query(sql, [email]);
       res.json({ ok: true });
@@ -623,11 +706,17 @@ export async function setupMissoes(kit: Kit) {
       const email = userOf(req);
       const p = (await kit.lakebase.query(`SELECT registrado_em FROM ${S}.participante WHERE email = $1`, [email])).rows[0];
       if (!p) { res.status(400).json({ error: 'Faça o cadastro primeiro' }); return; }
-      const m = missaoAtual(hojeVale(req));
+      // When mission windows overlap (ambassadors may open the next one early), the question goes to the first open
+      // mission still without its question: the same rule the home screen uses ("esta pergunta conta para a Mx").
+      const dia = hojeVale(req);
+      const abertas = CFG.missoes.filter((x) => estado(x, dia) === 'aberta');
+      const feitas = abertas.length > 1 ? new Set((await kit.lakebase.query(`SELECT missao FROM ${S}.missao_status WHERE email = $1 AND pergunta_ok`, [email])).rows.map((r) => str(r.missao))) : new Set<string>();
+      const m = abertas.find((x) => !feitas.has(x.codigo)) ?? missaoAtual(dia);
       const ins = await kit.lakebase.query(`INSERT INTO ${S}.evento (email, tipo, missao, texto, conversation_id, message_id)
         VALUES ($1, 'pergunta', $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING id`,
         [email, m?.codigo ?? null, b.data.pergunta, b.data.conversationId ?? null, b.data.messageId]);
       const novo = ins.rows.length > 0;
+      if (novo) void medirPergunta(email, b.data.messageId, b.data.statementIds, b.data.pergunta);
       let registrouAgora = false;
       if (!p.registrado_em) {
         await kit.lakebase.query(`UPDATE ${S}.participante SET registrado_em = NOW() WHERE email = $1`, [email]);
@@ -642,6 +731,75 @@ export async function setupMissoes(kit: Kit) {
       res.json({ ok: true, registrouAgora, missao: m?.codigo ?? null });
     }));
 
+    // Cost card under the answer: the browser polls until the measurement is done (a few seconds).
+    app.get('/api/pergunta/:messageId/custo', wrap(async (req, res) => {
+      const id = String(req.params.messageId).slice(0, 100);
+      const r = (await kit.lakebase.query(`SELECT estado, tempo_ms, bytes_lidos, linhas, usd, usd_hora FROM ${S}.pergunta_custo WHERE message_id = $1 AND email = $2`,
+        [id, userOf(req)])).rows[0];
+      const media = await Promise.race([custoMedioMes(hoje().slice(0, 7)), new Promise<null>((ok) => setTimeout(() => ok(null), 1500))]);
+      res.json({
+        estado: r ? str(r.estado) : 'calculando',
+        tempoMs: r?.tempo_ms == null ? null : num(r.tempo_ms), bytesLidos: r?.bytes_lidos == null ? null : num(r.bytes_lidos),
+        linhas: r?.linhas == null ? null : num(r.linhas), usd: r?.usd == null ? null : num(r.usd), usdHora: r?.usd_hora == null ? null : num(r.usd_hora),
+        mediaMes: media ? media.usd : null, genieSemCustoAte: '2027-01-31',
+      });
+    }));
+
+    // Questions asked in the app in a month (Brasília time), with estimated cost and score.
+    const MES_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+    const mesDe = (req: Request) => (typeof req.query.mes === 'string' && MES_RE.test(req.query.mes) ? req.query.mes : hoje(req).slice(0, 7));
+    const NO_MES = `to_char(pc.criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') = $1`;
+    // Text from the event for rows measured before the text was stored; score always recomputed from the text with the current rules.
+    const comNota = (rows: Record<string, unknown>[]): Record<string, unknown>[] => rows.map((r) => {
+      const t = str(r.pergunta);
+      const a = t ? avaliarPergunta(t) : null;
+      return { ...r, pergunta: t, nota: a && a.aplicavel ? a.nota : null, criterios: a && a.aplicavel ? a.criterios : null };
+    });
+    const resumoPerguntas = (rows: Record<string, unknown>[]) => {
+      const dados = rows.filter((r) => r.nota != null);
+      const usd = rows.reduce((t, r) => t + (r.usd == null ? 0 : num(r.usd)), 0);
+      return {
+        perguntas: rows.length, sobreDados: dados.length, usd,
+        medidas: rows.filter((r) => r.usd != null).length,
+        notaMedia: dados.length ? dados.reduce((t, r) => t + num(r.nota), 0) / dados.length : null,
+        completas: dados.filter((r) => num(r.nota) === 4).length,
+      };
+    };
+
+    // "Minhas perguntas": private, each person sees only their own.
+    app.get('/api/minhas-perguntas', wrap(async (req, res) => {
+      const mes = mesDe(req);
+      const rows = comNota((await kit.lakebase.query(`SELECT pc.message_id, COALESCE(pc.pergunta, e.texto) AS pergunta, pc.criado_em, pc.estado, pc.tempo_ms, pc.usd
+        FROM ${S}.pergunta_custo pc LEFT JOIN ${S}.evento e ON e.message_id = pc.message_id
+        WHERE pc.email = $2 AND ${NO_MES} ORDER BY pc.criado_em DESC LIMIT 200`, [mes, userOf(req)])).rows);
+      res.json({
+        mes, ...resumoPerguntas(rows), mediaMes: (await Promise.race([custoMedioMes(mes), new Promise<null>((ok) => setTimeout(() => ok(null), 1500))]))?.usd ?? null,
+        lista: rows.map((r) => ({ id: str(r.message_id), pergunta: str(r.pergunta), em: r.criado_em instanceof Date ? r.criado_em.toISOString() : str(r.criado_em),
+          estado: str(r.estado), tempoMs: r.tempo_ms == null ? null : num(r.tempo_ms), usd: r.usd == null ? null : num(r.usd), nota: r.nota == null ? null : num(r.nota),
+          criterios: (r.criterios ?? null) as Record<string, boolean> | null })),
+      });
+    }));
+
+    // Ambassadors: cost distribution, the most expensive questions (by area, no names) and the score by area.
+    app.get('/api/admin/perguntas-custo', wrap(async (req, res) => {
+      if (!guard(req, res)) return;
+      const mes = mesDe(req);
+      const rows = comNota((await kit.lakebase.query(`SELECT COALESCE(pc.pergunta, e.texto) AS pergunta, pc.criado_em, pc.tempo_ms, pc.usd, COALESCE(p.area, 'Sem área') AS area
+        FROM ${S}.pergunta_custo pc LEFT JOIN ${S}.participante p ON p.email = pc.email LEFT JOIN ${S}.evento e ON e.message_id = pc.message_id
+        WHERE ${NO_MES}`, [mes])).rows);
+      const faixas = [
+        { faixa: 'até US$ 0,001', ate: 0.001 }, { faixa: 'US$ 0,001 a 0,005', ate: 0.005 }, { faixa: 'US$ 0,005 a 0,01', ate: 0.01 },
+        { faixa: 'US$ 0,01 a 0,05', ate: 0.05 }, { faixa: 'acima de US$ 0,05', ate: Infinity },
+      ];
+      const medidas = rows.filter((r) => r.usd != null);
+      const distribuicao = faixas.map((f, i) => ({ faixa: f.faixa, perguntas: medidas.filter((r) => num(r.usd) <= f.ate && (i === 0 || num(r.usd) > faixas[i - 1].ate)).length }));
+      const caras = [...medidas].sort((x, y) => num(y.usd) - num(x.usd)).slice(0, 10)
+        .map((r) => ({ pergunta: str(r.pergunta), area: str(r.area), usd: num(r.usd), tempoMs: num(r.tempo_ms), nota: r.nota == null ? null : num(r.nota) }));
+      const areas = [...new Set(rows.map((r) => str(r.area)))].map((a) => ({ area: a, ...resumoPerguntas(rows.filter((r) => str(r.area) === a)) }))
+        .sort((x, y) => y.perguntas - x.perguntas);
+      res.json({ mes, ...resumoPerguntas(rows), distribuicao, caras, areas });
+    }));
+
     app.post('/api/missao/:codigo/quiz', wrap(async (req, res) => {
       const m = abertaOu400(req, res); if (!m) return;
       const b = Quiz.safeParse(req.body);
@@ -651,7 +809,7 @@ export async function setupMissoes(kit: Kit) {
       if (!s.pergunta_ok) { res.status(400).json({ error: 'Primeiro faça uma pergunta ao Genie nesta missão' }); return; }
       if (s.quiz_ok) { res.json({ ok: true, correta: true }); return; }
       // No attempt limit: the mission is only complete with the right answer, so a cap would lock the person out.
-      const correta = b.data.resposta === m.quiz.resposta;
+      const correta = [m.quiz.resposta, missaoEm(CFG_IDIOMA.en, m.codigo)?.quiz?.resposta, missaoEm(CFG_IDIOMA.es, m.codigo)?.quiz?.resposta].includes(b.data.resposta);
       await kit.lakebase.query(`UPDATE ${S}.missao_status SET quiz_resposta = $3, quiz_ok = $4, quiz_tentativas = quiz_tentativas + 1 WHERE email = $1 AND missao = $2`,
         [email, m.codigo, b.data.resposta, correta]);
       await kit.lakebase.query(`INSERT INTO ${S}.evento (email, tipo, missao, texto, detalhe) VALUES ($1, 'quiz', $2, $3, $4)`,
@@ -698,11 +856,12 @@ export async function setupMissoes(kit: Kit) {
 
 
     // Conteúdo do programa para as páginas Sobre e FAQ (mesmo texto que o Genie do programa conhece).
-    app.get('/api/sobre', wrap(async (_req, res) => {
+    app.get('/api/sobre', wrap(async (req, res) => {
       const marca = await marcaDe(kit);
-      res.json({ meta: CFG.meta, empresa: CFG.empresa, empresaCurta: CFG.empresa_curta, embaixadores: nomesEmbaixadores(), objetivo: CFG.sobre.objetivo,
-        premios: CFG.sobre.premios, canalTeams: marca.canalTeams, programa: CFG.programa, regras: CFG.regras,
-        regulamento: CFG.regulamento, faq: CFG.faq });
+      const ct = cfgDe(req);
+      res.json({ meta: CFG.meta, empresa: CFG.empresa, empresaCurta: CFG.empresa_curta, embaixadores: nomesEmbaixadores(), objetivo: ct.sobre.objetivo,
+        premios: ct.sobre.premios, canalTeams: marca.canalTeams, programa: ct.programa, regras: ct.regras,
+        regulamento: ct.regulamento, faq: ct.faq, regulamentoReferencia: idiomaDe(req) !== 'pt' });
     }));
 
     // Badges da pessoa, derivados dos dados que já existem (sem tabela própria).
@@ -716,6 +875,10 @@ export async function setupMissoes(kit: Kit) {
         kit.lakebase.query(`SELECT MIN(destaque_em) AS primeiro FROM ${S}.publicacao WHERE email = $1 AND status = 'aprovada' AND destaque_em IS NOT NULL`, [email]),
         kit.lakebase.query(`SELECT criado_em FROM ${S}.video_visto WHERE email = $1 ORDER BY criado_em`, [email]),
       ]);
+      // Same rule as the chat, recomputed from the text: program questions do not count.
+      const completas = (await kit.lakebase.query(`SELECT COALESCE(pc.pergunta, e.texto) AS pergunta, pc.criado_em FROM ${S}.pergunta_custo pc
+        LEFT JOIN ${S}.evento e ON e.message_id = pc.message_id WHERE pc.email = $1 ORDER BY pc.criado_em`, [email])).rows
+        .filter((r) => { const a = avaliarPergunta(str(r.pergunta)); return a.aplicavel && a.nota === 4; });
       const vistos = vv.rows.length;
       const destaque = dqp.rows[0]?.primeiro;
       const quando = (v: unknown) => (v instanceof Date ? v.toISOString() : typeof v === 'string' ? v : null);
@@ -753,10 +916,13 @@ export async function setupMissoes(kit: Kit) {
         { id: 'top10', missoes: ['M7'], titulo: 'Top 10 do Genie Pitch', criterio: 'Ficar entre as 10 maiores notas do pitch quando o Genie Pitch fechar', icone: 'trophy', cor: 'warn',
           ganho: pos >= 1 && pos <= 10 && hojeVale(req) > fechaPitch(), quando: null,
           detalhe: pos >= 1 && pos <= 10 ? `${pos}º lugar${hojeVale(req) > fechaPitch() ? '' : ' (provisório)'}` : null },
+        { id: 'valor', missoes: [], titulo: 'Pergunta de valor', criterio: `Fazer ${META_VALOR} perguntas completas aos dados (período, métrica, recorte e foco)`, icone: 'target', cor: 'ok',
+          ganho: completas.length >= META_VALOR, quando: completas.length >= META_VALOR ? quando(completas[META_VALOR - 1]?.criado_em) : null,
+          progresso: { atual: Math.min(completas.length, META_VALOR), meta: META_VALOR } },
         { id: 'completa', missoes: todas, titulo: 'Jornada completa', criterio: 'Concluir as 7 missões do programa', icone: 'medal', cor: 'ok',
           ganho: ultima(todas) !== null, quando: ultima(todas), progresso: { atual: todas.filter((c) => conc.has(c)).length, meta: todas.length } },
       ];
-      res.json({ empresaCurta: CFG.empresa_curta, conquistas: lista });
+      res.json({ empresaCurta: CFG.empresa_curta, conquistas: lista.map((b) => traduzirBadge(b, idiomaDe(req))) });
     }));
 
     app.get('/api/placar', wrap(async (req, res) => {
@@ -779,7 +945,8 @@ export async function setupMissoes(kit: Kit) {
     app.get('/api/calendario.ics', (req, res) => {
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="missoes-genie.ics"');
-      res.send(ics(appUrl(req)));
+      const q = typeof req.query.lang === 'string' ? req.query.lang : '';
+      res.send(ics(appUrl(req), q === 'en' || q === 'es' ? q : idiomaDe(req)));
     });
 
     // ---------- embaixadores ----------
@@ -802,6 +969,7 @@ export async function setupMissoes(kit: Kit) {
     });
     rotasPitch(app, {
       kit, S, userOf, hoje: (req) => hojeVale(req), hojeVer: (req) => hoje(req), janela: janelaPitch, guard, wrap, ranking: () => rankingPitch(kit),
+      exemplo: (req) => cfgDe(req).exemplo_pitch,
       aoConcluir: async (email, _modo, _duracao, req) => {
         for (const c of ['M6', 'M7']) {
           const m = CFG.missoes.find((x) => x.codigo === c);
@@ -1063,6 +1231,9 @@ export async function setupMissoes(kit: Kit) {
         else await kit.lakebase.query(`INSERT INTO ${S}.config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`, [chave, valor]);
       };
       await set('logo', d.logo); await set('cor_destaque', d.cor?.toUpperCase() ?? d.cor); await set('boas_vindas', d.boasVindas); await set('canal_teams', d.canalTeams);
+      const simNao = (v: boolean | undefined) => (v === undefined ? undefined : v ? 'sim' : 'nao');
+      await set('custo_visivel', simNao(d.custoVisivel)); await set('moeda', d.moeda); await set('cambio', d.cambio === undefined ? undefined : String(d.cambio));
+      await set('dicas_pergunta', simNao(d.dicasPergunta));
       await kit.lakebase.query(`INSERT INTO ${S}.evento (email, tipo, detalhe) VALUES ($1, 'personalizacao', $2)`,
         [userOf(req), JSON.stringify({ logo: d.logo === undefined ? undefined : Boolean(d.logo), cor: d.cor, boasVindas: d.boasVindas !== undefined, canalTeams: d.canalTeams })]);
       res.json({ ok: true });
@@ -1123,9 +1294,13 @@ export async function setupMissoes(kit: Kit) {
       const { todos } = await videosVisiveis();
       const vistos = new Set((await kit.lakebase.query(`SELECT id_youtube FROM ${S}.video_visto WHERE email = $1`, [email])).rows.map((r) => str(r.id_youtube)));
       const visiveis = todos.filter((v) => !v.oculto);
+      const ct = cfgDe(req);
       res.json({
-        videos: visiveis.map((v) => ({ id: v.id, titulo: v.titulo, resumo: v.resumo, nivel: v.nivel, minutos: v.minutos ?? null, visto: vistos.has(v.id) })),
-        cursos: CFG.cursos, vistos: visiveis.filter((v) => vistos.has(v.id)).length, metaBadge: META_APRENDIZ,
+        videos: visiveis.map((v) => {
+          const tv = v.extra ? null : ct.videos.find((x) => x.id === v.id);
+          return { id: v.id, titulo: tv?.titulo ?? v.titulo, resumo: tv?.resumo ?? v.resumo, nivel: tv?.nivel ?? v.nivel, comecar: v.nivel === 'Começar', minutos: v.minutos ?? null, visto: vistos.has(v.id) };
+        }),
+        cursos: ct.cursos, vistos: visiveis.filter((v) => vistos.has(v.id)).length, metaBadge: META_APRENDIZ,
       });
     }));
 

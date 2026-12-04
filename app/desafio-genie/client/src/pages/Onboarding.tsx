@@ -6,9 +6,11 @@ import { MissionIllustration } from '../components/MissionIllustrations';
 import { CadastroCampos, useCadastro } from '../components/Cadastro';
 import { useMe } from '../lib/me';
 import { Premios } from '../components/Premios';
+import { useIdioma } from '../i18n';
 
 /** Welcome tour of the program: what it is, the seven missions, how points work, and the sign-up. */
 export function Onboarding({ me }: { me: Me }) {
+  const { t } = useIdioma();
   const { fecharTour, recarregar } = useMe();
   const c = useCadastro(me);
   const [busy, setBusy] = useState(false);
@@ -18,7 +20,7 @@ export function Onboarding({ me }: { me: Me }) {
   const m1 = me.missoes[0];
   const m7 = me.missoes[me.missoes.length - 1];
   const fimJan = m7 ? fmtData(m7.fecha) : '';
-  const janelaPitch = m7 ? `De ${fmtData(m7.abre)} a ${fmtData(m7.fecha)}` : 'Em janeiro';
+  const janelaPitch = m7 ? t('onboarding.boasVindas.janelaDe', { de: fmtData(m7.abre), ate: fmtData(m7.fecha) }) : t('onboarding.boasVindas.janelaJaneiro');
   const topo = Math.max(...Object.values(r.hackdayPos));
 
   const concluir = async () => {
@@ -33,26 +35,27 @@ export function Onboarding({ me }: { me: Me }) {
   };
 
   const ganhos = [
-    { icon: MessageCircleQuestion, titulo: 'Primeira pergunta', pts: `+${r.registro}`, texto: 'Sua primeira pergunta respondida pelo Genie conclui o registro.' },
-    { icon: CalendarCheck, titulo: 'Cada missão', pts: m1 ? `+${m1.pontosMissao} +${m1.pontosQuiz}` : '', texto: 'Missão concluída e quiz certo. A resposta do quiz está nos dados.' },
-    { icon: Sparkles, titulo: 'Genie One da sua área', pts: `+${r.genieOneMes}/mês`, texto: 'Pergunte no Genie da sua área, no navegador ou no celular.' },
-    { icon: Lightbulb, titulo: 'Ideia e Genie Pitch', pts: `até +${r.ideia + r.hackdayPart + (r.notaMaxPontos ?? 50) + topo}`, texto: `Ideia (+${r.ideia}), primeiro pitch avaliado (+${r.hackdayPart}), metade da sua maior nota (até +${r.notaMaxPontos ?? 50}) e top 10 (até +${topo}).` },
+    { icon: MessageCircleQuestion, titulo: t('onboarding.ganhos.primeira.titulo'), pts: `+${r.registro}`, texto: t('onboarding.ganhos.primeira.texto') },
+    { icon: CalendarCheck, titulo: t('onboarding.ganhos.missao.titulo'), pts: m1 ? `+${m1.pontosMissao} +${m1.pontosQuiz}` : '', texto: t('onboarding.ganhos.missao.texto') },
+    { icon: Sparkles, titulo: t('onboarding.ganhos.genieOne.titulo'), pts: `+${r.genieOneMes}${t('onboarding.porMes')}`, texto: t('onboarding.ganhos.genieOne.texto') },
+    { icon: Lightbulb, titulo: t('onboarding.ganhos.ideia.titulo'), pts: `${t('onboarding.ate')} +${r.ideia + r.hackdayPart + (r.notaMaxPontos ?? 50) + topo}`,
+      texto: t('onboarding.ganhos.ideia.texto', { ideia: r.ideia, hackday: r.hackdayPart, nota: r.notaMaxPontos ?? 50, topo }) },
   ];
 
   const slides: WizardSlide[] = [
     {
-      eyebrow: `Programa Embaixador Genie · ${me.empresaCurta}`,
-      title: 'Pergunte aos dados em português, ganhe pontos e leve sua ideia ao Genie Pitch',
-      description: 'Durante dezembro e janeiro, missões curtas ensinam a usar o Genie: você pergunta em linguagem natural e ele responde com os dados, mostrando a consulta usada.',
+      eyebrow: t('onboarding.eyebrow', { empresa: me.empresaCurta }),
+      title: t('onboarding.boasVindas.titulo'),
+      description: t('onboarding.boasVindas.descricao'),
       body: (
         <div className="flex flex-col md:flex-row items-center justify-center gap-5 py-2">
           <MissionIllustration tipo="chat" />
           <ArrowRight className="hidden md:block size-5 text-muted-foreground" />
           <ul className="grid gap-2 w-full max-w-sm">
             {[
-              { icon: UserCheck, t: 'Uma pergunta para entrar', d: 'O registro é a sua primeira pergunta ao Genie.' },
-              { icon: CalendarCheck, t: `${me.missoes.length} missões até ${fimJan}`, d: 'Uma por semana, cada uma leva poucos minutos.' },
-              { icon: Trophy, t: 'Genie Pitch e prêmios', d: `${janelaPitch}, pitch de 5 minutos para a banca de IA, mostrando a tela do Genie One. As 10 maiores notas ganham prêmios.` },
+              { icon: UserCheck, t: t('onboarding.boasVindas.registro.titulo'), d: t('onboarding.boasVindas.registro.descricao') },
+              { icon: CalendarCheck, t: t('onboarding.boasVindas.missoes.titulo', { n: me.missoes.length, fim: fimJan }), d: t('onboarding.boasVindas.missoes.descricao') },
+              { icon: Trophy, t: t('onboarding.boasVindas.pitch.titulo'), d: t('onboarding.boasVindas.pitch.descricao', { janela: janelaPitch }) },
             ].map((x) => (
               <li key={x.t} className="flex items-start gap-3 rounded-xl border bg-card p-3">
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]"><x.icon className="size-4" /></span>
@@ -64,9 +67,9 @@ export function Onboarding({ me }: { me: Me }) {
       ),
     },
     {
-      eyebrow: 'Como funciona',
-      title: 'Sete missões, do registro ao Genie Pitch',
-      description: `Cada missão fica alguns dias aberta e o lembrete chega às 9h do dia em que ela abre. Elas contam nas janelas de dezembro (até 28/12) e de janeiro (até ${fimJan}).`,
+      eyebrow: t('onboarding.missoes.eyebrow'),
+      title: t('onboarding.missoes.titulo'),
+      description: t('onboarding.missoes.descricao', { fim: fimJan }),
       body: (
         <ol className="grid gap-2 sm:grid-cols-7">
           {me.missoes.map((m, i) => {
@@ -86,9 +89,9 @@ export function Onboarding({ me }: { me: Me }) {
       ),
     },
     {
-      eyebrow: 'Pontos',
-      title: 'Como você ganha pontos',
-      description: 'Tudo o que você faz no app entra no placar na hora. O uso do Genie One da sua área você declara em cada missão.',
+      eyebrow: t('onboarding.pontos.eyebrow'),
+      title: t('onboarding.pontos.titulo'),
+      description: t('onboarding.pontos.descricao'),
       body: (
         <div className="grid gap-3 sm:grid-cols-2">
           {ganhos.map((g) => (
@@ -100,44 +103,44 @@ export function Onboarding({ me }: { me: Me }) {
               </div>
             </div>
           ))}
-          <p className="sm:col-span-2 text-xs text-muted-foreground">Bônus de sequência: +{r.sequencia} por fazer todas as missões de dezembro e +{r.sequencia} pelas de janeiro.</p>
-          <div className="sm:col-span-2"><div className="eyebrow mb-1.5">Prêmio do Genie Pitch: kit Databricks do 1º ao 10º lugar</div><Premios mini /></div>
+          <p className="sm:col-span-2 text-xs text-muted-foreground">{t('onboarding.pontos.bonus', { pontos: r.sequencia })}</p>
+          <div className="sm:col-span-2"><div className="eyebrow mb-1.5">{t('onboarding.pontos.premio')}</div><Premios mini /></div>
         </div>
       ),
     },
     cadastrado
       ? {
-          eyebrow: 'Tudo pronto',
-          title: 'Você já está no programa',
-          description: 'Siga a missão da vez na tela inicial. Os passos mostram o que fazer e o que falta.',
+          eyebrow: t('onboarding.pronto.eyebrow'),
+          title: t('onboarding.pronto.titulo'),
+          description: t('onboarding.pronto.descricao'),
           body: (() => {
             const p = me.participante;
             const feitas = me.missoes.filter((m) => m.status.concluida).length;
             const prox = me.missoes.find((m) => !m.status.concluida && m.estado !== 'encerrada');
             const tiles = [
-              { label: 'Seus pontos', valor: String(p?.pontos ?? 0), nota: p?.posicao ? `${p.posicao}º lugar no placar` : 'ainda sem posição' },
-              { label: 'Missões', valor: `${feitas} de ${me.missoes.length}`, nota: 'concluídas' },
-              { label: prox?.estado === 'aberta' ? 'Aberta agora' : 'Próxima missão', valor: prox ? prox.codigo : '–',
-                nota: prox ? `${prox.titulo} · ${prox.estado === 'aberta' ? `até ${fmtData(prox.fecha)}` : `abre em ${fmtData(prox.abre)}`}` : 'todas concluídas' },
+              { label: t('onboarding.pronto.seusPontos'), valor: String(p?.pontos ?? 0), nota: p?.posicao ? t('onboarding.pronto.posicao', { posicao: p.posicao }) : t('onboarding.pronto.semPosicao') },
+              { label: t('onboarding.pronto.missoes'), valor: t('onboarding.pronto.feitas', { feitas, total: me.missoes.length }), nota: t('onboarding.pronto.concluidas') },
+              { label: prox?.estado === 'aberta' ? t('onboarding.pronto.abertaAgora') : t('onboarding.pronto.proxima'), valor: prox ? prox.codigo : '-',
+                nota: prox ? `${prox.titulo} · ${prox.estado === 'aberta' ? t('onboarding.pronto.ateData', { data: fmtData(prox.fecha) }) : t('onboarding.pronto.abreEm', { data: fmtData(prox.abre) })}` : t('onboarding.pronto.tudoConcluido') },
             ];
             return (
               <div className="grid gap-3 sm:grid-cols-3">
-                {tiles.map((t) => (
-                  <div key={t.label} className="rounded-xl border bg-card p-4">
-                    <div className="eyebrow">{t.label}</div>
-                    <div className="mt-1.5 text-2xl font-semibold tracking-tight tnum">{t.valor}</div>
-                    <div className="mt-1 text-xs text-muted-foreground">{t.nota}</div>
+                {tiles.map((k) => (
+                  <div key={k.label} className="rounded-xl border bg-card p-4">
+                    <div className="eyebrow">{k.label}</div>
+                    <div className="mt-1.5 text-2xl font-semibold tracking-tight tnum">{k.valor}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">{k.nota}</div>
                   </div>
                 ))}
-                <p className="sm:col-span-3 text-xs text-muted-foreground">Dica: adicione as missões ao seu calendário pelo menu do seu nome, no canto superior direito, ou na página Missões.</p>
+                <p className="sm:col-span-3 text-xs text-muted-foreground">{t('onboarding.pronto.dica')}</p>
               </div>
             );
           })(),
         }
       : {
-          eyebrow: 'Seu primeiro passo',
-          title: 'Diga quem você é',
-          description: 'Depois, faça sua primeira pergunta ao Genie no chat da tela inicial. O registro fica completo com a resposta.',
+          eyebrow: t('onboarding.primeiroPasso.eyebrow'),
+          title: t('onboarding.primeiroPasso.titulo'),
+          description: t('onboarding.primeiroPasso.descricao'),
           body: <CadastroCampos me={me} c={c} />,
           ready: c.pronto,
         },
@@ -145,5 +148,5 @@ export function Onboarding({ me }: { me: Me }) {
 
   // ?tour=3 opens on the third slide (link straight to "how points work").
   const inicio = Math.max(0, (Number(new URLSearchParams(window.location.search).get('tour')) || 1) - 1);
-  return <Wizard inicio={inicio} slides={slides} onClose={fecharTour} onFinish={() => void concluir()} finishLabel={cadastrado ? 'Começar' : 'Entrar no programa'} busy={busy} error={erro} />;
+  return <Wizard inicio={inicio} slides={slides} onClose={fecharTour} onFinish={() => void concluir()} finishLabel={cadastrado ? t('onboarding.comecar') : t('onboarding.entrar')} busy={busy} error={erro} />;
 }

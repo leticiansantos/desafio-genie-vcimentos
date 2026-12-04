@@ -16,7 +16,8 @@ O passo a passo de quem conduz o programa na empresa, da configuração ao encer
 8. [Comunidade e moderação](#8-comunidade-e-moderação)
 9. [Genie Pitch](#9-genie-pitch-19-a-2801)
 10. [Perfis e custo](#10-perfis-e-custo)
-11. [Encerramento](#11-encerramento)
+11. [Perguntar bem e o custo de cada pergunta](#11-perguntar-bem-e-o-custo-de-cada-pergunta)
+12. [Encerramento](#12-encerramento)
 
 ## 1. Antes de começar
 
@@ -121,6 +122,10 @@ A cada missão nova, um tour curto mostra os passos dela.
 
 
 
+### Em inglês ou espanhol
+
+Quem mora fora ou prefere outro idioma troca no globo do topo (PT, EN, ES). As telas, as missões, os quizzes, o FAQ, o regulamento e o Genie Pitch mudam de idioma, e o Genie do programa responde no idioma da pergunta. A área dos embaixadores continua em português. No regulamento traduzido aparece o aviso de que vale o texto em português.
+
 ### Toda vez que volta
 
 O painel **Seu próximo passo**, no topo da tela inicial, diz o que fazer agora e o que mudou desde a última visita.
@@ -194,7 +199,31 @@ Mostra quem usa por intensidade (ocasional, regular, intenso) e por área, com o
 - **implementação com parceiro**, sujeita a elegibilidade.
 
 
-## 11. Encerramento
+## 11. Perguntar bem e o custo de cada pergunta
+
+O app ensina cada pessoa a fazer perguntas que geram valor e mostra quanto cada uma custou, logo depois da resposta.
+
+| Onde | O que a pessoa vê |
+|---|---|
+| Chat do Início, enquanto digita | A nota em 4 pontos e o que falta: período, métrica, recorte ou foco |
+| Chat, botão Boas práticas | Os 6 hábitos de uma boa pergunta e exemplos do setor |
+| Chat, abaixo da resposta | Tempo no warehouse, custo estimado, nota e "Ver versão melhor" |
+| Menu do nome, Minhas perguntas | O histórico do mês, só dela, com nota e custo |
+| Aprenda | Pares de perguntas, antes e depois, do setor |
+| Ranking, Minhas conquistas | O badge Pergunta de valor, com 5 perguntas completas |
+
+O que o embaixador faz:
+1. **No início:** decida na Personalização, no cartão Custo e qualidade das perguntas, se os participantes veem o custo e em que moeda. Os embaixadores sempre veem.
+2. **Toda sexta:** abra Perfis e custo, bloco Perguntas no app. Veja as áreas com nota média baixa e as perguntas mais caras.
+3. **Para orientar:** uma pergunta cara e vaga é a melhor candidata a uma conversa sobre boas práticas. Uma pergunta cara que se repete toda semana pode virar um painel ou um Genie Agent.
+4. **Para a conversa de custo:** o custo por pergunta (só a consulta) costuma ser bem menor que o custo médio por pessoa (que inclui o tempo ocioso do warehouse). Um warehouse do tamanho certo e com desligamento automático curto reduz o custo.
+
+
+
+
+
+
+## 12. Encerramento
 
 1. Baixe o ranking do pitch, a lista de participantes e os CSVs do Uso do Genie.
 2. Gere os diplomas, de participação e Top 10, e o kit dos embaixadores, com o time da Databricks.

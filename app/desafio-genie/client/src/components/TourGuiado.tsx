@@ -4,6 +4,7 @@ import { Button } from '@databricks/appkit-ui/react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import type { Me } from '../api';
 import { tourDe } from '../lib/tours';
+import { useIdioma } from '../i18n';
 
 interface Caixa { top: number; left: number; width: number; height: number }
 
@@ -18,6 +19,7 @@ function achar(alvo: string): HTMLElement | null {
  * Steps whose element is not on the page (phone layout, another state) are skipped.
  */
 export function TourGuiado({ chave, me, onClose }: { chave: string; me: Me; onClose: () => void }) {
+  const { t } = useIdioma();
   // Frozen when the tour opens: a reload of /api/me in the middle does not reshuffle the steps.
   // Only the stops that are on this screen now, so the counter ("2 de 5") matches what the person sees.
   const [passos] = useState(() => { const todos = tourDe(chave, me); const aqui = todos.filter((p) => achar(p.alvo)); return aqui.length ? aqui : todos; });
@@ -95,17 +97,17 @@ export function TourGuiado({ chave, me, onClose }: { chave: string; me: Me; onCl
       ) : <div className="absolute inset-0 bg-slate-900/60" aria-hidden />}
       <div ref={balao} tabIndex={-1} className="absolute rounded-xl border bg-card p-4 shadow-xl outline-none transition-all duration-300 ease-out" style={{ ...pos, width: largura }}>
         <div className="flex items-start justify-between gap-2">
-          <div className="eyebrow eyebrow-brand tnum">Passo {i + 1} de {passos.length}</div>
-          <button type="button" onClick={onClose} className="-mr-1 -mt-1 rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label="Fechar o tour"><X className="size-4" /></button>
+          <div className="eyebrow eyebrow-brand tnum">{t('tours.passo', { atual: i + 1, total: passos.length })}</div>
+          <button type="button" onClick={onClose} className="-mr-1 -mt-1 rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label={t('tours.fechar')}><X className="size-4" /></button>
         </div>
         <div id="tour-titulo" className="mt-1 font-display text-base leading-snug">{passo.titulo}</div>
         <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{passo.texto}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
           <div className="flex gap-1" aria-hidden>{passos.map((p, j) => <span key={p.alvo} className={`h-1.5 rounded-full transition-all ${j === i ? 'w-5 bg-[var(--brand)]' : 'w-1.5 bg-[var(--input)]'}`} />)}</div>
           <div className="flex gap-1.5">
-            {i > 0 ? <Button size="sm" variant="ghost" onClick={() => { setDir(-1); setI(i - 1); }}><ArrowLeft className="size-4" />Voltar</Button>
-              : <Button size="sm" variant="ghost" onClick={onClose}>Pular</Button>}
-            <Button size="sm" onClick={() => { if (ultimo) onClose(); else { setDir(1); setI(i + 1); } }}>{ultimo ? 'Entendi' : <>Próximo <ArrowRight className="size-4" /></>}</Button>
+            {i > 0 ? <Button size="sm" variant="ghost" onClick={() => { setDir(-1); setI(i - 1); }}><ArrowLeft className="size-4" />{t('tours.voltar')}</Button>
+              : <Button size="sm" variant="ghost" onClick={onClose}>{t('tours.pular')}</Button>}
+            <Button size="sm" onClick={() => { if (ultimo) onClose(); else { setDir(1); setI(i + 1); } }}>{ultimo ? t('tours.entendi') : <>{t('tours.proximo')} <ArrowRight className="size-4" /></>}</Button>
           </div>
         </div>
       </div>

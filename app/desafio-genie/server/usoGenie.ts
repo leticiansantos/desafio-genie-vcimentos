@@ -223,6 +223,20 @@ async function custoPorPessoa(mes: string): Promise<Map<string, { usd: number; c
   return new Map(rows.map((r) => [String(r[0]), { usd: Number(r[1] ?? 0), consultas: Number(r[2] ?? 0) }]));
 }
 
+const mediaCache = new Map<string, { em: number; v: Promise<{ usd: number; consultas: number } | null> }>();
+/** Measured average warehouse cost per Genie query in the month (idle time included), cached for 1 hour. Null when unreadable. */
+export function custoMedioMes(mes: string): Promise<{ usd: number; consultas: number } | null> {
+  const c = mediaCache.get(mes);
+  if (c && Date.now() - c.em < 3_600_000) return c.v;
+  const v = custoPorPessoa(mes).then((m) => {
+    let usd = 0; let consultas = 0;
+    for (const x of m.values()) { usd += x.usd; consultas += x.consultas; }
+    return consultas ? { usd: usd / consultas, consultas } : null;
+  }).catch((e: Error) => { console.warn('[custo] media do mes:', e.message.slice(0, 200)); return null; });
+  mediaCache.set(mes, { em: Date.now(), v });
+  return v;
+}
+
 export type Faixa = 'ocasional' | 'regular' | 'intenso';
 /** Profiles by intensity: active days in the month (1 to 3, 4 to 9, 10 or more). */
 const faixaDe = (dias: number): Faixa => (dias >= 10 ? 'intenso' : dias >= 4 ? 'regular' : 'ocasional');

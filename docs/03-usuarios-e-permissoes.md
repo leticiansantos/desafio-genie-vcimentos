@@ -23,7 +23,7 @@ A identidade de quem usa vem dos cabeçalhos `x-forwarded-email` e `x-forwarded-
 | Área dos embaixadores e rotas `/api/admin/*` | 403 | Sim | |
 | Data simulada `?hoje=` | Ignorada | Sim (só visual; vale ponto só com `SIMULACAO_PONTUA=1`) | |
 | Genie do programa | CAN RUN (pelo grupo) | CAN RUN | |
-| SQL warehouse | CAN USE (pelo grupo) | CAN USE | CAN USE (recurso do app) |
+| SQL warehouse | CAN USE (pelo grupo) | CAN USE | CAN USE (recurso do app) e CAN MONITOR (custo de cada pergunta) |
 | Schema sintético no UC | USE + SELECT (pelo grupo) | USE + SELECT | SELECT, MODIFY em `calendario_missoes` |
 | Lakebase | | | CAN_CONNECT_AND_CREATE (recurso do app) |
 | `system.billing.usage`, `system.billing.list_prices`, `system.access.audit`, `system.query.history` | | | SELECT (grant do admin do metastore) |
@@ -35,7 +35,7 @@ A identidade de quem usa vem dos cabeçalhos `x-forwarded-email` e `x-forwarded-
 |---|---|
 | Grupo de participantes | `CAN_USE` no app, `CAN_RUN` no Genie do programa, `CAN_USE` no warehouse, `USE CATALOG`, `USE SCHEMA` e `SELECT` no schema sintético |
 | Cada embaixador fixo | `CAN_USE` no app, `CAN_RUN` no Genie, `CAN_USE` no warehouse |
-| Service principal do app | `USE CATALOG`, `USE SCHEMA`, `SELECT` e `MODIFY` na tabela `calendario_missoes`; tenta também `SELECT` em `system.billing.usage`, `system.billing.list_prices`, `system.access.audit` e `system.query.history` (se falhar, imprime os GRANTs para o admin do metastore) |
+| Service principal do app | `CAN_MONITOR` no warehouse, para ler na API de histórico as consultas que o Genie roda com a identidade de cada pessoa (custo de cada pergunta); `USE CATALOG`, `USE SCHEMA`, `SELECT` e `MODIFY` na tabela `calendario_missoes`; tenta também `SELECT` em `system.billing.usage`, `system.billing.list_prices`, `system.access.audit` e `system.query.history` (se falhar, imprime os GRANTs para o admin do metastore) |
 
 ### Liberar para todos do workspace
 

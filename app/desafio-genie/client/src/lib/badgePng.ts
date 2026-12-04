@@ -1,4 +1,5 @@
 import logoDatabricks from '../assets/databricks-logo.svg?raw';
+import { t } from '../i18n';
 
 /**
  * Fixed brand palette for the shared image: it must look the same whatever the person's screen theme (light or dark).
@@ -15,7 +16,7 @@ const COR_PNG: Record<string, string> = {
 
 const resolverCores = (markup: string) => markup.replace(/var\((--[a-z0-9-]+)\)/gi, (_m, nome: string) => COR_PNG[nome] ?? P.cinza);
 
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (texto: string) => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Official Databricks logo (approved by Marketing Brasil on 01/12/2026), placed as is: only position and size change. */
 const logoNoTopo = logoDatabricks.trim().replace(/^<svg([^>]*)>/, (_t, attrs: string) => `<svg${attrs.replace(/\s(width|height|x|y)="[^"]*"/g, '')} x="375" y="118" width="330" height="55">`);
@@ -32,12 +33,12 @@ export async function baixarBadge(svg: SVGSVGElement, titulo: string, nome: stri
     <defs><clipPath id="cartao"><rect x="60" y="60" width="960" height="960" rx="44"/></clipPath></defs>
     <rect x="60" y="60" width="960" height="22" fill="${P.lava}" clip-path="url(#cartao)"/>
     ${logoNoTopo}
-    <text x="540" y="222" text-anchor="middle" ${font} font-size="24" font-weight="600" letter-spacing="5" fill="${P.lava}">DESAFIO GENIE · CONQUISTA</text>
+    <text x="540" y="222" text-anchor="middle" ${font} font-size="24" font-weight="600" letter-spacing="5" fill="${P.lava}">${esc(t('ranking.badgeTitulo'))}</text>
     ${badge}
     <text x="540" y="700" text-anchor="middle" ${font} font-size="62" font-weight="700" fill="${P.navy}">${esc(titulo)}</text>
     <text x="540" y="772" text-anchor="middle" ${font} font-size="38" fill="${P.navy}">${esc(nome)}</text>
     <line x1="400" y1="840" x2="680" y2="840" stroke="${P.borda}" stroke-width="3"/>
-    <text x="540" y="900" text-anchor="middle" ${font} font-size="28" fill="${P.cinza}">Programa Embaixador Genie · ${esc(empresa)}</text>
+    <text x="540" y="900" text-anchor="middle" ${font} font-size="28" fill="${P.cinza}">${esc(t('ranking.badgeRodape', { company: empresa }))}</text>
   </svg>`;
   const url = URL.createObjectURL(new Blob([svgFinal], { type: 'image/svg+xml' }));
   try {

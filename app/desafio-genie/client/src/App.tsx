@@ -14,10 +14,13 @@ import { BottomNav } from './components/BottomNav';
 import { MeProvider, useMe } from './lib/me';
 import { TourGuiado } from './components/TourGuiado';
 import { ConfiguracaoPage, EmPreparacao } from './pages/Configuracao';
+import { MinhasPerguntasPage } from './pages/MinhasPerguntas';
 import { Navigate, useLocation } from 'react-router';
+import { useIdioma } from './i18n';
 
 function Layout() {
   const { me, tour, tourTela, fecharTourTela } = useMe();
+  const { t } = useIdioma();
   const { pathname } = useLocation();
   // Template install not configured yet: ambassadors go to the setup, everyone else waits.
   const pendente = Boolean(me?.setupPendente);
@@ -27,7 +30,7 @@ function Layout() {
       <AppHeader />
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 md:px-6 py-5 md:py-8 min-w-0 overflow-x-hidden pb-bottom-nav">{conteudo}</main>
       <footer className="hidden lg:block border-t px-4 py-4 text-xs text-muted-foreground text-center">
-        Programa Embaixador Genie · iniciativa local Databricks Brasil · os dados do Genie do programa são sintéticos
+        {t('geral.rodape')}
       </footer>
       <BottomNav />
       {tour && me && !pendente && pathname !== '/configuracao' && <Onboarding me={me} />}
@@ -38,11 +41,12 @@ function Layout() {
 
 /** Unknown address or a page that broke: say so and offer the way back. */
 function NaoEncontrada({ erro = false }: { erro?: boolean }) {
+  const { t } = useIdioma();
   return (
     <div className="mx-auto max-w-md py-20 text-center space-y-3">
-      <div className="font-display text-2xl">{erro ? 'Algo deu errado nesta página' : 'Página não encontrada'}</div>
-      <p className="text-sm text-muted-foreground">{erro ? 'Recarregue a página. Se continuar, avise os embaixadores.' : 'O endereço não existe no app Desafio Genie.'}</p>
-      <a href="/" className="inline-block rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-muted">Voltar ao início</a>
+      <div className="font-display text-2xl">{erro ? t('geral.naoEncontrada.erroTitulo') : t('geral.naoEncontrada.titulo')}</div>
+      <p className="text-sm text-muted-foreground">{erro ? t('geral.naoEncontrada.erroTexto') : t('geral.naoEncontrada.texto')}</p>
+      <a href="/" className="inline-block rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-muted">{t('geral.naoEncontrada.voltar')}</a>
     </div>
   );
 }
@@ -60,6 +64,7 @@ const router = createBrowserRouter([
     { path: '/faq', element: <FaqPage /> },
     { path: '/embaixadores', element: <Embaixadores /> },
     { path: '/configuracao', element: <ConfiguracaoPage /> },
+    { path: '/minhas-perguntas', element: <MinhasPerguntasPage /> },
     { path: '*', element: <NaoEncontrada /> },
   ] },
 ]);

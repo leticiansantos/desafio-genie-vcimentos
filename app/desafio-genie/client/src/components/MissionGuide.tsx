@@ -6,10 +6,13 @@ import { fmtData, hojeParam, post, type Me, type MissaoView } from '../api';
 import { MissionIllustration, type Ilustracao } from './MissionIllustrations';
 import { miniatura, VIDEO_INICIANTE } from '../lib/youtube';
 import { irPara } from '../lib/jornada';
+import { idiomaAtual, useIdioma } from '../i18n';
 
 interface Passo {
   id: string;
   titulo: string;
+  /** Short form used inside a sentence ("Falta: ..."), when the title does not read well there. */
+  resumo?: string;
   texto: string;
   pontos?: string;
   feito: boolean;
@@ -19,19 +22,20 @@ interface Passo {
   acao?: ReactNode;
 }
 
-const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /**
  * Goes to the program chat: on the home page it scrolls there (the check happens on click, because the chat is
  * rendered after the mission card), elsewhere it opens the home page at the chat.
  */
 function IrParaChat() {
+  const { t } = useIdioma();
   const navigate = useNavigate();
   const ir = () => {
     if (irPara('chat-programa')) { window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('#chat-programa textarea, #chat-programa input')?.focus({ preventScroll: true }), 500); return; }
     void navigate('/' + hojeParam() + '#chat-programa');
   };
-  return <Button size="sm" variant="outline" onClick={ir}>Ir para o chat do Genie <ArrowRight className="size-4" /></Button>;
+  return <Button size="sm" variant="outline" onClick={ir}>{t('missao.irChat')} <ArrowRight className="size-4" /></Button>;
 }
 
 /** The question inside the hint ("Pergunte ao Genie: 'qual linha...'"), or the quiz question itself. */
@@ -39,12 +43,13 @@ const perguntaDaDica = (dica: string, pergunta: string) => (/['"‘“]([^'"’�
 
 /** Sends the hint question to the program chat (on the home page) and scrolls there; the chat has "Voltar ao quiz". */
 function PerguntarDica({ pergunta }: { pergunta: string }) {
+  const { t } = useIdioma();
   const navigate = useNavigate();
   const ir = () => {
     if (!irPara('chat-programa')) { void navigate('/' + hojeParam() + '#chat-programa'); return; }
     window.setTimeout(() => window.dispatchEvent(new CustomEvent('missoes:perguntar', { detail: pergunta })), 450);
   };
-  return <Button size="sm" variant="outline" className="shrink-0 bg-card" onClick={ir}>Perguntar a dica no chat <ArrowRight className="size-4" /></Button>;
+  return <Button size="sm" variant="outline" className="shrink-0 bg-card" onClick={ir}>{t('missao.perguntarDica')} <ArrowRight className="size-4" /></Button>;
 }
 
 /**
@@ -52,6 +57,7 @@ function PerguntarDica({ pergunta }: { pergunta: string }) {
  * modo "acao" is the open mission (steps can be done); "previa" shows the same guide without actions.
  */
 export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false }: { me: Me; m: MissaoView; onMudou?: () => void; modo?: 'acao' | 'previa'; /** The home page already shows the next step in its own panel. */ semResumo?: boolean }) {
+  const { t } = useIdioma();
   const [resp, setResp] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
   const [texto, setTexto] = useState('');
@@ -65,23 +71,23 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
     if (enviando) return;
     setEnviando(true);
     const res = await post(url, body).finally(() => setEnviando(false));
-    if (!res.ok) setMsg({ ok: false, texto: res.error ?? 'Erro' });
-    else { setMsg(res.correta === false ? { ok: false, texto: 'Ainda não. Pergunte ao Genie e tente de novo.' } : { ok: true, texto: ok }); onMudou?.(); }
+    if (!res.ok) setMsg({ ok: false, texto: res.error ?? t('missao.erro') });
+    else { setMsg(res.correta === false ? { ok: false, texto: t('missao.ainda') } : { ok: true, texto: ok }); onMudou?.(); }
   };
 
   const passos: Passo[] = [];
   if (m.codigo !== 'M7') {
     passos.push({
-      id: 'pergunta', titulo: 'Faça uma pergunta ao Genie do programa', ilustracao: 'chat', feito: s.perguntaOk,
-      texto: `No chat "Pergunte ao Genie". Use uma sugestão ou pergunte o que quiser sobre o programa ou a ${me.operacao.rotulo}. Vale quando o Genie responde.`,
+      id: 'pergunta', titulo: t('missao.passoPergunta'), ilustracao: 'chat', feito: s.perguntaOk,
+      texto: t('missao.passoPerguntaTexto', { secao: t('inicio.perguntaAoGenie'), rotulo: me.operacao.rotulo }),
       acao: <IrParaChat />,
     });
   }
   if (m.quiz) {
     const quiz = m.quiz;
     passos.push({
-      id: 'quiz', titulo: `Quiz: ${quiz.pergunta}`, pontos: m.pontosQuiz ? `+${m.pontosQuiz}` : undefined, ilustracao: 'quiz', feito: s.quizOk,
-      texto: `Dica: ${quiz.dica}`, travado: s.perguntaOk ? undefined : 'Libera depois da sua pergunta ao Genie (passo 1).',
+      id: 'quiz', titulo: t('missao.quizTitulo', { pergunta: quiz.pergunta }), resumo: t('missao.responderQuiz'), pontos: m.pontosQuiz ? `+${m.pontosQuiz}` : undefined, ilustracao: 'quiz', feito: s.quizOk,
+      texto: t('missao.dica', { dica: quiz.dica }), travado: s.perguntaOk ? undefined : t('missao.travadoQuiz'),
       acao: (
         <div className="space-y-2">
           <RadioGroup value={resp} onValueChange={setResp} disabled={!s.perguntaOk} className="grid gap-1.5 sm:grid-cols-2">
@@ -91,11 +97,11 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
               </Label>
             ))}
           </RadioGroup>
-          <Button size="sm" disabled={!resp || !s.perguntaOk || enviando} onClick={() => void act(`/api/missao/${m.codigo}/quiz`, { resposta: resp }, 'Resposta certa!')}>Responder</Button>
-          {s.quizTentativas > 0 && !s.quizOk && <span className="ml-2 text-xs text-muted-foreground">Não foi dessa vez. Pergunte ao Genie e tente de novo: não há limite de tentativas.</span>}
+          <Button size="sm" disabled={!resp || !s.perguntaOk || enviando} onClick={() => void act(`/api/missao/${m.codigo}/quiz`, { resposta: resp }, t('missao.respostaCerta'))}>{t('missao.responder')}</Button>
+          {s.quizTentativas > 0 && !s.quizOk && <span className="ml-2 text-xs text-muted-foreground">{t('missao.quizErrou')}</span>}
           {s.perguntaOk && (
             <div className="mt-1 flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-dashed border-[var(--brand)] bg-[var(--brand-soft)] px-3 py-2">
-              <span className="flex-1 text-xs leading-relaxed"><b>Não sabe a resposta?</b> Pergunte ao Genie no chat com a dica, veja o resultado e volte aqui para marcar.</span>
+              <span className="flex-1 text-xs leading-relaxed"><b>{t('missao.naoSabe')}</b> {t('missao.naoSabeTexto')}</span>
               <PerguntarDica pergunta={perguntaDaDica(quiz.dica, quiz.pergunta)} />
             </div>
           )}
@@ -105,51 +111,52 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
   }
   if (m.codigo === 'M2') {
     passos.push({
-      id: 'tarefa', titulo: 'Leve o Genie no bolso: tarefa agendada semanal', pontos: `+${r.tarefa}`, ilustracao: 'celular', feito: s.tarefa,
-      texto: 'Instale o app Databricks no celular. No Genie One, peça: "toda segunda às 8h, me mande um resumo da minha área". Depois confirme aqui.',
-      acao: <div className="flex items-center gap-2"><Checkbox id="tarefa" checked={s.tarefa} disabled={enviando || s.tarefa} onCheckedChange={(v) => { if (v) void act('/api/missao/M2/tarefa', {}, 'Tarefa registrada!'); }} /><Label htmlFor="tarefa">Criei a tarefa agendada</Label></div>,
+      id: 'tarefa', titulo: t('missao.tarefaTitulo'), pontos: `+${r.tarefa}`, ilustracao: 'celular', feito: s.tarefa,
+      texto: t('missao.tarefaTexto'),
+      acao: <div className="flex items-center gap-2"><Checkbox id="tarefa" checked={s.tarefa} disabled={enviando || s.tarefa} onCheckedChange={(v) => { if (v) void act('/api/missao/M2/tarefa', {}, t('missao.tarefaRegistrada')); }} /><Label htmlFor="tarefa">{t('missao.tarefaCriei')}</Label></div>,
     });
   }
   if (m.codigo === 'M5') {
+    const rotulosIdeia = { titulo: t('missao.ideiaCampos.titulo'), problema: t('missao.ideiaCampos.problema'), pergunta: t('missao.ideiaCampos.pergunta'), resultado: t('missao.ideiaCampos.resultado') };
     passos.push({
-      id: 'ideia', titulo: 'Envie sua ideia para o Genie Pitch', pontos: `+${r.ideia}`, ilustracao: 'ideia', feito: Boolean(me.ideia),
-      texto: 'Um problema real da sua área, a pergunta (ou o agente) que você faria ao Genie e o resultado que espera. Depois, apresente essa ideia no pitch da M7, no app.',
+      id: 'ideia', titulo: t('missao.ideiaTitulo'), pontos: `+${r.ideia}`, ilustracao: 'ideia', feito: Boolean(me.ideia),
+      texto: t('missao.ideiaTexto'),
       acao: (
         <div className="grid gap-2 sm:grid-cols-2">
           {(['titulo', 'problema', 'pergunta', 'resultado'] as const).map((k) => (
             <div key={k} className={`space-y-1 ${k === 'titulo' ? 'sm:col-span-2' : ''}`}>
-              <Label htmlFor={k} className="text-xs text-muted-foreground">{{ titulo: 'Título da ideia', problema: 'Problema', pergunta: 'Pergunta ou agente no Genie', resultado: 'Resultado esperado' }[k]}</Label>
+              <Label htmlFor={k} className="text-xs text-muted-foreground">{rotulosIdeia[k]}</Label>
               {k === 'titulo' ? <Input id={k} value={ideia[k]} onChange={(e) => setIdeia({ ...ideia, [k]: e.target.value })} />
                 : <Textarea id={k} rows={2} value={ideia[k]} onChange={(e) => setIdeia({ ...ideia, [k]: e.target.value })} />}
             </div>
           ))}
-          <div className="sm:col-span-2"><Button size="sm" disabled={enviando} onClick={() => void act('/api/missao/M5/ideia', ideia, 'Ideia enviada!')}>Enviar ideia</Button></div>
+          <div className="sm:col-span-2"><Button size="sm" disabled={enviando} onClick={() => void act('/api/missao/M5/ideia', ideia, t('missao.ideiaEnviada'))}>{t('missao.enviarIdeia')}</Button></div>
         </div>
       ),
     });
   }
   if (m.codigo === 'M6') {
     passos.push({
-      id: 'treino', titulo: 'Treine o seu pitch com a banca do Genie', ilustracao: 'pitch', feito: me.pitchTreino,
-      texto: 'Na página Pitch, escolha Treino e apresente seu caso em até 5 minutos, com a tela do Genie One compartilhada. O treino não tem nota: a banca diz o que melhorar. Vale um treino de pelo menos 1 minuto.',
-      acao: <Button size="sm" asChild><Link to={'/pitch' + hojeParam()}>Ir para o Pitch <ArrowRight className="size-4" /></Link></Button>,
+      id: 'treino', titulo: t('missao.treinoTitulo'), ilustracao: 'pitch', feito: me.pitchTreino,
+      texto: t('missao.treinoTexto'),
+      acao: <Button size="sm" asChild><Link to={'/pitch' + hojeParam()}>{t('missao.irPitch')} <ArrowRight className="size-4" /></Link></Button>,
     });
   }
   if (m.codigo === 'M7') {
     passos.push({
-      id: 'pitch', titulo: 'Faça o seu Genie Pitch avaliado', pontos: `até +${r.hackdayPart + (r.notaMaxPontos ?? 50)}`, ilustracao: 'pitch', feito: me.pitchAvaliado,
-      texto: `Na página Pitch, escolha Avaliação. A banca de IA dá uma nota de 0 a 100; você pode repetir até ${fmtData(m.fecha)} e vale a maior nota. As 10 maiores notas ganham pontos extras e prêmios.`,
-      acao: <Button size="sm" asChild><Link to={'/pitch' + hojeParam()}>Ir para o Pitch <ArrowRight className="size-4" /></Link></Button>,
+      id: 'pitch', titulo: t('missao.pitchTitulo'), pontos: t('missao.ateMais', { pontos: r.hackdayPart + (r.notaMaxPontos ?? 50) }), ilustracao: 'pitch', feito: me.pitchAvaliado,
+      texto: t('missao.pitchTexto', { data: fmtData(m.fecha) }),
+      acao: <Button size="sm" asChild><Link to={'/pitch' + hojeParam()}>{t('missao.irPitch')} <ArrowRight className="size-4" /></Link></Button>,
     });
   }
   passos.push({
-    id: 'genieone', titulo: 'Fora do app: pergunte no Genie One da sua área', pontos: `+${r.genieOneMes} no mês`, ilustracao: 'genieone', feito: s.genieOne,
-    texto: 'Abra o Genie One (no navegador ou no app do celular), escolha o Genie da sua área e faça uma pergunta do seu dia a dia. Depois escreva aqui a pergunta que fez (obrigatório).',
+    id: 'genieone', titulo: t('missao.genieOneTitulo'), pontos: t('missao.noMes', { pontos: r.genieOneMes }), ilustracao: 'genieone', feito: s.genieOne,
+    texto: t('missao.genieOneTexto'),
     acao: (
       <div className="space-y-2">
-        {me.genieOneUrl && <Button variant="outline" size="sm" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />Abrir o Genie One</a></Button>}
-        <Textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Qual pergunta você fez? (obrigatória)" />
-        <Button size="sm" variant="secondary" disabled={texto.trim().length < 5 || enviando} title={texto.trim().length < 5 ? 'Escreva a pergunta que você fez no Genie One' : undefined} onClick={() => void act(`/api/missao/${m.codigo}/genie-one`, { texto }, 'Registrado!')}>Já perguntei no Genie One</Button>
+        {me.genieOneUrl && <Button variant="outline" size="sm" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />{t('missao.abrirGenieOne')}</a></Button>}
+        <Textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={t('missao.genieOnePlaceholder')} />
+        <Button size="sm" variant="secondary" disabled={texto.trim().length < 5 || enviando} title={texto.trim().length < 5 ? t('missao.escrevaPergunta') : undefined} onClick={() => void act(`/api/missao/${m.codigo}/genie-one`, { texto }, t('missao.registrado'))}>{t('missao.jaPerguntei')}</Button>
       </div>
     ),
   });
@@ -168,13 +175,13 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
       {modo === 'acao' && !semResumo && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/50 px-4 py-3">
           <div className="min-w-0">
-            <div className="eyebrow eyebrow-brand">Próximo passo</div>
+            <div className="eyebrow eyebrow-brand">{t('missao.proximoPasso')}</div>
             <p className="text-sm leading-snug">
-              {pendente ? `Falta: ${minuscula(pendente.titulo.replace(/^Quiz: .*/, 'responder o quiz'))}. A missão fecha em ${fmtData(m.fecha)}.`
-                : proxima ? `Missão completa! Volte em ${fmtData(proxima.abre)} para a ${proxima.codigo} · ${proxima.titulo}.` : 'Você concluiu a última missão. Obrigado por participar!'}
+              {pendente ? t('missao.falta', { passo: minuscula(pendente.resumo ?? pendente.titulo), data: fmtData(m.fecha) })
+                : proxima ? t('missao.completaVolte', { data: fmtData(proxima.abre), codigo: proxima.codigo, titulo: proxima.titulo }) : t('missao.concluiuUltima')}
             </p>
           </div>
-          {!pendente && proxima && <Button variant="outline" size="sm" asChild><a href="/api/calendario.ics"><CalendarPlus className="size-4" />Lembrar no calendário</a></Button>}
+          {!pendente && proxima && <Button variant="outline" size="sm" asChild><a href={`/api/calendario.ics?lang=${idiomaAtual()}`}><CalendarPlus className="size-4" />{t('missao.lembrarCalendario')}</a></Button>}
         </div>
       )}
       <ol className="relative">
@@ -193,7 +200,7 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`font-medium ${p.feito ? 'text-[var(--ok)]' : ''}`}>{p.titulo}</span>
                       {p.pontos && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tnum ${p.feito ? 'bg-card text-[var(--ok)]' : 'bg-[var(--brand-soft)] text-[var(--brand)]'}`}>{p.pontos}</span>}
-                      {p.feito && <span className="text-xs text-[var(--ok)]">feito</span>}
+                      {p.feito && <span className="text-xs text-[var(--ok)]">{t('missao.feito')}</span>}
                     </div>
                     {!p.feito && <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{p.texto}</p>}
                     {!p.feito && acao && p.travado && <p className="mt-1 text-xs text-[var(--warn)]">{p.travado}</p>}
@@ -210,7 +217,7 @@ export function MissionGuide({ me, m, onMudou, modo = 'acao', semResumo = false 
       {(m.codigo === 'M2' || m.codigo === 'M4') && (
         <Link to={'/aprenda' + hojeParam()} className="mt-4 flex items-center gap-3 rounded-xl border bg-card p-2.5 hover:bg-muted/50 transition-colors">
           <img src={miniatura(VIDEO_INICIANTE)} alt="" loading="lazy" className="h-12 w-20 shrink-0 rounded-md object-cover bg-muted" />
-          <span className="min-w-0 text-sm"><span className="eyebrow eyebrow-brand block">Vídeo recomendado · 6 min</span>Guia do Genie One para iniciantes, na área Aprenda</span>
+          <span className="min-w-0 text-sm"><span className="eyebrow eyebrow-brand block">{t('missao.videoRecomendado')}</span>{t('missao.guiaVideo')}</span>
         </Link>
       )}
 

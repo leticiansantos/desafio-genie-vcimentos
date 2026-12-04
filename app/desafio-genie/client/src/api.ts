@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { idiomaAtual } from './i18n';
 
 const StatusSchema = z.object({
   perguntaOk: z.boolean(), quizOk: z.boolean(), quizTentativas: z.number(), genieOne: z.boolean(), tarefa: z.boolean(), concluida: z.boolean(),
@@ -12,10 +13,12 @@ const MissaoSchema = z.object({
 });
 export const MeSchema = z.object({
   pendentesModeracao: z.number().default(0), meta: z.number().default(300), programaInicio: z.string().default(''), programaFim: z.string().default(''),
-  operacao: z.object({ rotulo: z.string(), linhaExemplo: z.string(), perguntaExemplo: z.string().default('Qual linha produziu mais toneladas em novembro?'), ilustracao: z.string().default('com a maior tonelagem') })
-    .default({ rotulo: 'usina fictícia', linhaExemplo: 'Laminação a Quente', perguntaExemplo: 'Qual linha produziu mais toneladas em novembro?', ilustracao: 'com a maior tonelagem' }),
+  operacao: z.object({ rotulo: z.string(), linhaExemplo: z.string(), perguntaExemplo: z.string().default('Qual linha produziu mais toneladas em novembro?'), ilustracao: z.string().default('com a maior tonelagem'),
+    boasPerguntas: z.array(z.object({ ruim: z.string(), bom: z.string(), porque: z.string() })).default([]) })
+    .default({ rotulo: 'usina fictícia', linhaExemplo: 'Laminação a Quente', perguntaExemplo: 'Qual linha produziu mais toneladas em novembro?', ilustracao: 'com a maior tonelagem', boasPerguntas: [] }),
   email: z.string(), hoje: z.string(), empresa: z.string(), empresaCurta: z.string(), embaixadores: z.array(z.string()), areas: z.array(z.string()),
-  embaixador: z.boolean(), genieOneUrl: z.string(), logo: z.string().nullable(), corDestaque: z.string().nullable(), boasVindas: z.string(), tourVisto: z.boolean(), setupPendente: z.boolean().default(false),
+  embaixador: z.boolean(), genieOneUrl: z.string(), logo: z.string().nullable(), corDestaque: z.string().nullable(), boasVindas: z.string(), tourVisto: z.boolean(), idioma: z.enum(['pt', 'en', 'es']).nullable().default(null), perguntas: z.object({ custoVisivel: z.boolean(), moeda: z.enum(['USD', 'BRL']), cambio: z.number(), dicas: z.boolean() })
+    .default({ custoVisivel: true, moeda: 'USD', cambio: 5.5, dicas: true }), setupPendente: z.boolean().default(false),
   regras: z.object({ registro: z.number(), genieOneMes: z.number(), tarefa: z.number(), sequencia: z.number(), ideia: z.number(), hackdayPart: z.number(), notaMaxPontos: z.number().optional(), destaque: z.number().default(20),
     hackdayPos: z.record(z.string(), z.number()), hackdayPosDemais: z.number() }),
   participante: z.object({ nome: z.string(), area: z.string(), registrado: z.boolean(), pontos: z.number(),
@@ -42,7 +45,7 @@ export const SobreSchema = z.object({
   premios: z.array(z.object({ titulo: z.string(), texto: z.string(), imagem: z.string().optional() })), canalTeams: z.string(),
   programa: z.array(z.object({ item: z.string(), valor: z.string() })),
   regras: z.array(z.object({ acao: z.string(), pontos: z.number(), observacao: z.string() })),
-  regulamento: z.array(z.string()), faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })),
+  regulamento: z.array(z.string()), regulamentoReferencia: z.boolean().default(false), faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })),
 });
 export type Sobre = z.infer<typeof SobreSchema>;
 
@@ -74,7 +77,7 @@ export const ModeracaoSchema = z.array(PublicacaoSchema.extend({ email: z.string
 export type ItemModeracao = z.infer<typeof ModeracaoSchema>[number];
 
 export const AprendaSchema = z.object({
-  videos: z.array(z.object({ id: z.string(), titulo: z.string(), resumo: z.string(), nivel: z.string(), minutos: z.number().nullable(), visto: z.boolean() })),
+  videos: z.array(z.object({ id: z.string(), titulo: z.string(), resumo: z.string(), nivel: z.string(), comecar: z.boolean().default(false), minutos: z.number().nullable(), visto: z.boolean() })),
   cursos: z.array(z.object({ titulo: z.string(), publico: z.string(), duracao: z.string(), detalhe: z.string(), url: z.string(), gratuito: z.boolean() })),
   vistos: z.number(), metaBadge: z.number(),
 });
@@ -108,7 +111,7 @@ export function hojeParam(): string {
 }
 
 export async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
-  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  const r = await fetch(url, { headers: { Accept: 'application/json', 'X-Idioma': idiomaAtual() } });
   const j: unknown = await r.json().catch(() => null);
   if (!r.ok) throw new Error(RespSchema.safeParse(j).data?.error ?? r.statusText);
   return schema.parse(j);
@@ -118,7 +121,7 @@ const RespSchema = z.object({ error: z.string().optional(), correta: z.boolean()
 export type Resp = z.infer<typeof RespSchema> & { ok: boolean };
 
 export async function post(url: string, body: unknown, method: 'POST' | 'DELETE' = 'POST'): Promise<Resp> {
-  const r = await fetch(url + hojeParam(), { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(url + hojeParam(), { method, headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) });
   const j: unknown = await r.json().catch(() => ({}));
   const d = RespSchema.safeParse(j).data ?? {};
   if (!r.ok) return { ok: false, error: d.error ?? r.statusText };
@@ -127,11 +130,12 @@ export async function post(url: string, body: unknown, method: 'POST' | 'DELETE'
 
 /** POST that also returns the parsed body (for screens that redraw from the server answer). */
 export async function postJson<T>(url: string, body: unknown, schema: z.ZodType<T>): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-  const r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) });
   const j: unknown = await r.json().catch(() => ({}));
   if (!r.ok) return { ok: false, error: RespSchema.safeParse(j).data?.error ?? r.statusText };
   const p = schema.safeParse(j);
   return p.success ? { ok: true, data: p.data } : { ok: false, error: 'Resposta inesperada do servidor' };
 }
 
-export const fmtData = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
+/** Day and month of an ISO date: DD/MM in Portuguese and Spanish, MM/DD in English. */
+export const fmtData = (iso: string) => { const [, m, d] = iso.split('-'); return idiomaAtual() === 'en' ? `${m}/${d}` : `${d}/${m}`; };

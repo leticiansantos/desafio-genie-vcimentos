@@ -89,8 +89,9 @@ Mande este quadro ao admin de TI:
 | 6 | O grupo de participantes no workspace (Entra ID via SCIM ou AIM) | Identidade |
 | 7 | A autorização de usuário nos apps habilitada, com o escopo `genie` (Settings, Development, Apps) | Admin do workspace |
 | 8 | Um admin do metastore para o GRANT das tabelas de sistema (`system.billing`, `system.access.audit`, `system.query.history`) | Admin do metastore |
-| 9 | Sem Gemini: autorização para servir o Whisper no workspace (o áudio não sai do workspace) | TI e segurança |
-| 10 | O e-mail dos embaixadores | Embaixadores |
+| 9 | `CAN_MONITOR` no warehouse para o app (o instalador dá, se quem instala for dono ou admin do warehouse): é o que permite mostrar o custo de cada pergunta | TI de dados |
+| 10 | Sem Gemini: autorização para servir o Whisper no workspace (o áudio não sai do workspace) | TI e segurança |
+| 11 | O e-mail dos embaixadores | Embaixadores |
 
 ## 6. Dia da instalação (60 minutos)
 
@@ -157,6 +158,8 @@ Com um embaixador:
 - [ ] A primeira pergunta ao Genie do programa recebe resposta e completa o registro (+50 pontos).
 - [ ] O Genie responde a pergunta do quiz da M2 do setor com o gabarito, e o quiz aceita a resposta.
 - [ ] As abas Uso do Genie e Perfis e custo mostram números (senão, falta o GRANT das tabelas de sistema).
+- [ ] No globo do topo, English e Español trocam a tela, as missões e o quiz, e uma pergunta em inglês recebe resposta em inglês.
+- [ ] Depois de uma pergunta sobre os dados, o chat mostra "Esta pergunta" com tempo e custo, e a pergunta aparece em Minhas perguntas (senão, falta `CAN_MONITOR` no warehouse).
 - [ ] O Calendário tem as datas certas, e "Missões no meu calendário" baixa as 7 missões.
 - [ ] No Genie Pitch, um treino abre o microfone e a tela, e a banca fala (no computador).
 
@@ -209,6 +212,9 @@ No FEVM do Process Discovery há demos por conta (`desafio-genie-<conta>`), com 
 | As abas Uso e Perfis pedem permissão | Falta o GRANT das tabelas de sistema | O admin do metastore roda os comandos do instalador |
 | Participante não consegue perguntar | O grupo não tem acesso ao Genie, ao warehouse ou ao schema | Confira o grupo e rode o instalador de novo |
 | Genie Pitch bloqueado | Sem modelo de transcrição | Ativação ADI do Gemini ou Whisper |
+| Em inglês ou espanhol, o Genie responde em português | O Genie do programa ainda tem a instrução antiga | Conclua o wizard de novo (`/configuracao`): ele atualiza as instruções do Genie |
+| Algum texto do programa continua em português em inglês ou espanhol | O texto não está no catálogo `dados/traducoes/` (por exemplo, numa instalação por arquivo de empresa com textos próprios) | Acrescente a tradução no catálogo e gere o pacote de novo |
+| O chat mostra "custo indisponível agora" | O app não vê as consultas no histórico do warehouse | Dê `CAN_MONITOR` no warehouse ao service principal do app |
 | "O banco do app não está pronto" | Lakebase iniciando ou sem acesso | Aguarde 1 minuto. Se continuar, veja os logs: `databricks apps logs <app> --profile <perfil>` |
 
 Mais casos em [11-operacao.md](11-operacao.md#problemas-comuns).

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getJson, hojeParam, MeSchema, type Me } from '../api';
 import { jaViu, marcarVisto } from './jornada';
+import { aplicarIdioma, useIdioma, type Idioma } from '../i18n';
 
 interface MeState {
   me: Me | null;
@@ -14,9 +15,12 @@ interface MeState {
   tourTela: string | null;
   abrirTourTela: (chave: string) => void;
   fecharTourTela: () => void;
+  /** Language of the person (pt, en, es): from the account, else this computer, else the browser. */
+  idioma: Idioma;
+  trocarIdioma: (l: Idioma) => void;
 }
 
-const Ctx = createContext<MeState>({ me: null, erro: null, recarregar: () => {}, tour: false, abrirTour: () => {}, fecharTour: () => {}, tourTela: null, abrirTourTela: () => {}, fecharTourTela: () => {} });
+const Ctx = createContext<MeState>({ me: null, erro: null, recarregar: () => {}, tour: false, abrirTour: () => {}, fecharTour: () => {}, tourTela: null, abrirTourTela: () => {}, fecharTourTela: () => {}, idioma: 'pt', trocarIdioma: () => {} });
 
 /** One /api/me for the whole app: the header, the bottom navigation and the pages read the same person. */
 export function MeProvider({ children }: { children: ReactNode }) {
@@ -31,6 +35,16 @@ export function MeProvider({ children }: { children: ReactNode }) {
       .catch((e: Error) => setErro(e.message));
   }, []);
   useEffect(recarregar, [recarregar]);
+  // Re-render on language change; the choice saved in the account wins over this computer's.
+  const { idioma } = useIdioma();
+  const salvo = me?.idioma ?? null;
+  // Mission and operation texts come from the server in the language of the request: fetch again when it changes.
+  useEffect(() => { if (salvo && aplicarIdioma(salvo)) recarregar(); }, [salvo, recarregar]);
+  const trocarIdioma = useCallback((l: Idioma) => {
+    const mudou = aplicarIdioma(l);
+    setMe((m) => (m ? { ...m, idioma: l } : m));
+    void fetch('/api/me/idioma' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idioma: l }) }).then(() => { if (mudou) recarregar(); });
+  }, [recarregar]);
   // Customer accent chosen by the ambassadors: replaces the lava default everywhere --cliente is used.
   const cor = me?.corDestaque ?? null;
   useEffect(() => {
@@ -59,8 +73,8 @@ export function MeProvider({ children }: { children: ReactNode }) {
       return null;
     });
   }, [email, me?.missoes]);
-  const value = useMemo(() => ({ me, erro, recarregar, tour, abrirTour, fecharTour, tourTela, abrirTourTela, fecharTourTela }),
-    [me, erro, recarregar, tour, abrirTour, fecharTour, tourTela, abrirTourTela, fecharTourTela]);
+  const value = useMemo(() => ({ me, erro, recarregar, tour, abrirTour, fecharTour, tourTela, abrirTourTela, fecharTourTela, idioma, trocarIdioma }),
+    [me, erro, recarregar, tour, abrirTour, fecharTour, tourTela, abrirTourTela, fecharTourTela, idioma, trocarIdioma]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

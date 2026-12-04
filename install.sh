@@ -112,6 +112,10 @@ if [ -n "$SP_ID" ]; then
   printf "GRANT USE CATALOG ON CATALOG %s TO \`%s\`;\nGRANT USE SCHEMA ON SCHEMA %s TO \`%s\`;\nGRANT SELECT, MODIFY ON TABLE %s.calendario_missoes TO \`%s\`;\n" "$CATALOG" "$SP_ID" "$FQ" "$SP_ID" "$FQ" "$SP_ID" > "$OUT/grants_app.sql"
   fi
   py "$ROOT/scripts/run_sql.py" "$PROFILE" "$WAREHOUSE_ID" "$OUT/grants_app.sql" >/dev/null && echo "App: $( [ "${SETUP_MODO:-}" = "wizard" ] && echo "cria as tabelas do setor em $FQ (wizard)" || echo "pode atualizar $FQ.calendario_missoes" )" || echo "Aviso: não foi possível dar ao app acesso ao calendário no UC; datas mudadas no app não chegam ao Genie do programa." >&2
+  # "Esta pergunta" card: the app reads the Genie queries each person runs on the warehouse (Query History API needs CAN MONITOR).
+  db api patch "/api/2.0/permissions/warehouses/$WAREHOUSE_ID" --json "{\"access_control_list\":[{\"service_principal_name\":\"$SP_ID\",\"permission_level\":\"CAN_MONITOR\"}]}" >/dev/null \
+    && echo "App: vê as consultas do Genie no warehouse (CAN MONITOR), para o custo de cada pergunta" \
+    || echo "Aviso: não foi possível dar CAN MONITOR no warehouse ao app; o custo de cada pergunta fica indisponível." >&2
   # "Uso do Genie" tab: the app reads who used Genie in the month from the system tables (needs a metastore admin).
   printf "GRANT USE CATALOG ON CATALOG system TO \`%s\`;\nGRANT USE SCHEMA ON SCHEMA system.billing TO \`%s\`;\nGRANT USE SCHEMA ON SCHEMA system.access TO \`%s\`;\nGRANT USE SCHEMA ON SCHEMA system.query TO \`%s\`;\nGRANT SELECT ON TABLE system.billing.usage TO \`%s\`;\nGRANT SELECT ON TABLE system.billing.list_prices TO \`%s\`;\nGRANT SELECT ON TABLE system.access.audit TO \`%s\`;\nGRANT SELECT ON TABLE system.query.history TO \`%s\`;\n" "$SP_ID" "$SP_ID" "$SP_ID" "$SP_ID" "$SP_ID" "$SP_ID" "$SP_ID" "$SP_ID" > "$OUT/grants_sistema.sql"
   py "$ROOT/scripts/run_sql.py" "$PROFILE" "$WAREHOUSE_ID" "$OUT/grants_sistema.sql" >/dev/null && echo "App: pode ler system.billing (uso e preços), system.access.audit e system.query.history (abas Uso do Genie e Perfis e custo)" \

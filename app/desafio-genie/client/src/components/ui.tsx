@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, Card, CardContent } from '@databricks/appkit-ui/react';
 import { iniciais } from '../lib/pessoa';
+import { useIdioma } from '../i18n';
 
 /** Page title block: eyebrow, headline, description and actions (same as Process Discovery). */
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: ReactNode; actions?: ReactNode }) {
@@ -70,10 +71,11 @@ export function PersonMark({ name, size = 32 }: { name: string; size?: number })
 
 /** A list or detail that could not be loaded. It must never look like "there is nothing here". */
 export function LoadError({ what, onRetry }: { what: string; onRetry?: () => void }) {
+  const { t } = useIdioma();
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--bad)]" role="alert">
       <span>{what}</span>
-      {onRetry && <Button size="sm" variant="outline" className="h-7" onClick={onRetry}>Tentar de novo</Button>}
+      {onRetry && <Button size="sm" variant="outline" className="h-7" onClick={onRetry}>{t('geral.tentarNovamente')}</Button>}
     </p>
   );
 }

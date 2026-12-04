@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, Button, GenieChatMessageList, Textarea, useGenieChat } from '@databricks/appkit-ui/react';
 import { post } from './api';
 import { useMe } from './lib/me';
+import { CustoPergunta } from './components/CustoPergunta';
+import { BoasPraticas, DicasPergunta } from './components/BoasPerguntas';
+import { useIdioma } from './i18n';
 
 interface Props {
   email: string;
@@ -11,41 +14,49 @@ interface Props {
 
 const TERMINAIS = new Set(['COMPLETED', 'FAILED', 'CANCELLED', 'QUERY_RESULT_EXPIRED']);
 
-/** Campo de pergunta em português (o GenieChatInput do AppKit tem o botão fixo em inglês). */
-function EntradaPergunta({ onSend, disabled }: { onSend: (t: string) => void; disabled: boolean }) {
-  const [texto, setTexto] = useState('');
+/** Campo de pergunta do programa (o GenieChatInput do AppKit tem o botão fixo em inglês). */
+function EntradaPergunta({ texto, setTexto, onSend, disabled }: { texto: string; setTexto: (t: string) => void; onSend: (t: string) => void; disabled: boolean }) {
+  const { t } = useIdioma();
   const { me } = useMe();
-  const enviar = () => { const t = texto.trim(); if (!t || disabled) return; onSend(t); setTexto(''); };
+  const enviar = () => { const v = texto.trim(); if (!v || disabled) return; onSend(v); setTexto(''); };
   return (
-    <div className="flex items-end gap-2 border-t p-3">
+    <div className="border-t">
+    <DicasPergunta texto={texto} />
+    <div className="flex items-end gap-2 p-3">
       <Textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={1} disabled={disabled}
-        placeholder={`Pergunte ao Genie sobre o programa ou a ${me?.operacao.rotulo ?? 'usina fictícia'}…`} className="min-h-10 max-h-32 resize-none"
+        placeholder={t('chat.placeholder', { rotulo: me?.operacao.rotulo ?? t('chat.usinaFicticia') })} className="min-h-10 max-h-32 resize-none"
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } }} />
-      <Button onClick={enviar} disabled={disabled || !texto.trim()}>Enviar</Button>
+      <Button onClick={enviar} disabled={disabled || !texto.trim()}>{t('chat.enviar')}</Button>
+    </div>
     </div>
   );
 }
 
 /** Chat com o Genie do programa. Cada pergunta respondida é registrada para o placar. */
 export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
+  const { t } = useIdioma();
   const { messages, status, error, sendMessage, reset, conversationId } = useGenieChat({ alias: 'programa', persistInUrl: false });
   // Other parts of the page can ask a question here (the quiz hint button): window event 'missoes:perguntar'.
   useEffect(() => {
-    const ouvir = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string' && t.trim() && status !== 'streaming') sendMessage(t.trim()); };
+    const ouvir = (e: Event) => { const v = (e as CustomEvent<string>).detail; if (typeof v === 'string' && v.trim() && status !== 'streaming') sendMessage(v.trim()); };
     window.addEventListener('missoes:perguntar', ouvir);
     return () => window.removeEventListener('missoes:perguntar', ouvir);
   }, [sendMessage, status]);
   const enviados = useRef(new Set<string>());
   const [falha, setFalha] = useState<null | (() => void)>(null);
+  // Cost strip for the latest answer registered on the server (it measures the cost right after).
+  const [ultimaRespondida, setUltimaRespondida] = useState<{ id: string; pergunta: string } | null>(null);
+  const [texto, setTexto] = useState('');
 
   useEffect(() => {
     messages.forEach((m, i) => {
       if (m.role !== 'assistant' || !TERMINAIS.has(m.status) || m.status !== 'COMPLETED' || enviados.current.has(m.id)) return;
       const pergunta = [...messages.slice(0, i)].reverse().find((x) => x.role === 'user')?.content ?? '';
       enviados.current.add(m.id);
-      const corpo = { pergunta: pergunta || '(pergunta)', conversationId: conversationId ?? undefined, messageId: m.id };
+      const statementIds = (m.attachments ?? []).map((a) => a.query?.statementId).filter((x): x is string => Boolean(x));
+      const corpo = { pergunta: pergunta || '(pergunta)', conversationId: conversationId ?? undefined, messageId: m.id, statementIds };
       void post('/api/pergunta', corpo).then((r) => {
-        if (r.ok) { onRespondida(r); return; }
+        if (r.ok) { setUltimaRespondida({ id: m.id, pergunta }); onRespondida(r); return; }
         setFalha(() => () => { void post('/api/pergunta', corpo).then((r2) => { if (r2.ok) { setFalha(null); onRespondida(r2); } }); });
       });
     });
@@ -53,15 +64,17 @@ export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
 
   return (
     <div className="flex flex-col border rounded-lg overflow-hidden bg-card h-[min(560px,70vh)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
-        <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2 text-sm">
           <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[var(--brand-soft)]"><img src="/brand/genie.svg" alt="" width={18} height={18} /></span>
-          <span className="font-medium">Genie do programa</span>
-          <span className="hidden sm:inline text-xs text-muted-foreground truncate max-w-[40vw]" title={email}>· roda com o seu login</span>
+          <span className="font-medium whitespace-nowrap" title={t('chat.rodaLogin', { email })}>{t('chat.genieDoPrograma')}</span>
         </div>
-        {messages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={reset}>Nova conversa</Button>
-        )}
+        <div className="flex shrink-0 items-center gap-1">
+          <BoasPraticas onUsar={(v) => { if (status !== 'streaming') sendMessage(v); }} />
+          {messages.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={reset}>{t('chat.novaConversa')}</Button>
+          )}
+        </div>
       </div>
       {messages.length === 0 && (
         <div className="px-3 pt-3 flex flex-wrap gap-2">
@@ -74,24 +87,25 @@ export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
         <GenieChatMessageList messages={messages} status={status} className="flex-1" />
       ) : (
         <div className="flex-1 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
-          Escolha uma sugestão acima ou digite a sua pergunta abaixo. Enter envia; Shift+Enter quebra a linha.
+          {t('chat.vazio')}
         </div>
       )}
-      {status === 'streaming' && <p className="px-3 text-xs text-muted-foreground">O Genie está consultando os dados…</p>}
+      {ultimaRespondida && messages.length > 0 && status !== 'streaming' && <CustoPergunta messageId={ultimaRespondida.id} pergunta={ultimaRespondida.pergunta} onMelhorar={setTexto} />}
+      {status === 'streaming' && <p className="px-3 text-xs text-muted-foreground">{t('chat.consultando')}</p>}
       {(status === 'error' || error) && (
         <Alert variant="destructive" className="mx-3 mb-2"><AlertDescription>
-          {error ?? 'O Genie não conseguiu responder.'} Se houver muita gente perguntando ao mesmo tempo, espere alguns segundos e tente de novo.
+          {error ?? t('chat.erroGenie')} {t('chat.erroMuitos')}
         </AlertDescription></Alert>
       )}
       {falha && (
         <Alert variant="destructive" className="mx-3 mb-2"><AlertDescription className="flex flex-wrap items-center gap-2">
-          A resposta chegou, mas não conseguimos registrar o ponto da pergunta.
-          <Button size="sm" variant="outline" className="h-7" onClick={falha}>Registrar de novo</Button>
+          {t('chat.falhaRegistro')}
+          <Button size="sm" variant="outline" className="h-7" onClick={falha}>{t('chat.registrarDeNovo')}</Button>
         </AlertDescription></Alert>
       )}
-      <EntradaPergunta onSend={sendMessage} disabled={status === 'streaming' || status === 'loading-history'} />
+      <EntradaPergunta texto={texto} setTexto={setTexto} onSend={sendMessage} disabled={status === 'streaming' || status === 'loading-history'} />
       <p className="px-3 pb-2.5 text-[11px] leading-snug text-muted-foreground">
-        Resposta gerada por IA a partir de dados sintéticos. Confira a consulta SQL na resposta. O Genie roda com o seu login e as suas permissões.
+        {t('chat.aviso')}
       </p>
     </div>
   );

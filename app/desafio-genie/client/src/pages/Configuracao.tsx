@@ -7,6 +7,7 @@ import { LoadError, PageHeader } from '../components/ui';
 import { Personalizacao } from '../components/Personalizacao';
 import { AdminEmbaixadores } from '../components/AdminEmbaixadores';
 import { useMe } from '../lib/me';
+import { useIdioma } from '../i18n';
 
 const Area = z.object({ area: z.string(), meta: z.number() });
 const Setor = z.object({
@@ -203,10 +204,11 @@ export function ConfiguracaoPage() {
 
 /** What a participant sees while the ambassadors finish the setup. */
 export function EmPreparacao() {
+  const { t } = useIdioma();
   return (
     <div className="mx-auto max-w-lg py-20 text-center space-y-3">
-      <div className="font-display text-2xl">O Desafio Genie está sendo preparado</div>
-      <p className="text-sm text-muted-foreground">Os embaixadores estão terminando a configuração do programa. Volte em breve: o link continua o mesmo.</p>
+      <div className="font-display text-2xl">{t('geral.emPreparacao.titulo')}</div>
+      <p className="text-sm text-muted-foreground">{t('geral.emPreparacao.texto')}</p>
     </div>
   );
 }

@@ -20,16 +20,36 @@
  "missoes": [
   {
    "codigo": "M1",
-   "titulo": "Registro e primeira pergunta",
+   "titulo": {
+    "pt": "Registro e primeira pergunta",
+    "en": "Sign-up and first question",
+    "es": "Registro y primera pregunta"
+   },
    "abre": "2026-12-08",
    "fecha": "2026-12-12",
-   "janela": "Dezembro",
-   "tema": "Entrar no programa e entender o que conta como usuário ativo",
+   "janela": {
+    "pt": "Dezembro",
+    "en": "December",
+    "es": "Diciembre"
+   },
+   "tema": {
+    "pt": "Entrar no programa e entender o que conta como usuário ativo",
+    "en": "Join the program and understand what counts as an active user",
+    "es": "Entrar al programa y entender qué cuenta como usuario activo"
+   },
    "pontos_missao": 20,
    "pontos_quiz": 10,
    "quiz": {
-    "pergunta": "Qual é o último dia de dezembro que conta para a meta do programa?",
-    "dica": "Pergunte ao Genie: 'qual o último dia que conta em dezembro?'",
+    "pergunta": {
+     "pt": "Qual é o último dia de dezembro que conta para a meta do programa?",
+     "en": "What is the last day of December that counts toward the program goal?",
+     "es": "¿Cuál es el último día de diciembre que cuenta para la meta del programa?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'qual o último dia que conta em dezembro?'",
+     "en": "Ask Genie: 'what is the last day that counts in December?'",
+     "es": "Pregúntale a Genie: '¿cuál es el último día que cuenta en diciembre?'"
+    },
     "opcoes": [
      "28/12/2026",
      "31/12/2026",
@@ -41,16 +61,36 @@
   },
   {
    "codigo": "M2",
-   "titulo": "Genie no bolso",
+   "titulo": {
+    "pt": "Genie no bolso",
+    "en": "Genie in your pocket",
+    "es": "Genie en el bolsillo"
+   },
    "abre": "2026-12-15",
    "fecha": "2026-12-19",
-   "janela": "Dezembro",
-   "tema": "Instalar o app Genie no celular e criar uma tarefa agendada semanal no Genie One",
+   "janela": {
+    "pt": "Dezembro",
+    "en": "December",
+    "es": "Diciembre"
+   },
+   "tema": {
+    "pt": "Instalar o app Genie no celular e criar uma tarefa agendada semanal no Genie One",
+    "en": "Install the Genie app on your phone and create a weekly scheduled task in Genie One",
+    "es": "Instala la app de Genie en el celular y crea una tarea programada semanal en Genie One"
+   },
    "pontos_missao": 20,
    "pontos_quiz": 10,
    "quiz": {
-    "pergunta": "Na concessionária fictícia, qual praça de pedágio teve mais tráfego em novembro de 2026?",
-    "dica": "Pergunte ao Genie: 'qual praça de pedágio teve mais tráfego em novembro?'",
+    "pergunta": {
+     "pt": "Na concessionária fictícia, qual praça de pedágio teve mais tráfego em novembro de 2026?",
+     "en": "In the fictitious toll road concession, which toll plaza had the most traffic in November 2026?",
+     "es": "En la concesionaria ficticia, ¿qué plaza de peaje tuvo más tráfico en noviembre de 2026?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'qual praça de pedágio teve mais tráfego em novembro?'",
+     "en": "Ask Genie: 'which toll plaza had the most traffic in November?'",
+     "es": "Pregunta a Genie: '¿qué plaza de peaje tuvo más tráfico en noviembre?'"
+    },
     "opcoes": [
      "Praça Sul",
      "Praça Norte",
@@ -62,16 +102,36 @@
   },
   {
    "codigo": "M3",
-   "titulo": "Desafio de fim de ano",
+   "titulo": {
+    "pt": "Desafio de fim de ano",
+    "en": "Year-end challenge",
+    "es": "Desafío de fin de año"
+   },
    "abre": "2026-12-22",
    "fecha": "2027-01-02",
-   "janela": "Dezembro e janeiro",
-   "tema": "Quiz bônus da concessionária fictícia durante o recesso",
+   "janela": {
+    "pt": "Dezembro e janeiro",
+    "en": "December and January",
+    "es": "Diciembre y enero"
+   },
+   "tema": {
+    "pt": "Quiz bônus da concessionária fictícia durante o recesso",
+    "en": "Bonus quiz from the fictitious concession during the break",
+    "es": "Quiz bonus de la concesionaria ficticia durante el receso"
+   },
    "pontos_missao": 25,
    "pontos_quiz": 0,
    "quiz": {
-    "pergunta": "Qual praça teve a maior disponibilidade média de pistas de 24 a 30/11/2026?",
-    "dica": "Pergunte ao Genie: 'disponibilidade média de pistas por praça entre 24 e 30 de novembro'",
+    "pergunta": {
+     "pt": "Qual praça teve a maior disponibilidade média de pistas de 24 a 30/11/2026?",
+     "en": "Which toll plaza had the highest average lane availability from Nov 24 to Nov 30, 2026?",
+     "es": "¿Qué plaza tuvo la mayor disponibilidad media de carriles del 24 al 30/11/2026?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'disponibilidade média de pistas por praça entre 24 e 30 de novembro'",
+     "en": "Ask Genie: 'average lane availability by toll plaza between November 24 and 30'",
+     "es": "Pregúntale a Genie: 'disponibilidad promedio de carriles por plaza entre el 24 y el 30 de noviembre'"
+    },
     "opcoes": [
      "Free Flow Centro",
      "Praça Leste",
@@ -83,37 +143,89 @@
   },
   {
    "codigo": "M4",
-   "titulo": "Volta com Genie",
+   "titulo": {
+    "pt": "Volta com Genie",
+    "en": "Back with Genie",
+    "es": "De vuelta con Genie"
+   },
    "abre": "2027-01-05",
    "fecha": "2027-01-09",
-   "janela": "Janeiro",
-   "tema": "Primeira pergunta do ano; o placar do mês recomeça",
+   "janela": {
+    "pt": "Janeiro",
+    "en": "January",
+    "es": "Enero"
+   },
+   "tema": {
+    "pt": "Primeira pergunta do ano; o placar do mês recomeça",
+    "en": "First question of the year; the monthly leaderboard restarts",
+    "es": "Primera pregunta del año; el ranking del mes vuelve a empezar"
+   },
    "pontos_missao": 20,
    "pontos_quiz": 10,
    "quiz": {
-    "pergunta": "Em novembro, qual tipo de serviço teve o maior percentual de conclusão no prazo?",
-    "dica": "Pergunte ao Genie: 'percentual de serviços concluídos no prazo por tipo de serviço em novembro'",
+    "pergunta": {
+     "pt": "Em novembro, qual tipo de serviço teve o maior percentual de conclusão no prazo?",
+     "en": "In November, which type of service had the highest percentage of on-time completion?",
+     "es": "En noviembre, ¿qué tipo de servicio tuvo el mayor porcentaje de finalización a tiempo?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'percentual de serviços concluídos no prazo por tipo de serviço em novembro'",
+     "en": "Ask Genie: 'percentage of services completed on time by service type in November'",
+     "es": "Pregúntale a Genie: 'porcentaje de servicios concluidos a tiempo por tipo de servicio en noviembre'"
+    },
     "opcoes": [
      "Conservação de pista",
-     "Linha branca",
-     "Automotivo",
-     "Construção civil"
+     {
+      "pt": "Linha branca",
+      "en": "White line",
+      "es": "Línea blanca"
+     },
+     {
+      "pt": "Automotivo",
+      "en": "Automotive",
+      "es": "Automotriz"
+     },
+     {
+      "pt": "Construção civil",
+      "en": "Construction",
+      "es": "Construcción civil"
+     }
     ],
     "resposta": "Conservação de pista"
    }
   },
   {
    "codigo": "M5",
-   "titulo": "Ideia para o Genie Pitch",
+   "titulo": {
+    "pt": "Ideia para o Genie Pitch",
+    "en": "Idea for the Genie Pitch",
+    "es": "Idea para el Genie Pitch"
+   },
    "abre": "2027-01-12",
    "fecha": "2027-01-16",
-   "janela": "Janeiro",
-   "tema": "Enviar a ideia para o Genie Pitch: problema, pergunta e resultado",
+   "janela": {
+    "pt": "Janeiro",
+    "en": "January",
+    "es": "Enero"
+   },
+   "tema": {
+    "pt": "Enviar a ideia para o Genie Pitch: problema, pergunta e resultado",
+    "en": "Submit the idea for the Genie Pitch: problem, question and result",
+    "es": "Envía la idea al Genie Pitch: problema, pregunta y resultado"
+   },
    "pontos_missao": 20,
    "pontos_quiz": 10,
    "quiz": {
-    "pergunta": "Qual tipo de ocorrência mais se repetiu na rodovia em novembro?",
-    "dica": "Pergunte ao Genie: 'quais ocorrências mais se repetiram em novembro?'",
+    "pergunta": {
+     "pt": "Qual tipo de ocorrência mais se repetiu na rodovia em novembro?",
+     "en": "Which type of incident recurred most on the highway in November?",
+     "es": "¿Qué tipo de incidente se repitió más en la carretera en noviembre?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'quais ocorrências mais se repetiram em novembro?'",
+     "en": "Ask Genie: 'which incidents recurred most in November?'",
+     "es": "Pregunta a Genie: '¿qué incidentes se repitieron más en noviembre?'"
+    },
     "opcoes": [
      "Falha de leitura de tag",
      "Objeto na pista",
@@ -125,32 +237,84 @@
   },
   {
    "codigo": "M6",
-   "titulo": "Treino do pitch",
+   "titulo": {
+    "pt": "Treino do pitch",
+    "en": "Pitch practice",
+    "es": "Práctica de la presentación"
+   },
    "abre": "2027-01-19",
    "fecha": "2027-01-28",
-   "janela": "Janeiro",
-   "tema": "Treinar o pitch com a banca de IA, sem nota, e responder o quiz das regras",
+   "janela": {
+    "pt": "Janeiro",
+    "en": "January",
+    "es": "Enero"
+   },
+   "tema": {
+    "pt": "Treinar o pitch com a banca de IA, sem nota, e responder o quiz das regras",
+    "en": "Practice the pitch with the AI panel, without a score, and answer the rules quiz",
+    "es": "Practicar el pitch con el jurado de IA, sin nota, y responder el quiz de las reglas"
+   },
    "pontos_missao": 20,
    "pontos_quiz": 10,
    "quiz": {
-    "pergunta": "Quantos minutos tem o Genie Pitch?",
-    "dica": "Pergunte ao Genie: 'como funciona o Genie Pitch?'",
+    "pergunta": {
+     "pt": "Quantos minutos tem o Genie Pitch?",
+     "en": "How many minutes is the Genie Pitch?",
+     "es": "¿Cuántos minutos dura el Genie Pitch?"
+    },
+    "dica": {
+     "pt": "Pergunte ao Genie: 'como funciona o Genie Pitch?'",
+     "en": "Ask Genie: 'how does the Genie Pitch work?'",
+     "es": "Pregúntale a Genie: '¿cómo funciona el Genie Pitch?'"
+    },
     "opcoes": [
-     "5 minutos",
-     "3 minutos",
-     "10 minutos",
-     "15 minutos"
+     {
+      "pt": "5 minutos",
+      "en": "5 minutes",
+      "es": "5 minutos"
+     },
+     {
+      "pt": "3 minutos",
+      "en": "3 minutes",
+      "es": "3 minutos"
+     },
+     {
+      "pt": "10 minutos",
+      "en": "10 minutes",
+      "es": "10 minutos"
+     },
+     {
+      "pt": "15 minutos",
+      "en": "15 minutes",
+      "es": "15 minutos"
+     }
     ],
-    "resposta": "5 minutos"
+    "resposta": {
+     "pt": "5 minutos",
+     "en": "5 minutes",
+     "es": "5 minutos"
+    }
    }
   },
   {
    "codigo": "M7",
-   "titulo": "Genie Pitch",
+   "titulo": {
+    "pt": "Genie Pitch",
+    "en": "Genie Pitch",
+    "es": "Genie Pitch"
+   },
    "abre": "2027-01-19",
    "fecha": "2027-01-28",
-   "janela": "Janeiro",
-   "tema": "Pitch de até 5 minutos avaliado pela banca de IA, com a tela do Genie One; vale a maior nota",
+   "janela": {
+    "pt": "Janeiro",
+    "en": "January",
+    "es": "Enero"
+   },
+   "tema": {
+    "pt": "Pitch de até 5 minutos avaliado pela banca de IA, com a tela do Genie One; vale a maior nota",
+    "en": "Pitch of up to 5 minutes scored by the AI panel, with the Genie One screen; the highest score counts",
+    "es": "Pitch de hasta 5 minutos evaluado por el jurado de IA, con la pantalla de Genie One; cuenta la nota más alta"
+   },
    "pontos_missao": 30,
    "pontos_quiz": 0,
    "quiz": null
@@ -159,247 +323,699 @@
  "tabelas": "__FQ__",
  "programa": [
   {
-   "item": "Mínimo do programa",
-   "valor": "200 usuários ativos do Genie em dezembro e 200 em janeiro; abaixo disso, o programa não se qualifica"
+   "item": {
+    "pt": "Mínimo do programa",
+    "en": "Program minimum",
+    "es": "Mínimo del programa"
+   },
+   "valor": {
+    "pt": "200 usuários ativos do Genie em dezembro e 200 em janeiro; abaixo disso, o programa não se qualifica",
+    "en": "200 active Genie users in December and 200 in January; below that, the program does not qualify",
+    "es": "200 usuarios activos de Genie en diciembre y 200 en enero; por debajo de eso, el programa no califica"
+   }
   },
   {
-   "item": "Meta de usuários ativos por mês",
-   "valor": "300 ou mais pessoas usando o Genie em dezembro e em janeiro"
+   "item": {
+    "pt": "Meta de usuários ativos por mês",
+    "en": "Monthly active user target",
+    "es": "Meta de usuarios activos por mes"
+   },
+   "valor": {
+    "pt": "300 ou mais pessoas usando o Genie em dezembro e em janeiro",
+    "en": "300 or more people using Genie in December and January",
+    "es": "300 o más personas usando Genie en diciembre y enero"
+   }
   },
   {
-   "item": "Último dia que conta em dezembro",
+   "item": {
+    "pt": "Último dia que conta em dezembro",
+    "en": "Last day that counts in December",
+    "es": "Último día que cuenta en diciembre"
+   },
    "valor": "28/12/2026"
   },
   {
-   "item": "Último dia que conta em janeiro",
+   "item": {
+    "pt": "Último dia que conta em janeiro",
+    "en": "Last day that counts in January",
+    "es": "Último día que cuenta en enero"
+   },
    "valor": "28/01/2027"
   },
   {
-   "item": "O que conta como usuário ativo",
-   "valor": "Uma pergunta ao Genie ou acesso ao Genie One no mês; abrir só dashboards não conta"
+   "item": {
+    "pt": "O que conta como usuário ativo",
+    "en": "What counts as an active user",
+    "es": "Qué cuenta como usuario activo"
+   },
+   "valor": {
+    "pt": "Uma pergunta ao Genie ou acesso ao Genie One no mês; abrir só dashboards não conta",
+    "en": "One question to Genie or access to Genie One in the month; just opening dashboards does not count",
+    "es": "Una pregunta a Genie o acceso a Genie One en el mes; abrir solo dashboards no cuenta"
+   }
   },
   {
-   "item": "Data do Genie Pitch",
-   "valor": "De 19/01 a 28/01/2027, no app; o top 10 fecha em 28/01"
+   "item": {
+    "pt": "Data do Genie Pitch",
+    "en": "Genie Pitch date",
+    "es": "Fecha del Genie Pitch"
+   },
+   "valor": {
+    "pt": "De 19/01 a 28/01/2027, no app; o top 10 fecha em 28/01",
+    "en": "January 19 to January 28, 2027, in the app; the top 10 closes on January 28",
+    "es": "Del 19/01 al 28/01/2027, en la app; el top 10 cierra el 28/01"
+   }
   },
   {
-   "item": "Formato do Genie Pitch",
-   "valor": "Pitch de até 5 minutos no app, com a tela do Genie One compartilhada, avaliado por uma banca de IA de 0 a 100 (dor, caso de uso, resultados, demonstração e clareza); treino livre e vale a maior nota"
+   "item": {
+    "pt": "Formato do Genie Pitch",
+    "en": "Genie Pitch format",
+    "es": "Formato del Genie Pitch"
+   },
+   "valor": {
+    "pt": "Pitch de até 5 minutos no app, com a tela do Genie One compartilhada, avaliado por uma banca de IA de 0 a 100 (dor, caso de uso, resultados, demonstração e clareza); treino livre e vale a maior nota",
+    "en": "Pitch of up to 5 minutes in the app, with the Genie One screen shared, scored by an AI panel from 0 to 100 (pain point, use case, results, demo and clarity); free practice, and the highest score counts",
+    "es": "Presentación de hasta 5 minutos en la app, con la pantalla de Genie One compartida, evaluada por un jurado de IA de 0 a 100 (dolor, caso de uso, resultados, demostración y claridad); práctica libre y vale la mayor nota"
+   }
   },
   {
-   "item": "Fim da gratuidade do Genie",
+   "item": {
+    "pt": "Fim da gratuidade do Genie",
+    "en": "End of free Genie access",
+    "es": "Fin de la gratuidad de Genie"
+   },
    "valor": "31/01/2027"
   },
   {
-   "item": "Embaixadores",
-   "valor": "__EMBAIXADORES__"
+   "item": {
+    "pt": "Embaixadores",
+    "en": "Ambassadors",
+    "es": "Embajadores"
+   },
+   "valor": {
+    "pt": "__EMBAIXADORES__",
+    "en": "__EMBAIXADORES__",
+    "es": "__EMBAIXADORES__"
+   }
   },
   {
-   "item": "Canal do programa no Teams",
-   "valor": "__CANAL__"
+   "item": {
+    "pt": "Canal do programa no Teams",
+    "en": "Program channel on Teams",
+    "es": "Canal del programa en Teams"
+   },
+   "valor": {
+    "pt": "__CANAL__",
+    "en": "__CANAL__",
+    "es": "__CANAL__"
+   }
   },
   {
-   "item": "Prêmio do 1º ao 10º lugar do Genie Pitch",
-   "valor": "Kit Databricks: mochila de nylon 20 litros e garrafa térmica 900 ml em aço inox, badge Top 10 e diploma com o badge Top 10"
+   "item": {
+    "pt": "Prêmio do 1º ao 10º lugar do Genie Pitch",
+    "en": "Prizes for 1st to 10th place in the Genie Pitch",
+    "es": "Premio del 1.º al 10.º lugar del Genie Pitch"
+   },
+   "valor": {
+    "pt": "Kit Databricks: mochila de nylon 20 litros e garrafa térmica 900 ml em aço inox, badge Top 10 e diploma com o badge Top 10",
+    "en": "Databricks kit: 20-liter nylon backpack and 900 ml stainless steel insulated bottle, Top 10 badge and certificate with the Top 10 badge",
+    "es": "Kit Databricks: mochila de nailon de 20 litros y botella térmica de acero inoxidable de 900 ml, insignia Top 10 y diploma con la insignia Top 10"
+   }
   },
   {
-   "item": "Diploma de participação",
-   "valor": "Para quem concluir o registro e usar o Genie em dezembro e em janeiro"
+   "item": {
+    "pt": "Diploma de participação",
+    "en": "Certificate of participation",
+    "es": "Diploma de participación"
+   },
+   "valor": {
+    "pt": "Para quem concluir o registro e usar o Genie em dezembro e em janeiro",
+    "en": "For those who complete registration and use Genie in December and January",
+    "es": "Para quienes completen el registro y usen Genie en diciembre y enero"
+   }
   }
  ],
  "regras": [
   {
-   "acao": "Registro e primeira pergunta no app",
+   "acao": {
+    "pt": "Registro e primeira pergunta no app",
+    "en": "Registration and first question in the app",
+    "es": "Registro y primera pregunta en la app"
+   },
    "pontos": 50,
-   "observacao": "Obrigatório para participar"
+   "observacao": {
+    "pt": "Obrigatório para participar",
+    "en": "Required to participate",
+    "es": "Obligatorio para participar"
+   }
   },
   {
-   "acao": "Missão concluída",
+   "acao": {
+    "pt": "Missão concluída",
+    "en": "Mission completed",
+    "es": "Misión completada"
+   },
    "pontos": 20,
-   "observacao": "M1, M2, M4, M5 e M6"
+   "observacao": {
+    "pt": "M1, M2, M4, M5 e M6",
+    "en": "M1, M2, M4, M5 and M6",
+    "es": "M1, M2, M4, M5 y M6"
+   }
   },
   {
-   "acao": "Quiz certo na missão",
+   "acao": {
+    "pt": "Quiz certo na missão",
+    "en": "Correct quiz in the mission",
+    "es": "Quiz correcto en la misión"
+   },
    "pontos": 10,
-   "observacao": "Resposta descoberta perguntando ao Genie"
+   "observacao": {
+    "pt": "Resposta descoberta perguntando ao Genie",
+    "en": "Answer discovered by asking Genie",
+    "es": "Respuesta descubierta preguntándole a Genie"
+   }
   },
   {
-   "acao": "Pergunta no Genie One da sua área",
+   "acao": {
+    "pt": "Pergunta no Genie One da sua área",
+    "en": "Question in your area's Genie One",
+    "es": "Pregunta en el Genie One de tu área"
+   },
    "pontos": 15,
-   "observacao": "Uma vez por mês"
+   "observacao": {
+    "pt": "Uma vez por mês",
+    "en": "Once a month",
+    "es": "Una vez al mes"
+   }
   },
   {
-   "acao": "Tarefa agendada no Genie One",
+   "acao": {
+    "pt": "Tarefa agendada no Genie One",
+    "en": "Scheduled task in Genie One",
+    "es": "Tarea programada en Genie One"
+   },
    "pontos": 15,
-   "observacao": "Na M2"
+   "observacao": {
+    "pt": "Na M2",
+    "en": "In M2",
+    "es": "En M2"
+   }
   },
   {
-   "acao": "Bônus de recesso",
+   "acao": {
+    "pt": "Bônus de recesso",
+    "en": "Year-end break bonus",
+    "es": "Bonificación de receso de fin de año"
+   },
    "pontos": 25,
-   "observacao": "M3, de 22/12 a 02/01"
+   "observacao": {
+    "pt": "M3, de 22/12 a 02/01",
+    "en": "M3, Dec 22 to Jan 2",
+    "es": "M3, del 22/12 al 02/01"
+   }
   },
   {
-   "acao": "Todas as missões de dezembro",
+   "acao": {
+    "pt": "Todas as missões de dezembro",
+    "en": "All December missions",
+    "es": "Todas las misiones de diciembre"
+   },
    "pontos": 30,
-   "observacao": "M1 e M2"
+   "observacao": {
+    "pt": "M1 e M2",
+    "en": "M1 and M2",
+    "es": "M1 y M2"
+   }
   },
   {
-   "acao": "Todas as missões de janeiro",
+   "acao": {
+    "pt": "Todas as missões de janeiro",
+    "en": "All January missions",
+    "es": "Todas las misiones de enero"
+   },
    "pontos": 30,
-   "observacao": "M4, M5 e M6"
+   "observacao": {
+    "pt": "M4, M5 e M6",
+    "en": "M4, M5, and M6",
+    "es": "M4, M5 y M6"
+   }
   },
   {
-   "acao": "Ideia enviada para o Genie Pitch",
+   "acao": {
+    "pt": "Ideia enviada para o Genie Pitch",
+    "en": "Idea submitted to the Genie Pitch",
+    "es": "Idea enviada al Genie Pitch"
+   },
    "pontos": 30,
-   "observacao": "Na M5, até 16/01"
+   "observacao": {
+    "pt": "Na M5, até 16/01",
+    "en": "In M5, by Jan 16",
+    "es": "En M5, hasta el 16/01"
+   }
   },
   {
-   "acao": "Destaque da semana na comunidade",
+   "acao": {
+    "pt": "Destaque da semana na comunidade",
+    "en": "Community spotlight of the week",
+    "es": "Destacado de la semana en la comunidad"
+   },
    "pontos": 20,
-   "observacao": "Publicação escolhida pelos embaixadores"
+   "observacao": {
+    "pt": "Publicação escolhida pelos embaixadores",
+    "en": "Post chosen by the ambassadors",
+    "es": "Publicación elegida por los embajadores"
+   }
   },
   {
-   "acao": "Primeiro Genie Pitch avaliado",
+   "acao": {
+    "pt": "Primeiro Genie Pitch avaliado",
+    "en": "First Genie Pitch scored",
+    "es": "Primer Genie Pitch evaluado"
+   },
    "pontos": 30,
-   "observacao": "No app, de 19 a 28/01"
+   "observacao": {
+    "pt": "No app, de 19 a 28/01",
+    "en": "In the app, January 19 to 28",
+    "es": "En la app, del 19 al 28 de enero"
+   }
   },
   {
-   "acao": "Nota do pitch",
+   "acao": {
+    "pt": "Nota do pitch",
+    "en": "Pitch score",
+    "es": "Nota del pitch"
+   },
    "pontos": 50,
-   "observacao": "Metade da maior nota, até 50"
+   "observacao": {
+    "pt": "Metade da maior nota, até 50",
+    "en": "Half of the highest score, up to 50",
+    "es": "La mitad de la nota más alta, hasta 50"
+   }
   },
   {
-   "acao": "1º lugar no Genie Pitch",
+   "acao": {
+    "pt": "1º lugar no Genie Pitch",
+    "en": "1st place in the Genie Pitch",
+    "es": "1.º lugar en el Genie Pitch"
+   },
    "pontos": 150,
-   "observacao": "Maior nota quando o Genie Pitch fecha, em 28/01"
+   "observacao": {
+    "pt": "Maior nota quando o Genie Pitch fecha, em 28/01",
+    "en": "Highest score when the Genie Pitch closes, on January 28",
+    "es": "Mayor nota al cierre del Genie Pitch, el 28 de enero"
+   }
   },
   {
-   "acao": "2º lugar no Genie Pitch",
+   "acao": {
+    "pt": "2º lugar no Genie Pitch",
+    "en": "2nd place in the Genie Pitch",
+    "es": "2.º lugar en el Genie Pitch"
+   },
    "pontos": 120,
-   "observacao": "Segunda maior nota em 28/01"
+   "observacao": {
+    "pt": "Segunda maior nota em 28/01",
+    "en": "Second highest score on Jan 28",
+    "es": "Segunda nota más alta el 28/01"
+   }
   },
   {
-   "acao": "3º lugar no Genie Pitch",
+   "acao": {
+    "pt": "3º lugar no Genie Pitch",
+    "en": "3rd place in the Genie Pitch",
+    "es": "3.º lugar en el Genie Pitch"
+   },
    "pontos": 100,
-   "observacao": "Terceira maior nota em 28/01"
+   "observacao": {
+    "pt": "Terceira maior nota em 28/01",
+    "en": "Third highest score on Jan 28",
+    "es": "Tercera nota más alta el 28/01"
+   }
   },
   {
-   "acao": "4º ao 10º lugar no Genie Pitch",
+   "acao": {
+    "pt": "4º ao 10º lugar no Genie Pitch",
+    "en": "4th to 10th place in the Genie Pitch",
+    "es": "4º al 10º lugar en el Genie Pitch"
+   },
    "pontos": 60,
-   "observacao": "Da quarta à décima maior nota em 28/01"
+   "observacao": {
+    "pt": "Da quarta à décima maior nota em 28/01",
+    "en": "From 4th to 10th highest score on Jan 28",
+    "es": "Del 4º al 10º mayor puntaje el 28/01"
+   }
   }
  ],
  "faq": [
   {
-   "pergunta": "Tem custo?",
-   "resposta": "O Genie não tem custo para usuários nomeados até 31/01/2027; o processamento do SQL warehouse é controlado pela TI."
+   "pergunta": {
+    "pt": "Tem custo?",
+    "en": "Does it cost anything?",
+    "es": "¿Tiene costo?"
+   },
+   "resposta": {
+    "pt": "O Genie não tem custo para usuários nomeados até 31/01/2027; o processamento do SQL warehouse é controlado pela TI.",
+    "en": "Genie is free for named users until January 31, 2027; SQL warehouse processing is controlled by IT.",
+    "es": "Genie no tiene costo para usuarios nombrados hasta el 31/01/2027; el procesamiento del SQL warehouse lo controla TI."
+   }
   },
   {
-   "pergunta": "Vou ver dados que não deveria?",
-   "resposta": "Não. O Genie respeita as permissões do Unity Catalog."
+   "pergunta": {
+    "pt": "Vou ver dados que não deveria?",
+    "en": "Will I see data I shouldn't?",
+    "es": "¿Voy a ver datos que no debería?"
+   },
+   "resposta": {
+    "pt": "Não. O Genie respeita as permissões do Unity Catalog.",
+    "en": "No. Genie respects Unity Catalog permissions.",
+    "es": "No. Genie respeta los permisos de Unity Catalog."
+   }
   },
   {
-   "pergunta": "Os embaixadores veem quem usa o Genie?",
-   "resposta": "Sim, só para o programa: nome, área, dias de uso e número de perguntas no mês, para convidar e lembrar colegas. O conteúdo das perguntas não aparece."
+   "pergunta": {
+    "pt": "Os embaixadores veem quem usa o Genie?",
+    "en": "Can ambassadors see who uses Genie?",
+    "es": "¿Los embajadores ven quién usa Genie?"
+   },
+   "resposta": {
+    "pt": "Sim, só para o programa: nome, área, dias de uso e número de perguntas no mês, para convidar e lembrar colegas. O conteúdo das perguntas não aparece.",
+    "en": "Yes, only for the program: name, area, days of use and number of questions in the month, to invite and remind colleagues. The content of the questions is not shown.",
+    "es": "Sí, solo para el programa: nombre, área, días de uso y número de preguntas del mes, para invitar y recordar a colegas. El contenido de las preguntas no aparece."
+   }
   },
   {
-   "pergunta": "Os dados deste app são reais?",
-   "resposta": "Não. São sintéticos, sobre o programa e uma concessionária fictícia."
+   "pergunta": {
+    "pt": "Os dados deste app são reais?",
+    "en": "Is the data in this app real?",
+    "es": "¿Los datos de esta app son reales?"
+   },
+   "resposta": {
+    "pt": "Não. São sintéticos, sobre o programa e uma concessionária fictícia.",
+    "en": "No. They are synthetic, about the program and a fictitious toll road concessionaire.",
+    "es": "No. Son sintéticos, sobre el programa y una concesionaria ficticia."
+   }
   },
   {
-   "pergunta": "O que conta para o placar da minha área?",
-   "resposta": "Cada pessoa da área que faz pelo menos uma pergunta no Genie no mês."
+   "pergunta": {
+    "pt": "O que conta para o placar da minha área?",
+    "en": "What counts toward my area's leaderboard?",
+    "es": "¿Qué cuenta para el ranking de mi área?"
+   },
+   "resposta": {
+    "pt": "Cada pessoa da área que faz pelo menos uma pergunta no Genie no mês.",
+    "en": "Each person in the area who asks at least one question to Genie in the month.",
+    "es": "Cada persona del área que hace al menos una pregunta a Genie en el mes."
+   }
   },
   {
-   "pergunta": "Preciso saber SQL?",
-   "resposta": "Não. Basta perguntar como a um colega."
+   "pergunta": {
+    "pt": "Preciso saber SQL?",
+    "en": "Do I need to know SQL?",
+    "es": "¿Necesito saber SQL?"
+   },
+   "resposta": {
+    "pt": "Não. Basta perguntar como a um colega.",
+    "en": "No. Just ask as you would a colleague.",
+    "es": "No. Basta con preguntar como lo harías a un colega."
+   }
   },
   {
-   "pergunta": "Preciso instalar algo ou pedir licença?",
-   "resposta": "Não. Basta o acesso ao Databricks One liberado pela TI para o programa. Se este app abriu, você já tem."
+   "pergunta": {
+    "pt": "Preciso instalar algo ou pedir licença?",
+    "en": "Do I need to install anything or request a license?",
+    "es": "¿Necesito instalar algo o pedir licencia?"
+   },
+   "resposta": {
+    "pt": "Não. Basta o acesso ao Databricks One liberado pela TI para o programa. Se este app abriu, você já tem.",
+    "en": "No. You only need the Databricks One access IT enables for the program. If this app opened, you already have it.",
+    "es": "No. Basta con el acceso a Databricks One que TI habilita para el programa. Si esta app se abrió, ya lo tienes."
+   }
   },
   {
-   "pergunta": "Funciona no celular?",
-   "resposta": "Sim. O app abre no navegador do celular, e o Genie One também funciona no app Databricks para iOS e Android."
+   "pergunta": {
+    "pt": "Funciona no celular?",
+    "en": "Does it work on mobile?",
+    "es": "¿Funciona en el celular?"
+   },
+   "resposta": {
+    "pt": "Sim. O app abre no navegador do celular, e o Genie One também funciona no app Databricks para iOS e Android.",
+    "en": "Yes. The app opens in the phone's browser, and Genie One also works in the Databricks app for iOS and Android.",
+    "es": "Sí. La app se abre en el navegador del celular, y Genie One también funciona en la app de Databricks para iOS y Android."
+   }
   },
   {
-   "pergunta": "O que é o Genie One?",
-   "resposta": "É a entrada do Databricks para quem usa dados no dia a dia: você escolhe o Genie da sua área e pergunta em português."
+   "pergunta": {
+    "pt": "O que é o Genie One?",
+    "en": "What is Genie One?",
+    "es": "¿Qué es Genie One?"
+   },
+   "resposta": {
+    "pt": "É a entrada do Databricks para quem usa dados no dia a dia: você escolhe o Genie da sua área e pergunta em português.",
+    "en": "It is the Databricks entry point for people who use data day to day: you choose the Genie for your area and ask questions in Portuguese.",
+    "es": "Es la entrada de Databricks para quienes usan datos en el día a día: eliges el Genie de tu área y haces tus preguntas en portugués."
+   }
   },
   {
-   "pergunta": "Por que o quiz da missão está bloqueado?",
-   "resposta": "O quiz libera depois da sua primeira pergunta ao Genie dentro da missão aberta. Faça a pergunta no chat e volte ao quiz."
+   "pergunta": {
+    "pt": "Por que o quiz da missão está bloqueado?",
+    "en": "Why is the mission quiz locked?",
+    "es": "¿Por qué está bloqueado el quiz de la misión?"
+   },
+   "resposta": {
+    "pt": "O quiz libera depois da sua primeira pergunta ao Genie dentro da missão aberta. Faça a pergunta no chat e volte ao quiz.",
+    "en": "The quiz unlocks after your first question to Genie within the open mission. Ask the question in the chat and come back to the quiz.",
+    "es": "El quiz se desbloquea después de tu primera pregunta a Genie dentro de la misión abierta. Haz la pregunta en el chat y vuelve al quiz."
+   }
   },
   {
-   "pergunta": "Perdi uma missão, e agora?",
-   "resposta": "Cada missão vale só nas suas datas, mas a próxima conta normalmente, e o uso do Genie One da sua área vale todo mês."
+   "pergunta": {
+    "pt": "Perdi uma missão, e agora?",
+    "en": "I missed a mission, what now?",
+    "es": "Me perdí una misión, ¿y ahora qué?"
+   },
+   "resposta": {
+    "pt": "Cada missão vale só nas suas datas, mas a próxima conta normalmente, e o uso do Genie One da sua área vale todo mês.",
+    "en": "Each mission only counts within its own dates, but the next one counts as usual, and Genie One usage in your area counts every month.",
+    "es": "Cada misión solo vale dentro de sus fechas, pero la siguiente cuenta normalmente, y el uso de Genie One de tu área vale todos los meses."
+   }
   },
   {
-   "pergunta": "Como funciona o Genie Pitch?",
-   "resposta": "Não tem dia de evento: de 19 a 28/01/2027 você faz o pitch na página Pitch do app, em até 5 minutos, compartilhando a tela do Genie One. Uma banca de IA dá nota de 0 a 100. Você pode treinar sem nota e repetir a avaliação quantas vezes quiser; vale a maior nota. As 10 maiores notas em 28/01 ganham pontos extras e prêmios."
+   "pergunta": {
+    "pt": "Como funciona o Genie Pitch?",
+    "en": "How does the Genie Pitch work?",
+    "es": "¿Cómo funciona el Genie Pitch?"
+   },
+   "resposta": {
+    "pt": "Não tem dia de evento: de 19 a 28/01/2027 você faz o pitch na página Pitch do app, em até 5 minutos, compartilhando a tela do Genie One. Uma banca de IA dá nota de 0 a 100. Você pode treinar sem nota e repetir a avaliação quantas vezes quiser; vale a maior nota. As 10 maiores notas em 28/01 ganham pontos extras e prêmios.",
+    "en": "There is no event day: from Jan 19 to Jan 28, 2027, you deliver your pitch on the app's Pitch page, in up to 5 minutes, sharing your Genie One screen. An AI panel gives a score from 0 to 100. You can practice without a score and repeat the evaluation as many times as you like; the highest score counts. The top 10 scores on Jan 28 earn extra points and prizes.",
+    "es": "No hay día de evento: del 19 al 28/01/2027 presentas tu pitch en la página Pitch de la app, en hasta 5 minutos, compartiendo la pantalla de Genie One. Un jurado de IA da una nota de 0 a 100. Puedes practicar sin nota y repetir la evaluación las veces que quieras; cuenta la nota más alta. Las 10 notas más altas del 28/01 reciben puntos extra y premios."
+   }
   },
   {
-   "pergunta": "O pitch é gravado?",
-   "resposta": "Não. O áudio vira texto e é descartado, e a tela vira uma descrição curta. Ficam guardados só a transcrição e a avaliação, que os embaixadores podem ler."
+   "pergunta": {
+    "pt": "O pitch é gravado?",
+    "en": "Is the pitch recorded?",
+    "es": "¿El pitch se graba?"
+   },
+   "resposta": {
+    "pt": "Não. O áudio vira texto e é descartado, e a tela vira uma descrição curta. Ficam guardados só a transcrição e a avaliação, que os embaixadores podem ler.",
+    "en": "No. The audio is turned into text and discarded, and the screen is turned into a short description. Only the transcript and the evaluation are kept, and ambassadors can read them.",
+    "es": "No. El audio se convierte en texto y se descarta, y la pantalla se convierte en una descripción corta. Solo se guardan la transcripción y la evaluación, que los embajadores pueden leer."
+   }
   },
   {
-   "pergunta": "O que a banca de IA avalia no pitch?",
-   "resposta": "Dor do negócio (25%), caso de uso com o Genie (20%), resultados alcançados com números (25%), demonstração no Genie One explicando a pergunta e o resultado (15%) e clareza com próximo passo (15%). Sem a tela do Genie One, a demonstração vale no máximo 20."
+   "pergunta": {
+    "pt": "O que a banca de IA avalia no pitch?",
+    "en": "What does the AI panel assess in the pitch?",
+    "es": "¿Qué evalúa el jurado de IA en la presentación?"
+   },
+   "resposta": {
+    "pt": "Dor do negócio (25%), caso de uso com o Genie (20%), resultados alcançados com números (25%), demonstração no Genie One explicando a pergunta e o resultado (15%) e clareza com próximo passo (15%). Sem a tela do Genie One, a demonstração vale no máximo 20.",
+    "en": "Business pain (25%), use case with Genie (20%), results achieved with numbers (25%), demo in Genie One explaining the question and the result (15%), and clarity with a next step (15%). Without the Genie One screen, the demo is worth at most 20.",
+    "es": "Dolor de negocio (25%), caso de uso con Genie (20%), resultados logrados con números (25%), demostración en Genie One explicando la pregunta y el resultado (15%) y claridad con un próximo paso (15%). Sin la pantalla de Genie One, la demostración vale como máximo 20."
+   }
   },
   {
-   "pergunta": "Quem vê meu nome e minhas perguntas?",
-   "resposta": "O placar e a comunidade mostram seu nome, sua área e seus pontos, com o aceite que você deu no cadastro. O texto das perguntas fica visível só para os embaixadores."
+   "pergunta": {
+    "pt": "Quem vê meu nome e minhas perguntas?",
+    "en": "Who can see my name and my questions?",
+    "es": "¿Quién ve mi nombre y mis preguntas?"
+   },
+   "resposta": {
+    "pt": "O placar e a comunidade mostram seu nome, sua área e seus pontos, com o aceite que você deu no cadastro. O texto das perguntas fica visível só para os embaixadores.",
+    "en": "The leaderboard and the Community show your name, your area, and your points, based on the consent you gave at sign-up. The text of the questions is visible only to the ambassadors.",
+    "es": "El ranking y la Comunidad muestran tu nombre, tu área y tus puntos, con la aceptación que diste al registrarte. El texto de las preguntas solo es visible para los embajadores."
+   }
   },
   {
-   "pergunta": "Onde aprendo mais sobre o Genie?",
-   "resposta": "Na página Aprenda do app: vídeos curtos da Databricks (em inglês, com legendas automáticas) e cursos gratuitos da Databricks Academy. Marque 3 vídeos como assistidos para ganhar o badge Aprendiz Genie."
+   "pergunta": {
+    "pt": "Onde aprendo mais sobre o Genie?",
+    "en": "Where can I learn more about Genie?",
+    "es": "¿Dónde puedo aprender más sobre Genie?"
+   },
+   "resposta": {
+    "pt": "Na página Aprenda do app: vídeos curtos da Databricks (em inglês, com legendas automáticas) e cursos gratuitos da Databricks Academy. Marque 3 vídeos como assistidos para ganhar o badge Aprendiz Genie.",
+    "en": "On the Learn page of the app: short Databricks videos (in English, with automatic captions) and free Databricks Academy courses. Mark 3 videos as watched to earn the Genie Apprentice badge.",
+    "es": "En la página Aprende de la app: videos cortos de Databricks (en inglés, con subtítulos automáticos) y cursos gratuitos de Databricks Academy. Marca 3 videos como vistos para ganar la insignia Aprendiz Genie."
+   }
   },
   {
-   "pergunta": "Como publico na comunidade?",
-   "resposta": "Na página Comunidade, conte uma descoberta com o Genie ou uma ideia. A publicação aparece depois que um embaixador aprova. As escolhidas como destaque da semana valem +20 pontos. Não publique dados confidenciais."
+   "pergunta": {
+    "pt": "Como publico na comunidade?",
+    "en": "How do I post to the Community?",
+    "es": "¿Cómo publico en la Comunidad?"
+   },
+   "resposta": {
+    "pt": "Na página Comunidade, conte uma descoberta com o Genie ou uma ideia. A publicação aparece depois que um embaixador aprova. As escolhidas como destaque da semana valem +20 pontos. Não publique dados confidenciais.",
+    "en": "On the Community page, share a discovery with Genie or an idea. The post appears after an ambassador approves it. Posts chosen as the week's highlight are worth +20 points. Do not publish confidential data.",
+    "es": "En la página Comunidad, comparte un descubrimiento con Genie o una idea. La publicación aparece después de que un embajador la apruebe. Las elegidas como destacadas de la semana valen +20 puntos. No publiques datos confidenciales."
+   }
   },
   {
-   "pergunta": "Como o uso do Genie One entra nos pontos?",
-   "resposta": "Você declara em cada missão o que perguntou no Genie One da sua área. Os embaixadores podem conferir."
+   "pergunta": {
+    "pt": "Como o uso do Genie One entra nos pontos?",
+    "en": "How does Genie One usage count toward points?",
+    "es": "¿Cómo cuenta el uso de Genie One para los puntos?"
+   },
+   "resposta": {
+    "pt": "Você declara em cada missão o que perguntou no Genie One da sua área. Os embaixadores podem conferir.",
+    "en": "In each mission, you declare what you asked in your area's Genie One. Ambassadors can verify.",
+    "es": "En cada misión declaras lo que preguntaste en Genie One de tu área. Los embajadores pueden verificarlo."
+   }
   }
  ],
  "regulamento": [
-  "Participam pessoas da __EMPRESA__ com acesso ao Databricks One.",
-  "O registro é pessoal e fica completo com a primeira pergunta respondida pelo Genie no app.",
-  "Os pontos de cada missão só contam dentro das datas dela.",
-  "As janelas do programa vão até 28/12/2026 (dezembro) e até 28/01/2027 (janeiro).",
-  "O uso do Genie One da área é declarado pela pessoa e pode ser conferido pelos embaixadores.",
-  "O Genie Pitch é um pitch de até 5 minutos feito no app entre 19 e 28/01/2027, com a tela do Genie One compartilhada, avaliado por uma banca de IA. Vale a maior nota de cada pessoa.",
-  "O top 10 é definido pelas maiores notas às 23h59 de 28/01/2027; em caso de empate, vence quem chegou primeiro à nota. Os embaixadores podem anular um pitch com conteúdo impróprio ou dado confidencial.",
-  "As publicações da comunidade passam pela aprovação dos embaixadores antes de aparecer.",
-  "Os embaixadores podem corrigir pontos em caso de erro ou uso indevido.",
-  "As 10 maiores notas do Genie Pitch recebem o mesmo prêmio: o kit Databricks com mochila e garrafa térmica, o badge Top 10 e o diploma com o badge Top 10.",
-  "Recebe o diploma de participação quem concluir o registro e usar o Genie em dezembro e em janeiro.",
-  "Para convidar e lembrar colegas, os embaixadores veem, só para o programa, quem usou o Genie na empresa no mês (nome, área, dias de uso e perguntas), a partir das tabelas de sistema do workspace.",
-  "Os prêmios seguem a política de brindes da __EMPRESA__.",
-  "Você pode sair do programa a qualquer momento pelo menu do seu nome: seus dados no app (cadastro, perguntas, pitches e publicações) são apagados.",
-  "Os dados do app são apagados até 90 dias depois do fim do programa."
+  {
+   "pt": "Participam pessoas da __EMPRESA__ com acesso ao Databricks One.",
+   "en": "People from __EMPRESA__ with Databricks One access can take part.",
+   "es": "Pueden participar personas de __EMPRESA__ con acceso a Databricks One."
+  },
+  {
+   "pt": "O registro é pessoal e fica completo com a primeira pergunta respondida pelo Genie no app.",
+   "en": "Registration is personal and is complete once Genie answers your first question in the app.",
+   "es": "El registro es personal y queda completo cuando Genie responde tu primera pregunta en la app."
+  },
+  {
+   "pt": "Os pontos de cada missão só contam dentro das datas dela.",
+   "en": "Each mission's points only count within its dates.",
+   "es": "Los puntos de cada misión solo cuentan dentro de sus fechas."
+  },
+  {
+   "pt": "As janelas do programa vão até 28/12/2026 (dezembro) e até 28/01/2027 (janeiro).",
+   "en": "Program windows run until December 28, 2026 (December) and until January 28, 2027 (January).",
+   "es": "Las ventanas del programa llegan hasta el 28 de diciembre de 2026 (diciembre) y hasta el 28 de enero de 2027 (enero)."
+  },
+  {
+   "pt": "O uso do Genie One da área é declarado pela pessoa e pode ser conferido pelos embaixadores.",
+   "en": "Each person self-reports their area's Genie One usage, and the ambassadors may verify it.",
+   "es": "El uso de Genie One del área lo declara cada persona y puede ser verificado por los embajadores."
+  },
+  {
+   "pt": "O Genie Pitch é um pitch de até 5 minutos feito no app entre 19 e 28/01/2027, com a tela do Genie One compartilhada, avaliado por uma banca de IA. Vale a maior nota de cada pessoa.",
+   "en": "The Genie Pitch is a pitch of up to 5 minutes given in the app between January 19 and January 28, 2027, with the Genie One screen shared and scored by an AI panel. The highest score of each person counts.",
+   "es": "El Genie Pitch es una presentación de hasta 5 minutos hecha en la app entre el 19 y el 28 de enero de 2027, con la pantalla de Genie One compartida y evaluada por un jurado de IA. Vale la mayor nota de cada persona."
+  },
+  {
+   "pt": "O top 10 é definido pelas maiores notas às 23h59 de 28/01/2027; em caso de empate, vence quem chegou primeiro à nota. Os embaixadores podem anular um pitch com conteúdo impróprio ou dado confidencial.",
+   "en": "The top 10 is set by the highest scores at 11:59 PM on January 28, 2027; in case of a tie, the person who reached the score first wins. Ambassadors may void a pitch with inappropriate content or confidential data.",
+   "es": "El top 10 se define por las notas más altas a las 23:59 del 28/01/2027; en caso de empate, gana quien alcanzó la nota primero. Los embajadores pueden anular un pitch con contenido inapropiado o datos confidenciales."
+  },
+  {
+   "pt": "As publicações da comunidade passam pela aprovação dos embaixadores antes de aparecer.",
+   "en": "Community posts are approved by ambassadors before they appear.",
+   "es": "Las publicaciones de la comunidad son aprobadas por los embajadores antes de aparecer."
+  },
+  {
+   "pt": "Os embaixadores podem corrigir pontos em caso de erro ou uso indevido.",
+   "en": "Ambassadors may correct points in case of error or misuse.",
+   "es": "Los embajadores pueden corregir puntos en caso de error o uso indebido."
+  },
+  {
+   "pt": "As 10 maiores notas do Genie Pitch recebem o mesmo prêmio: o kit Databricks com mochila e garrafa térmica, o badge Top 10 e o diploma com o badge Top 10.",
+   "en": "The 10 highest Genie Pitch scores receive the same prize: the Databricks kit with backpack and thermal bottle, the Top 10 badge, and the diploma with the Top 10 badge.",
+   "es": "Las 10 notas más altas del Genie Pitch reciben el mismo premio: el kit Databricks con mochila y termo, la insignia Top 10 y el diploma con la insignia Top 10."
+  },
+  {
+   "pt": "Recebe o diploma de participação quem concluir o registro e usar o Genie em dezembro e em janeiro.",
+   "en": "Those who complete registration and use Genie in December and January receive the participation diploma.",
+   "es": "Recibe el diploma de participación quien complete el registro y use Genie en diciembre y enero."
+  },
+  {
+   "pt": "Para convidar e lembrar colegas, os embaixadores veem, só para o programa, quem usou o Genie na empresa no mês (nome, área, dias de uso e perguntas), a partir das tabelas de sistema do workspace.",
+   "en": "To invite and remind colleagues, ambassadors can see, for the program only, who used Genie at the company during the month (name, area, days of use, and questions), based on the workspace system tables.",
+   "es": "Para invitar y recordar a colegas, los embajadores ven, solo para el programa, quién usó Genie en la empresa durante el mes (nombre, área, días de uso y preguntas), a partir de las tablas de sistema del workspace."
+  },
+  {
+   "pt": "Os prêmios seguem a política de brindes da __EMPRESA__.",
+   "en": "Prizes follow __EMPRESA__'s gift policy.",
+   "es": "Los premios siguen la política de obsequios de __EMPRESA__."
+  },
+  {
+   "pt": "Você pode sair do programa a qualquer momento pelo menu do seu nome: seus dados no app (cadastro, perguntas, pitches e publicações) são apagados.",
+   "en": "You can leave the program at any time from the menu under your name: your data in the app (registration, questions, pitches, and posts) will be deleted.",
+   "es": "Puedes salir del programa en cualquier momento desde el menú con tu nombre: tus datos en la app (registro, preguntas, pitches y publicaciones) se eliminan."
+  },
+  {
+   "pt": "Os dados do app são apagados até 90 dias depois do fim do programa.",
+   "en": "App data is deleted within 90 days after the program ends.",
+   "es": "Los datos de la app se eliminan hasta 90 días después del fin del programa."
+  }
  ],
  "sobre": {
-  "objetivo": "Levar o Genie ao dia a dia da __EMPRESA__: que 300 ou mais pessoas façam perguntas aos dados em dezembro e em janeiro, e que as melhores ideias cheguem ao Genie Pitch.",
+  "objetivo": {
+   "pt": "Levar o Genie ao dia a dia da __EMPRESA__: que 300 ou mais pessoas façam perguntas aos dados em dezembro e em janeiro, e que as melhores ideias cheguem ao Genie Pitch.",
+   "en": "Bring Genie into __EMPRESA__'s day-to-day: have 300 or more people ask questions of the data in December and January, and get the best ideas to the Genie Pitch.",
+   "es": "Llevar Genie al día a día de __EMPRESA__: que 300 o más personas hagan preguntas a los datos en diciembre y enero, y que las mejores ideas lleguen al Genie Pitch."
+  },
   "premios": [
    {
-    "titulo": "Mochila",
-    "texto": "Mochila de nylon 20 litros Databricks.",
+    "titulo": {
+     "pt": "Mochila",
+     "en": "Backpack",
+     "es": "Mochila"
+    },
+    "texto": {
+     "pt": "Mochila de nylon 20 litros Databricks.",
+     "en": "Databricks 20-liter nylon backpack.",
+     "es": "Mochila de nailon de 20 litros Databricks."
+    },
     "imagem": "/premios/mochila.jpg"
    },
    {
-    "titulo": "Garrafa térmica",
-    "texto": "Garrafa térmica 900 ml em aço inox Databricks.",
+    "titulo": {
+     "pt": "Garrafa térmica",
+     "en": "Thermal bottle",
+     "es": "Termo"
+    },
+    "texto": {
+     "pt": "Garrafa térmica 900 ml em aço inox Databricks.",
+     "en": "900 ml stainless steel insulated bottle, Databricks.",
+     "es": "Botella térmica de acero inoxidable de 900 ml, Databricks."
+    },
     "imagem": "/premios/garrafa.jpg"
    },
    {
-    "titulo": "1º ao 10º lugar",
-    "texto": "O kit Databricks completo (mochila e garrafa térmica), o badge Top 10 e o diploma com o badge Top 10."
+    "titulo": {
+     "pt": "1º ao 10º lugar",
+     "en": "1st to 10th place",
+     "es": "1º al 10º lugar"
+    },
+    "texto": {
+     "pt": "O kit Databricks completo (mochila e garrafa térmica), o badge Top 10 e o diploma com o badge Top 10.",
+     "en": "The full Databricks kit (backpack and insulated bottle), the Top 10 badge, and the certificate with the Top 10 badge.",
+     "es": "El kit Databricks completo (mochila y botella térmica), la insignia Top 10 y el diploma con la insignia Top 10."
+    }
    },
    {
-    "titulo": "Todos os participantes",
-    "texto": "Badges no app a cada conquista, lugar no ranking da sua área e diploma de participação para quem usar o Genie em dezembro e em janeiro."
+    "titulo": {
+     "pt": "Todos os participantes",
+     "en": "All participants",
+     "es": "Todos los participantes"
+    },
+    "texto": {
+     "pt": "Badges no app a cada conquista, lugar no ranking da sua área e diploma de participação para quem usar o Genie em dezembro e em janeiro.",
+     "en": "Badges in the app for each achievement, a spot on your area's leaderboard, and a certificate of participation for anyone who uses Genie in December and January.",
+     "es": "Insignias en la app por cada logro, un lugar en el ranking de tu área y diploma de participación para quien use Genie en diciembre y enero."
+    }
    }
   ],
   "canal_teams": "__CANAL__"
@@ -408,72 +1024,251 @@
   {
    "id": "lAE99RigAk0",
    "titulo": "Genie One Beginner's Guide: Explore Data & Automate Tasks",
-   "nivel": "Começar",
+   "nivel": {
+    "pt": "Começar",
+    "en": "Start",
+    "es": "Empezar"
+   },
    "minutos": 6,
-   "resumo": "O básico do Genie One: explorar os dados da empresa, montar gráficos, criar documentos e automatizar tarefas repetitivas."
+   "resumo": {
+    "pt": "O básico do Genie One: explorar os dados da empresa, montar gráficos, criar documentos e automatizar tarefas repetitivas.",
+    "en": "The basics of Genie One: explore company data, build charts, create documents, and automate repetitive tasks.",
+    "es": "Lo básico de Genie One: explorar los datos de la empresa, armar gráficos, crear documentos y automatizar tareas repetitivas."
+   }
   },
   {
    "id": "a5vy8IKvreQ",
    "titulo": "How to Build Custom Skills in Genie One in Minutes",
-   "nivel": "Começar",
+   "nivel": {
+    "pt": "Começar",
+    "en": "Start",
+    "es": "Empezar"
+   },
    "minutos": 3,
-   "resumo": "Transforme um modelo de relatório que você já usa numa skill pronta para rodar no Genie One, em poucos minutos."
+   "resumo": {
+    "pt": "Transforme um modelo de relatório que você já usa numa skill pronta para rodar no Genie One, em poucos minutos.",
+    "en": "Turn a report template you already use into a skill ready to run in Genie One, in a few minutes.",
+    "es": "Convierte una plantilla de informe que ya usas en una skill lista para ejecutarse en Genie One, en pocos minutos."
+   }
   },
   {
    "id": "bbd-GpsqvbE",
    "titulo": "Create a Genie Agent from Genie One",
-   "nivel": "Ir além",
+   "nivel": {
+    "pt": "Ir além",
+    "en": "Go further",
+    "es": "Ir más allá"
+   },
    "minutos": 5,
-   "resumo": "Crie um Genie Agent a partir de uma conversa no Genie One, para fluxos que se repetem e temas da sua área."
+   "resumo": {
+    "pt": "Crie um Genie Agent a partir de uma conversa no Genie One, para fluxos que se repetem e temas da sua área.",
+    "en": "Create a Genie Agent from a conversation in Genie One, for workflows that repeat and topics in your area.",
+    "es": "Crea un Genie Agent a partir de una conversación en Genie One, para flujos que se repiten y temas de tu área."
+   }
   },
   {
    "id": "a1mlu933jB4",
    "titulo": "Prepare for meetings with Genie One",
-   "nivel": "Ir além",
+   "nivel": {
+    "pt": "Ir além",
+    "en": "Go further",
+    "es": "Ir más allá"
+   },
    "minutos": 4,
-   "resumo": "Junte notas de reunião e outros textos a um Genie Agent para ele responder com citações, ao lado dos dados estruturados."
+   "resumo": {
+    "pt": "Junte notas de reunião e outros textos a um Genie Agent para ele responder com citações, ao lado dos dados estruturados.",
+    "en": "Add meeting notes and other texts to a Genie Agent so it answers with citations, alongside the structured data.",
+    "es": "Agrega notas de reunión y otros textos a un Genie Agent para que responda con citas, junto con los datos estructurados."
+   }
   },
   {
    "id": "JknKHKDMYpM",
    "titulo": "How Genie Ontology Enhances AI Cowork",
-   "nivel": "Ir além",
+   "nivel": {
+    "pt": "Ir além",
+    "en": "Go further",
+    "es": "Ir más allá"
+   },
    "minutos": 15,
-   "resumo": "Demonstração da Genie Ontology: o contexto da empresa que deixa as respostas e as ações da IA mais precisas."
+   "resumo": {
+    "pt": "Demonstração da Genie Ontology: o contexto da empresa que deixa as respostas e as ações da IA mais precisas.",
+    "en": "Demo of Genie Ontology: the company context that makes AI answers and actions more accurate.",
+    "es": "Demostración de Genie Ontology: el contexto de la empresa que hace más precisas las respuestas y las acciones de la IA."
+   }
   }
  ],
  "cursos": [
   {
    "titulo": "Answering Business Questions with Databricks Genie",
-   "publico": "Quem usa dados no dia a dia",
-   "duracao": "3 h",
-   "detalhe": "Introdução ao Genie One para negócio, sem SQL.",
+   "publico": {
+    "pt": "Quem usa dados no dia a dia",
+    "en": "Who uses data day to day",
+    "es": "Quién usa datos en el día a día"
+   },
+   "duracao": {
+    "pt": "3 h",
+    "en": "3 hours",
+    "es": "3 horas"
+   },
+   "detalhe": {
+    "pt": "Introdução ao Genie One para negócio, sem SQL.",
+    "en": "Introduction to Genie One for business users, no SQL.",
+    "es": "Introducción a Genie One para negocio, sin SQL."
+   },
    "gratuito": true,
    "url": "https://www.databricks.com/training/catalog/answering-business-questions-with-databricks-genie-7559"
   },
   {
    "titulo": "Databricks AI/BI for Self-Service Analytics",
-   "publico": "Negócio e analistas",
-   "duracao": "2 h",
-   "detalhe": "Painéis e perguntas ao Genie, numa versão mais curta.",
+   "publico": {
+    "pt": "Negócio e analistas",
+    "en": "Business and analysts",
+    "es": "Negocio y analistas"
+   },
+   "duracao": {
+    "pt": "2 h",
+    "en": "2 hours",
+    "es": "2 horas"
+   },
+   "detalhe": {
+    "pt": "Painéis e perguntas ao Genie, numa versão mais curta.",
+    "en": "Dashboards and questions to Genie, in a shorter version.",
+    "es": "Paneles y preguntas a Genie, en una versión más corta."
+   },
    "gratuito": true,
    "url": "https://customer-academy.databricks.com/learn/courses/3478/databricks-aibi-for-self-service-analytics"
   },
   {
    "titulo": "Building Reliable Conversational Agents with Genie",
-   "publico": "Embaixadores e quem cria salas Genie",
-   "duracao": "cerca de 2 h (autoguiado)",
-   "detalhe": "Como montar e melhorar um Genie Agent: exemplos, benchmarks e governança. A versão autoguiada é gratuita; a turma com instrutor é paga.",
+   "publico": {
+    "pt": "Embaixadores e quem cria salas Genie",
+    "en": "Ambassadors and who creates Genie rooms",
+    "es": "Embajadores y quién crea salas de Genie"
+   },
+   "duracao": {
+    "pt": "cerca de 2 h (autoguiado)",
+    "en": "about 2 hours (self-guided)",
+    "es": "unas 2 horas (autoguiado)"
+   },
+   "detalhe": {
+    "pt": "Como montar e melhorar um Genie Agent: exemplos, benchmarks e governança. A versão autoguiada é gratuita; a turma com instrutor é paga.",
+    "en": "How to build and improve a Genie Agent: examples, benchmarks and governance. The self-guided version is free; the instructor-led class is paid.",
+    "es": "Cómo crear y mejorar un Genie Agent: ejemplos, benchmarks y gobernanza. La versión autoguiada es gratuita; la clase con instructor es paga."
+   },
    "gratuito": true,
    "url": "https://www.databricks.com/training/catalog/building-reliable-conversational-agents-with-genie-5217"
   }
  ],
  "meta": 300,
  "operacao": {
-  "rotulo": "concessionária fictícia",
+  "rotulo": {
+   "pt": "concessionária fictícia",
+   "en": "fictitious toll road concessionaire",
+   "es": "concesionaria ficticia"
+  },
   "linha_exemplo": "Free Flow Centro",
-  "pergunta_exemplo": "Qual praça de pedágio teve mais tráfego em novembro?",
-  "ilustracao": "com o maior tráfego"
+  "pergunta_exemplo": {
+   "pt": "Qual praça de pedágio teve mais tráfego em novembro?",
+   "en": "Which toll plaza had the most traffic in November?",
+   "es": "¿Qué plaza de peaje tuvo más tráfico en noviembre?"
+  },
+  "ilustracao": {
+   "pt": "com o maior tráfego",
+   "en": "with the highest traffic",
+   "es": "con el mayor tráfico"
+  }
  },
- "exemplo_pitch": "No CCO, consolidar as ocorrências por trecho para a reunião semanal levava 1 dia. Com o Genie da Operação, o coordenador pergunta \"quais trechos tiveram mais panes mecânicas nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 20 horas por mês e permitiu reposicionar dois guinchos, reduzindo o tempo de atendimento em 8 minutos. O próximo passo é levar o mesmo Genie para a Conservação.",
+ "exemplo_pitch": {
+  "pt": "No CCO, consolidar as ocorrências por trecho para a reunião semanal levava 1 dia. Com o Genie da Operação, o coordenador pergunta \"quais trechos tiveram mais panes mecânicas nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 20 horas por mês e permitiu reposicionar dois guinchos, reduzindo o tempo de atendimento em 8 minutos. O próximo passo é levar o mesmo Genie para a Conservação.",
+  "en": "In the CCO, consolidating incidents by road segment for the weekly meeting used to take 1 day. With the Operations Genie, the coordinator asks \"which road segments had the most mechanical breakdowns this week?\" and gets the answer in 1 minute. In December this saved 20 hours a month and allowed two tow trucks to be repositioned, cutting response time by 8 minutes. The next step is to take the same Genie to Road Maintenance.",
+  "es": "En el CCO, consolidar las incidencias por tramo para la reunión semanal tomaba 1 día. Con el Genie de Operación, el coordinador pregunta \"¿qué tramos tuvieron más averías mecánicas esta semana?\" y recibe la respuesta en 1 minuto. En diciembre esto ahorró 20 horas al mes y permitió reubicar dos grúas, reduciendo el tiempo de atención en 8 minutos. El siguiente paso es llevar el mismo Genie a Conservación vial."
+ },
+ "boas_perguntas": [
+  {
+   "ruim": {
+    "pt": "Como está o tráfego?",
+    "en": "How is traffic?",
+    "es": "¿Cómo está el tráfico?"
+   },
+   "bom": {
+    "pt": "Quantos mil veículos passaram em cada praça de pedágio em novembro, comparado com outubro?",
+    "en": "How many thousand vehicles passed through each toll plaza in November, compared with October?",
+    "es": "¿Cuántos miles de vehículos pasaron por cada plaza de peaje en noviembre, comparado con octubre?"
+   },
+   "porque": {
+    "pt": "Tem métrica, período, recorte e comparação: a resposta já mostra onde cresceu e onde caiu.",
+    "en": "It includes a metric, a period, a breakdown, and a comparison: the answer already shows where it grew and where it fell.",
+    "es": "Incluye métrica, período, desglose y comparación: la respuesta ya muestra dónde creció y dónde cayó."
+   }
+  },
+  {
+   "ruim": {
+    "pt": "Teve muita ocorrência?",
+    "en": "Were there many incidents?",
+    "es": "¿Hubo muchas incidencias?"
+   },
+   "bom": {
+    "pt": "Quais os 3 tipos de ocorrência que mais se repetiram em novembro, por praça de pedágio?",
+    "en": "Which 3 types of incident repeated the most in November, by toll plaza?",
+    "es": "¿Cuáles son los 3 tipos de incidencia que más se repitieron en noviembre, por plaza de peaje?"
+   },
+   "porque": {
+    "pt": "Pede um ranking curto e o recorte certo para decidir onde agir primeiro.",
+    "en": "Ask for a short ranking and the right breakdown to decide where to act first.",
+    "es": "Pide un ranking corto y el desglose correcto para decidir dónde actuar primero."
+   }
+  },
+  {
+   "ruim": {
+    "pt": "Me mostre os serviços",
+    "en": "Show me the services",
+    "es": "Muéstrame los servicios"
+   },
+   "bom": {
+    "pt": "Qual o percentual de serviços concluídos no prazo por tipo de serviço em novembro? Destaque os abaixo de 85%.",
+    "en": "What is the percentage of services completed on time by service type in November? Highlight those below 85%.",
+    "es": "¿Cuál es el porcentaje de servicios completados a tiempo por tipo de servicio en noviembre? Destaca los que estén por debajo del 85%."
+   },
+   "porque": {
+    "pt": "Liga o número a uma meta, o que transforma a resposta numa decisão.",
+    "en": "It links the number to a target, which turns the answer into a decision.",
+    "es": "Vincula el número a una meta, lo que convierte la respuesta en una decisión."
+   }
+  },
+  {
+   "ruim": {
+    "pt": "Por que caiu?",
+    "en": "Why did it drop?",
+    "es": "¿Por qué cayó?"
+   },
+   "bom": {
+    "pt": "A disponibilidade de pistas da Praça Sul caiu entre 24 e 30/11? Compare com a semana anterior, por dia.",
+    "en": "Did lane availability at Praça Sul drop between Nov 24 and Nov 30? Compare with the previous week, by day.",
+    "es": "¿La disponibilidad de carriles de la Praça Sul cayó entre el 24 y el 30/11? Compare con la semana anterior, por día."
+   },
+   "porque": {
+    "pt": "Dá contexto (o quê, onde, quando) para o Genie investigar a causa.",
+    "en": "Give context (what, where, when) so Genie can investigate the cause.",
+    "es": "Da contexto (qué, dónde, cuándo) para que Genie investigue la causa."
+   }
+  },
+  {
+   "ruim": {
+    "pt": "Segurança",
+    "en": "Safety",
+    "es": "Seguridad"
+   },
+   "bom": {
+    "pt": "Quantos quase acidentes houve por área em novembro, e em qual área eles cresceram em relação a outubro?",
+    "en": "How many near misses occurred by area in November, and in which area did they grow compared with October?",
+    "es": "¿Cuántos casi accidentes hubo por área en noviembre, y en qué área aumentaron respecto a octubre?"
+   },
+   "porque": {
+    "pt": "Uma palavra solta não diz o que medir; a versão boa aponta onde reforçar a prevenção.",
+    "en": "A loose word does not say what to measure; a good version points to where to strengthen prevention.",
+    "es": "Una palabra suelta no dice qué medir; una buena versión señala dónde reforzar la prevención."
+   }
+  }
+ ],
  "uso_demo": {}
 }
