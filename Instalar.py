@@ -216,6 +216,15 @@ elif len(dbs) == 1:
 else:
     raise RuntimeError(f"O branch {BRANCH} tem {len(dbs)} bancos: informe LAKEBASE_DATABASE no install/*-cliente.env.")
 print(f"{BRANCH} · {DATABASE}")
+LAKEBASE_APP = None
+if APP_SPACE:
+    # Micro app: postgres is not allowed as an app resource in an App Space, so the app gets the endpoint, host and
+    # database as plain values and the installer creates its Postgres role (step 4).
+    eps = [e for e in api("GET", f"/api/2.0/postgres/{BRANCH}/endpoints").get("endpoints", [])
+           if (e.get("status") or {}).get("endpoint_type", "ENDPOINT_TYPE_READ_WRITE") == "ENDPOINT_TYPE_READ_WRITE"]
+    assert eps, f"O branch {BRANCH} não tem endpoint de leitura e escrita."
+    pg_db = (api("GET", f"/api/2.0/postgres/{DATABASE}").get("status") or {}).get("postgres_database") or "databricks_postgres"
+    LAKEBASE_APP = {"endpoint": eps[0]["name"], "host": eps[0]["status"]["hosts"]["host"], "database": pg_db}
 
 # COMMAND ----------
 
@@ -231,9 +240,17 @@ app = existe(f"/api/2.0/apps/{APP_NAME}")
 c = {"app": APP_NAME, "host": HOST, "branch": BRANCH, "database": DATABASE, "space": SPACE_ID, "pg": PG_SCHEMA, "emb": EMBAIXADORES,
      "warehouse_id": WAREHOUSE_ID, "uc_schema": FQ, "app_url": (app or {}).get("url", ""), "grupo": GRUPO,
      "uso_workspaces": ENV.get("GENIE_USO_WORKSPACES", ""), "stt_tipo": STT_TIPO, "modelos": MODELOS,
-     "setup_modo": "wizard" if WIZARD else ""}
+     "setup_modo": "wizard" if WIZARD else "", "lakebase": LAKEBASE_APP}
 corpo = {"name": APP_NAME, "description": "Desafio Genie: registro, check-points e placar do Programa Embaixador Genie",
-         "resources": ic.preparar_app(STAGE, c), "user_api_scopes": ["genie"]}
+         "resources": ic.preparar_app(STAGE, c)}
+if APP_SPACE:
+    # In an App Space the user authorization scopes belong to the space (the app may set only name, description,
+    # space and resources): the space must allow "genie", or questions to Genie fail for everyone.
+    escopos = (existe(f"/api/2.0/app-spaces/{APP_SPACE}") or {}).get("user_api_scopes", [])
+    if "genie" not in escopos:
+        print(f"Aviso: o App Space {APP_SPACE} não permite o escopo genie (permitidos: {', '.join(escopos) or 'nenhum'}). Inclua genie em User authorization do space.")
+else:
+    corpo["user_api_scopes"] = ["genie"]
 if app:
     if APP_SPACE and app.get("space") not in (None, APP_SPACE):
         print(f"Aviso: o app {APP_NAME} já existe no App Space {app.get('space')} e não muda de space; para usar {APP_SPACE}, use outro APP_NAME.")
@@ -248,6 +265,18 @@ app = esperar(estado_app, ok=lambda r: r.get("compute_status", {}).get("state") 
 if app["compute_status"]["state"] == "STOPPED" and not APP_SPACE:
     api("POST", f"/api/2.0/apps/{APP_NAME}/start")
     app = esperar(estado_app, ok=lambda r: r.get("compute_status", {}).get("state") == "ACTIVE", rotulo="Início do app")
+if APP_SPACE:
+    # The Postgres role the postgres resource would create: the app's service principal, with Lakebase OAuth.
+    # Superuser of this database only, because the app creates and migrates its own schema (dedicated project).
+    sp_app = app.get("service_principal_client_id", "")
+    role_id = f"dbrx-apps-{sp_app}"
+    if not existe(f"/api/2.0/postgres/{BRANCH}/roles/{role_id}"):
+        api("POST", f"/api/2.0/postgres/{BRANCH}/roles", {"spec": {"identity_type": "SERVICE_PRINCIPAL", "postgres_role": sp_app,
+            "auth_method": "LAKEBASE_OAUTH_V1", "membership_roles": ["DATABRICKS_SUPERUSER"]}}, query={"role_id": role_id})
+        esperar(lambda: existe(f"/api/2.0/postgres/{BRANCH}/roles/{role_id}"), ok=bool, minutos=5, rotulo="Role do app no Lakebase")
+    print(f"Lakebase: role {role_id} do app pronta")
+    # The app reads the warehouse with its own identity (no sql_warehouse resource in a space): CAN_USE before it starts.
+    api("PATCH", f"/api/2.0/permissions/warehouses/{WAREHOUSE_ID}", {"access_control_list": [{"service_principal_name": sp_app, "permission_level": "CAN_USE"}]})
 if not c["app_url"]:  # first install: the URL exists only after the app is created
     c["app_url"] = app.get("url", "")
     ic.preparar_app(STAGE, c)

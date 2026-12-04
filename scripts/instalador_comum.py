@@ -95,6 +95,8 @@ def preparar_app(stage, c):
 
     c: app, host, branch, database, space, pg, emb, warehouse_id, uc_schema and the optional app_url, simulacao,
     pg_copiar_de, setup_modo, grupo, uso_workspaces, uso_demo, stt_tipo and modelos {default, fast, stt, tts}.
+    Optional lakebase {endpoint, host, database}: serverless micro app in an App Space, where postgres and sql_warehouse
+    are not allowed as app resources; Lakebase and the warehouse then go in app.yaml as plain values.
     Writes package.json (server-only build: the client goes compiled) and app.yaml; when the stage has the app
     bundle (databricks.yml), also fills it in, for install.sh.
     """
@@ -106,8 +108,9 @@ def preparar_app(stage, c):
     json.dump(pk, open(f"{stage}/package.json", "w", encoding="utf-8"), indent=2)
 
     modelos = {k: (c.get("modelos") or {}).get(k, "").strip() for k in MODELOS}
-    recursos = [{"name": "postgres", "postgres": {"branch": g("branch"), "database": g("database"), "permission": "CAN_CONNECT_AND_CREATE"}},
-                {"name": "sql-warehouse", "sql_warehouse": {"id": g("warehouse_id"), "permission": "CAN_USE"}}]
+    lb = c.get("lakebase") or {}
+    recursos = [] if lb else [{"name": "postgres", "postgres": {"branch": g("branch"), "database": g("database"), "permission": "CAN_CONNECT_AND_CREATE"}},
+                              {"name": "sql-warehouse", "sql_warehouse": {"id": g("warehouse_id"), "permission": "CAN_USE"}}]
     env_modelos = ""
     for k, nome in modelos.items():
         if nome:
@@ -135,13 +138,18 @@ def preparar_app(stage, c):
         assert "__MODEL_" not in y, "modelo sem nome no databricks.yml"
         open(yml, "w", encoding="utf-8").write(y)
 
+    if lb:
+        env_lakebase = (f"  - name: LAKEBASE_ENDPOINT\n    value: {lb['endpoint']}\n  - name: PGHOST\n    value: {lb['host']}\n"
+                        f"  - name: PGDATABASE\n    value: {lb['database']}\n  - name: PGPORT\n    value: \"5432\"\n  - name: PGSSLMODE\n    value: require\n")
+        env_warehouse = f"  - name: DATABRICKS_WAREHOUSE_ID\n    value: \"{g('warehouse_id')}\"\n"
+    else:
+        env_lakebase = "  - name: LAKEBASE_ENDPOINT\n    valueFrom: postgres\n"
+        env_warehouse = "  - name: DATABRICKS_WAREHOUSE_ID\n    valueFrom: sql-warehouse\n"
     a = f"""command: ['npm', 'run', 'start']
 env:
   - name: DATABRICKS_GENIE_SPACE_ID
     value: {g('space')}
-  - name: LAKEBASE_ENDPOINT
-    valueFrom: postgres
-  - name: PG_SCHEMA
+{env_lakebase}  - name: PG_SCHEMA
     value: {g('pg')}
   - name: PG_COPIAR_DE
     value: "{g('pg_copiar_de')}"
@@ -157,9 +165,7 @@ env:
     value: "{g('app_url')}"
   - name: SIMULACAO_PONTUA
     value: "{'1' if g('simulacao') == '1' else ''}"
-  - name: DATABRICKS_WAREHOUSE_ID
-    valueFrom: sql-warehouse
-  - name: UC_SCHEMA
+{env_warehouse}  - name: UC_SCHEMA
     value: {g('uc_schema')}
   - name: GENIE_USO_WORKSPACES
     value: "{g('uso_workspaces')}"
