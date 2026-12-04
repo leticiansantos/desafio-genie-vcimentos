@@ -1,0 +1,16 @@
+# Modelo: o install.sh reescreve este arquivo com os valores de install/<empresa>.env.
+command: ['npm', 'run', 'start']
+env:
+  - name: DATABRICKS_GENIE_SPACE_ID
+    value: ""
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
+  - name: PG_SCHEMA
+    value: missoes
+  # E-mails dos embaixadores fixos (separados por vírgula).
+  - name: EMBAIXADORES
+    value: ""
+  - name: GENIE_ONE_URL
+    value: ""
+  - name: APP_URL
+    value: ""

@@ -1,0 +1,14 @@
+{
+ "tabelas": {
+  "producao": "producao_diaria",
+  "desvios": "qualidade_desvios",
+  "seguranca": "seguranca_registros",
+  "entregas": "entregas_clientes"
+ },
+ "resumo": "produção diária por linha, desvios de qualidade, registros de segurança e entregas a clientes",
+ "perguntas": [
+  "Qual linha produziu mais toneladas em novembro?",
+  "Qual o percentual de entregas no prazo por segmento?"
+ ],
+ "formulas": "Percentual de entregas no prazo = entregas com no_prazo verdadeiro dividido pelo total de entregas. Rendimento médio = média de rendimento_pct."
+}

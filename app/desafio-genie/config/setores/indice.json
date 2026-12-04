@@ -1,0 +1,32 @@
+[
+ {
+  "id": "acos-longos",
+  "nome": "Siderurgia · aços longos",
+  "descricao": "Usina de aços longos: aciaria, laminação e trefilaria"
+ },
+ {
+  "id": "acos-planos",
+  "nome": "Siderurgia · aços planos",
+  "descricao": "Usina de aços planos: laminação a quente e a frio, galvanização e decapagem"
+ },
+ {
+  "id": "aluminio",
+  "nome": "Alumínio",
+  "descricao": "Fábrica de alumínio: redução, fundição e laminação"
+ },
+ {
+  "id": "cimento",
+  "nome": "Cimento",
+  "descricao": "Fábrica de cimento: fornos, moagem e expedição"
+ },
+ {
+  "id": "mineracao-zinco",
+  "nome": "Mineração e metalurgia",
+  "descricao": "Mina e metalurgia de zinco"
+ },
+ {
+  "id": "rodovias",
+  "nome": "Concessões rodoviárias",
+  "descricao": "Concessionária de rodovias: tráfego, ocorrências e serviços"
+ }
+]

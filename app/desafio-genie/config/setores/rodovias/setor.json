@@ -1,0 +1,69 @@
+{
+ "id": "rodovias",
+ "nome": "Concessões rodoviárias",
+ "descricao": "Concessionária de rodovias: tráfego, ocorrências e serviços",
+ "rotulo": "concessionária fictícia",
+ "descricao_genie": "concessionária de rodovias",
+ "areas": [
+  {
+   "area": "Operação de Rodovias",
+   "meta": 40
+  },
+  {
+   "area": "Arrecadação e Free Flow",
+   "meta": 35
+  },
+  {
+   "area": "Atendimento ao Usuário",
+   "meta": 30
+  },
+  {
+   "area": "Engenharia e Obras",
+   "meta": 30
+  },
+  {
+   "area": "Conservação e Manutenção",
+   "meta": 30
+  },
+  {
+   "area": "Suprimentos",
+   "meta": 25
+  },
+  {
+   "area": "Segurança Viária",
+   "meta": 20
+  },
+  {
+   "area": "Regulatório",
+   "meta": 15
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "ocorrencias_rodovia",
+  "seguranca_registros",
+  "servicos_contratados",
+  "trafego_diario"
+ ],
+ "pergunta_exemplo": "Qual praça de pedágio teve mais tráfego em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na concessionária fictícia, qual praça de pedágio teve mais tráfego em novembro de 2026?",
+  "opcoes": [
+   "Praça Sul",
+   "Praça Norte",
+   "Praça Leste",
+   "Free Flow Centro"
+  ]
+ }
+}

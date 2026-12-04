@@ -1,0 +1,137 @@
+import { z } from 'zod';
+
+const StatusSchema = z.object({
+  perguntaOk: z.boolean(), quizOk: z.boolean(), quizTentativas: z.number(), genieOne: z.boolean(), tarefa: z.boolean(), concluida: z.boolean(),
+});
+const MissaoSchema = z.object({
+  codigo: z.string(), titulo: z.string(), abre: z.string(), fecha: z.string(), janela: z.string(), tema: z.string(),
+  pontosMissao: z.number(), pontosQuiz: z.number(), estado: z.enum(['bloqueada', 'aberta', 'encerrada']),
+  modo: z.enum(['auto', 'manual']).default('auto'), aguardando: z.boolean().default(false),
+  quiz: z.object({ pergunta: z.string(), dica: z.string(), opcoes: z.array(z.string()) }).nullable(),
+  status: StatusSchema,
+});
+export const MeSchema = z.object({
+  pendentesModeracao: z.number().default(0), meta: z.number().default(300), programaInicio: z.string().default(''), programaFim: z.string().default(''),
+  operacao: z.object({ rotulo: z.string(), linhaExemplo: z.string(), perguntaExemplo: z.string().default('Qual linha produziu mais toneladas em novembro?'), ilustracao: z.string().default('com a maior tonelagem') })
+    .default({ rotulo: 'usina fictícia', linhaExemplo: 'Laminação a Quente', perguntaExemplo: 'Qual linha produziu mais toneladas em novembro?', ilustracao: 'com a maior tonelagem' }),
+  email: z.string(), hoje: z.string(), empresa: z.string(), empresaCurta: z.string(), embaixadores: z.array(z.string()), areas: z.array(z.string()),
+  embaixador: z.boolean(), genieOneUrl: z.string(), logo: z.string().nullable(), corDestaque: z.string().nullable(), boasVindas: z.string(), tourVisto: z.boolean(), setupPendente: z.boolean().default(false),
+  regras: z.object({ registro: z.number(), genieOneMes: z.number(), tarefa: z.number(), sequencia: z.number(), ideia: z.number(), hackdayPart: z.number(), notaMaxPontos: z.number().optional(), destaque: z.number().default(20),
+    hackdayPos: z.record(z.string(), z.number()), hackdayPosDemais: z.number() }),
+  participante: z.object({ nome: z.string(), area: z.string(), registrado: z.boolean(), pontos: z.number(),
+    detalhes: z.record(z.string(), z.number()), posicao: z.number().nullable() }).nullable(),
+  totalParticipantes: z.number(), missaoAtual: z.string().nullable(),
+  ideia: z.object({ titulo: z.string(), problema: z.string(), pergunta: z.string(), resultado: z.string() }).nullable(),
+  pitchTreino: z.boolean(), pitchAvaliado: z.boolean(),
+  missoes: z.array(MissaoSchema),
+});
+export type Me = z.infer<typeof MeSchema>;
+export type MissaoView = z.infer<typeof MissaoSchema>;
+
+export const PlacarSchema = z.object({
+  pessoas: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), pontos: z.number(), eu: z.boolean() })),
+  eu: z.object({ posicao: z.number(), pontos: z.number(), acima: z.number().nullable() }).nullable(),
+  areas: z.array(z.object({ area: z.string(), pessoas: z.number(), pontos: z.number(), media: z.number() })),
+  total: z.number(),
+});
+export type Placar = z.infer<typeof PlacarSchema>;
+
+export const SobreSchema = z.object({
+  meta: z.number().default(300),
+  empresa: z.string(), empresaCurta: z.string(), embaixadores: z.array(z.string()), objetivo: z.string(),
+  premios: z.array(z.object({ titulo: z.string(), texto: z.string(), imagem: z.string().optional() })), canalTeams: z.string(),
+  programa: z.array(z.object({ item: z.string(), valor: z.string() })),
+  regras: z.array(z.object({ acao: z.string(), pontos: z.number(), observacao: z.string() })),
+  regulamento: z.array(z.string()), faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })),
+});
+export type Sobre = z.infer<typeof SobreSchema>;
+
+export const ConquistasSchema = z.object({
+  empresaCurta: z.string(),
+  conquistas: z.array(z.object({
+    id: z.string(), missoes: z.array(z.string()), titulo: z.string(), criterio: z.string(), icone: z.string(), cor: z.string(), ganho: z.boolean(),
+    quando: z.string().nullable(), progresso: z.object({ atual: z.number(), meta: z.number() }).optional(), detalhe: z.string().nullable().optional(),
+  })),
+});
+export type Conquista = z.infer<typeof ConquistasSchema>['conquistas'][number];
+
+const PublicacaoSchema = z.object({
+  id: z.string(), tipo: z.string(), titulo: z.string(), texto: z.string(), pergunta: z.string().nullable(), status: z.string(),
+  motivo: z.string().nullable(), destaque: z.string().nullable(), criadoEm: z.string(), nome: z.string(), area: z.string(),
+  uteis: z.number(), meu: z.boolean(), reagi: z.boolean(),
+});
+export type Publicacao = z.infer<typeof PublicacaoSchema>;
+export const ComunidadeSchema = z.object({
+  publicacoes: z.array(PublicacaoSchema), minhas: z.array(PublicacaoSchema),
+  hall: z.object({
+    lideres: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), pontos: z.number() })),
+    hackday: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), nota: z.number() })), hackdayProvisorio: z.boolean(),
+  }),
+  pontosDestaque: z.number(),
+});
+export type Comunidade = z.infer<typeof ComunidadeSchema>;
+export const ModeracaoSchema = z.array(PublicacaoSchema.extend({ email: z.string(), moderadoPor: z.string().nullable() }));
+export type ItemModeracao = z.infer<typeof ModeracaoSchema>[number];
+
+export const AprendaSchema = z.object({
+  videos: z.array(z.object({ id: z.string(), titulo: z.string(), resumo: z.string(), nivel: z.string(), minutos: z.number().nullable(), visto: z.boolean() })),
+  cursos: z.array(z.object({ titulo: z.string(), publico: z.string(), duracao: z.string(), detalhe: z.string(), url: z.string(), gratuito: z.boolean() })),
+  vistos: z.number(), metaBadge: z.number(),
+});
+export type Aprenda = z.infer<typeof AprendaSchema>;
+export type Video = Aprenda['videos'][number];
+export const AdminVideosSchema = z.array(z.object({ id: z.string(), titulo: z.string(), resumo: z.string(), nivel: z.string(), extra: z.boolean(), oculto: z.boolean(), vistos: z.number() }));
+export type AdminVideo = z.infer<typeof AdminVideosSchema>[number];
+
+const CriterioSchema = z.object({ id: z.string(), nome: z.string(), peso: z.number(), procura: z.string(), regra: z.string() });
+export const PitchConfigSchema = z.object({
+  rubrica: z.array(CriterioSchema), duracaoMax: z.number(), abertura: z.string(), encerramento: z.string(), exemplo: z.string(),
+  janela: z.object({ abre: z.string(), fecha: z.string() }), aberto: z.boolean(), hoje: z.string(), temFala: z.boolean(), temVoz: z.boolean(),
+});
+export type PitchConfig = z.infer<typeof PitchConfigSchema>;
+export const AvaliacaoSchema = z.object({
+  caso: z.string(), nota: z.number(),
+  criterios: z.array(z.object({ id: z.string(), nota: z.number(), evidencia: z.string(), faltou: z.string(), comentario: z.string() })),
+  pontos_fortes: z.array(z.string()), melhorias: z.array(z.string()),
+});
+export type Avaliacao = z.infer<typeof AvaliacaoSchema>;
+export const PitchSchema = z.object({
+  id: z.string(), modo: z.string(), status: z.string(), iniciadoEm: z.string(), duracao: z.number(), caso: z.string(), nota: z.number().nullable(),
+  transcricao: z.string(), telas: z.array(z.string()), avaliacao: AvaliacaoSchema.nullable().catch(null), motivo: z.string().nullable(),
+});
+export type Pitch = z.infer<typeof PitchSchema>;
+export const MeusPitchesSchema = z.object({ pitches: z.array(PitchSchema), melhor: z.number().nullable(), posicao: z.number().nullable(), totalRanking: z.number(), provisorio: z.boolean() });
+
+export function hojeParam(): string {
+  const h = new URLSearchParams(window.location.search).get('hoje');
+  return h ? `?hoje=${encodeURIComponent(h)}` : '';
+}
+
+export async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
+  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  const j: unknown = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(RespSchema.safeParse(j).data?.error ?? r.statusText);
+  return schema.parse(j);
+}
+
+const RespSchema = z.object({ error: z.string().optional(), correta: z.boolean().optional(), registrouAgora: z.boolean().optional() });
+export type Resp = z.infer<typeof RespSchema> & { ok: boolean };
+
+export async function post(url: string, body: unknown, method: 'POST' | 'DELETE' = 'POST'): Promise<Resp> {
+  const r = await fetch(url + hojeParam(), { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j: unknown = await r.json().catch(() => ({}));
+  const d = RespSchema.safeParse(j).data ?? {};
+  if (!r.ok) return { ok: false, error: d.error ?? r.statusText };
+  return { ...d, ok: true };
+}
+
+/** POST that also returns the parsed body (for screens that redraw from the server answer). */
+export async function postJson<T>(url: string, body: unknown, schema: z.ZodType<T>): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+  const r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j: unknown = await r.json().catch(() => ({}));
+  if (!r.ok) return { ok: false, error: RespSchema.safeParse(j).data?.error ?? r.statusText };
+  const p = schema.safeParse(j);
+  return p.success ? { ok: true, data: p.data } : { ok: false, error: 'Resposta inesperada do servidor' };
+}
+
+export const fmtData = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');

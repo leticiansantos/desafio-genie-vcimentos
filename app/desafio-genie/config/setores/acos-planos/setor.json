@@ -1,0 +1,61 @@
+{
+ "id": "acos-planos",
+ "nome": "Siderurgia · aços planos",
+ "descricao": "Usina de aços planos: laminação a quente e a frio, galvanização e decapagem",
+ "rotulo": "usina fictícia",
+ "descricao_genie": "usina siderúrgica",
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 40
+  },
+  {
+   "area": "Suprimentos e Compras",
+   "meta": 30
+  },
+  {
+   "area": "Qualidade",
+   "meta": 30
+  },
+  {
+   "area": "Produção",
+   "meta": 50
+  },
+  {
+   "area": "Segurança",
+   "meta": 25
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "Logística",
+   "meta": 25
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "entregas_clientes",
+  "producao_diaria",
+  "qualidade_desvios",
+  "seguranca_registros"
+ ],
+ "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na usina fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+  "opcoes": [
+   "Galvanização",
+   "Laminação a Quente",
+   "Decapagem",
+   "Laminação a Frio"
+  ]
+ }
+}

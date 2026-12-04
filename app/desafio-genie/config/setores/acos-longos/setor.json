@@ -1,0 +1,65 @@
+{
+ "id": "acos-longos",
+ "nome": "Siderurgia · aços longos",
+ "descricao": "Usina de aços longos: aciaria, laminação e trefilaria",
+ "rotulo": "usina fictícia",
+ "descricao_genie": "usina siderúrgica de aços longos",
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 40
+  },
+  {
+   "area": "Aciaria",
+   "meta": 30
+  },
+  {
+   "area": "Laminação e Trefilaria",
+   "meta": 40
+  },
+  {
+   "area": "Manutenção",
+   "meta": 30
+  },
+  {
+   "area": "Suprimentos",
+   "meta": 25
+  },
+  {
+   "area": "Qualidade",
+   "meta": 25
+  },
+  {
+   "area": "Logística",
+   "meta": 25
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "entregas_clientes",
+  "producao_diaria",
+  "qualidade_desvios",
+  "seguranca_registros"
+ ],
+ "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na usina fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+  "opcoes": [
+   "Laminação de Fio-máquina",
+   "Laminação de Vergalhões",
+   "Trefilaria",
+   "Aciaria Elétrica"
+  ]
+ }
+}

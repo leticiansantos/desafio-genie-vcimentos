@@ -1,0 +1,75 @@
+bundle:
+  name: missoes-genie
+
+# O client vai compilado (o .gitignore exclui client/dist; o proxy npm da plataforma não tem todos os pacotes do client).
+sync:
+  include:
+    - client/dist/**
+
+variables:
+  postgres_branch:
+    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches {project-name}`, select the desired item from the output array and use its .name value. Requires the project resource name.
+  postgres_database:
+    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+
+resources:
+  apps:
+    app:
+      name: "missoes-genie"
+      description: "Desafio Genie: registro, check-points e placar do Programa Embaixador Genie"
+      source_code_path: ./
+
+      # Start the app automatically on deploy.
+      lifecycle:
+        started: true
+      user_api_scopes:
+        - genie
+
+      # The resources which this app has access to.
+      resources:
+        - name: postgres
+          postgres:
+            branch: ${var.postgres_branch}
+            database: ${var.postgres_database}
+            permission: CAN_CONNECT_AND_CREATE
+        # Warehouse used only to keep the Unity Catalog calendar in line when the ambassadors change dates in the app.
+        - name: sql-warehouse
+          sql_warehouse:
+            id: __WAREHOUSE_ID__
+            permission: CAN_USE
+        # Modelos do pitch avaliado. Os nomes são escritos pelo install.sh a partir de install/<empresa>.env;
+        # cada bloco some quando a variável correspondente está vazia.
+        # >>> model:default
+        - name: model-default
+          serving_endpoint:
+            name: __MODEL_DEFAULT__
+            permission: CAN_QUERY
+        # <<< model:default
+        # >>> model:fast
+        - name: model-fast
+          serving_endpoint:
+            name: __MODEL_FAST__
+            permission: CAN_QUERY
+        # <<< model:fast
+        # >>> model:stt
+        - name: model-stt
+          serving_endpoint:
+            name: __MODEL_STT__
+            permission: CAN_QUERY
+        # <<< model:stt
+        # >>> model:tts
+        - name: model-tts
+          serving_endpoint:
+            name: __MODEL_TTS__
+            permission: CAN_QUERY
+        # <<< model:tts
+
+targets:
+  default:
+    default: true
+    workspace:
+      host: https://<workspace>  # o install.sh escreve o host do workspace de destino
+
+    variables:
+      postgres_branch: projects/missoes-genie/branches/production
+      postgres_database: projects/missoes-genie/branches/production/databases/databricks-postgres

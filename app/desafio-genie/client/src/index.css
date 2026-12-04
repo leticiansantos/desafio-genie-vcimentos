@@ -1,0 +1,159 @@
+@import "@databricks/appkit-ui/styles.css";
+@import "@fontsource-variable/dm-sans/opsz.css";
+
+/*
+ * Design system: Databricks field apps (Sales AI), same tokens as Process Discovery. Warm off-white page, white cards with a hairline
+ * border, DM Sans throughout, lava coral for the active item and the brand mark, blue for actions and
+ * links. Status (ok, warn, bad) keeps its own tokens.
+ */
+:root {
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+
+  --radius: 0.5rem;
+  --background: oklch(0.975 0.006 80);
+  --foreground: oklch(0.2 0.02 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 255);
+  --primary: oklch(0.52 0.13 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.008 80);
+  --secondary-foreground: oklch(0.24 0.02 255);
+  --muted: oklch(0.955 0.007 80);
+  --muted-foreground: oklch(0.47 0.015 255);
+  --accent: oklch(0.95 0.008 80);
+  --accent-foreground: oklch(0.24 0.02 255);
+  --border: oklch(0.905 0.008 80);
+  --input: oklch(0.875 0.008 80);
+  --ring: oklch(0.52 0.13 250);
+  --sidebar: oklch(0.975 0.006 80);
+  --sidebar-foreground: oklch(0.2 0.02 255);
+  --sidebar-primary: oklch(0.52 0.13 250);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.9 0.055 30);
+  --sidebar-accent-foreground: oklch(0.42 0.16 30);
+  --sidebar-border: oklch(0.905 0.008 80);
+  --sidebar-ring: oklch(0.52 0.13 250);
+
+  /* Interactive blue: links, selection, numbered marks. */
+  --brand: oklch(0.5 0.13 250);
+  --brand-soft: oklch(0.95 0.03 250);
+  /* Databricks lava: brand mark, active navigation, one highlight per screen at most. */
+  --lava: oklch(0.63 0.23 30);
+  --lava-soft: oklch(0.94 0.04 30);
+
+
+  --ok: oklch(0.5 0.12 155);
+  --ok-bg: oklch(0.95 0.04 155);
+  --warn: oklch(0.55 0.13 62);
+  --warn-bg: oklch(0.955 0.045 82);
+  --bad: oklch(0.53 0.19 27);
+  --bad-bg: oklch(0.955 0.03 27);
+
+}
+
+/* Same selector as the UI library's dark block, so these tokens win over its defaults. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: oklch(0.18 0.012 255);
+    --foreground: oklch(0.94 0.006 80);
+    --card: oklch(0.22 0.014 255);
+    --card-foreground: oklch(0.94 0.006 80);
+    --popover: oklch(0.22 0.014 255);
+    --popover-foreground: oklch(0.94 0.006 80);
+    --primary: oklch(0.66 0.13 250);
+    --primary-foreground: oklch(0.16 0.02 255);
+    --secondary: oklch(0.27 0.014 255);
+    --secondary-foreground: oklch(0.94 0.006 80);
+    --muted: oklch(0.26 0.014 255);
+    --muted-foreground: oklch(0.7 0.012 255);
+    --accent: oklch(0.27 0.014 255);
+    --accent-foreground: oklch(0.94 0.006 80);
+    --border: oklch(1 0 0 / 11%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: oklch(0.72 0.12 250);
+    --sidebar: oklch(0.18 0.012 255);
+    --sidebar-foreground: oklch(0.94 0.006 80);
+    --sidebar-primary: oklch(0.66 0.13 250);
+    --sidebar-primary-foreground: oklch(0.16 0.02 255);
+    --sidebar-accent: oklch(0.33 0.08 30);
+    --sidebar-accent-foreground: oklch(0.88 0.08 30);
+    --sidebar-border: oklch(1 0 0 / 11%);
+    --sidebar-ring: oklch(0.72 0.12 250);
+
+    --brand: oklch(0.76 0.11 250);
+    --brand-soft: oklch(0.3 0.06 250);
+    --lava: oklch(0.7 0.2 30);
+    --lava-soft: oklch(0.33 0.08 30);
+
+
+    --ok: oklch(0.78 0.12 155);
+    --ok-bg: oklch(0.3 0.05 155);
+    --warn: oklch(0.8 0.11 75);
+    --warn-bg: oklch(0.32 0.05 70);
+    --bad: oklch(0.75 0.14 27);
+    --bad-bg: oklch(0.31 0.07 27);
+
+  }
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Headings: same family as the body, heavier and tighter. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+/* Small uppercase label used above values and sections. */
+.eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Eyebrow in the interactive colour, for section and wizard labels. */
+.eyebrow-brand {
+  color: var(--brand);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Customer accent: set at runtime from the ambassadors' configuration; defaults to lava. */
+:root {
+  /* A deeper lava than the brand mark: it also colours small white text, so it keeps 4.5:1 against white. */
+  --cliente: oklch(0.55 0.2 30);
+  --cliente-soft: var(--lava-soft);
+}
+
+/* Room for the bottom navigation on phones. */
+@media (max-width: 1023px) {
+  .pb-bottom-nav {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Short highlight when the "next step" button scrolls to an element. */
+@keyframes destaque-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.destaque-pulso { animation: destaque-pulso 0.9s ease-out 2; border-radius: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .destaque-pulso { animation: none; outline: 2px solid var(--brand); outline-offset: 4px; } }
+html { scroll-padding-top: 4.5rem; }

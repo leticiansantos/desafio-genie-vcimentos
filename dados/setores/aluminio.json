@@ -1,0 +1,182 @@
+{
+  "empresa": "__EMPRESA__",
+  "empresa_curta": "__EMPRESA_CURTA__",
+  "embaixadores": [
+    "__EMBAIXADORES__"
+  ],
+  "canal_teams": "__CANAL__",
+  "seed": 2027,
+  "areas": [
+    {
+      "area": "Comercial",
+      "meta": 35,
+      "perguntas": [
+        "Quais clientes mais cresceram em volume de chapas neste trimestre?"
+      ]
+    },
+    {
+      "area": "Redução e Fundição",
+      "meta": 35,
+      "perguntas": [
+        "Qual sala de cubas teve o menor rendimento na semana?"
+      ]
+    },
+    {
+      "area": "Laminação e Extrusão",
+      "meta": 35,
+      "perguntas": [
+        "Qual linha teve mais refugo em novembro?"
+      ]
+    },
+    {
+      "area": "Energia",
+      "meta": 20,
+      "perguntas": [
+        "Como evoluiu o consumo de energia por tonelada de alumínio?"
+      ]
+    },
+    {
+      "area": "Manutenção",
+      "meta": 25,
+      "perguntas": [
+        "Quais paradas não programadas mais se repetiram no mês?"
+      ]
+    },
+    {
+      "area": "Suprimentos",
+      "meta": 20,
+      "perguntas": [
+        "Como evoluiu o custo da alumina e do coque?"
+      ]
+    },
+    {
+      "area": "Qualidade",
+      "meta": 25,
+      "perguntas": [
+        "Quais desvios mais se repetiram em novembro?"
+      ]
+    },
+    {
+      "area": "Segurança e Meio Ambiente",
+      "meta": 20,
+      "perguntas": [
+        "Quais áreas tiveram mais registros de quase acidente no mês?"
+      ]
+    },
+    {
+      "area": "Financeiro e Controladoria",
+      "meta": 25,
+      "perguntas": [
+        "Como o custo por tonelada se compara ao orçamento?"
+      ]
+    },
+    {
+      "area": "TI e Dados",
+      "meta": 15,
+      "perguntas": [
+        "Quais Genie Agents tiveram mais perguntas na semana?"
+      ]
+    },
+    {
+      "area": "Outra",
+      "meta": 10,
+      "perguntas": [
+        "O que mais gera retrabalho na minha área?"
+      ]
+    }
+  ],
+  "usina": {
+    "rotulo": "fábrica de alumínio fictícia",
+    "descricao": "fábrica de alumínio (redução, fundição, laminação e extrusão)",
+    "linhas": [
+      {
+        "linha": "Sala de Cubas",
+        "produto": "Alumínio líquido",
+        "ton_dia": 1200,
+        "rend": 94.8
+      },
+      {
+        "linha": "Fundição",
+        "produto": "Lingotes e tarugos",
+        "ton_dia": 1000,
+        "rend": 97.5
+      },
+      {
+        "linha": "Laminação",
+        "produto": "Chapas e bobinas",
+        "ton_dia": 450,
+        "rend": 92.6
+      },
+      {
+        "linha": "Extrusão",
+        "produto": "Perfis",
+        "ton_dia": 300,
+        "rend": 93.4
+      },
+      {
+        "linha": "Reciclagem",
+        "produto": "Alumínio secundário",
+        "ton_dia": 250,
+        "rend": 95.9
+      }
+    ],
+    "desvios": [
+      "Liga fora de especificação",
+      "Inclusão de óxido",
+      "Espessura fora de tolerância",
+      "Risco superficial",
+      "Dimensional do perfil"
+    ],
+    "areas_seguranca": [
+      "Redução",
+      "Fundição",
+      "Laminação",
+      "Extrusão",
+      "Manutenção"
+    ],
+    "tipos_seguranca": [
+      "Quase acidente",
+      "Condição insegura",
+      "Ato inseguro",
+      "Primeiros socorros"
+    ],
+    "clientes": [
+      {
+        "cliente": "Embalagens Alfa",
+        "segmento": "Embalagens"
+      },
+      {
+        "cliente": "Montadora Beta",
+        "segmento": "Automotivo"
+      },
+      {
+        "cliente": "Construtora Gama",
+        "segmento": "Construção civil"
+      },
+      {
+        "cliente": "Distribuidora Delta",
+        "segmento": "Distribuição"
+      },
+      {
+        "cliente": "Cabos Épsilon",
+        "segmento": "Energia e cabos"
+      },
+      {
+        "cliente": "Indústria Zeta",
+        "segmento": "Máquinas e equipamentos"
+      }
+    ],
+    "prazo_segmentos": {
+      "Energia e cabos": 0.87
+    },
+    "inicio": "2026-09-01",
+    "fim": "2026-11-30"
+  },
+  "exemplo_pitch": "Na Laminação, juntar o refugo por bobina e por turno levava 2 dias por relatório. Com o Genie da Laminação, o analista pergunta \"quais desvios de espessura subiram nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 25 horas por mês e reduziu o refugo em 3%. O próximo passo é levar o mesmo Genie para a Extrusão.",
+  "meta": 300,
+  "setor": {
+    "id": "aluminio",
+    "nome": "Alumínio",
+    "descricao": "Fábrica de alumínio: redução, fundição e laminação"
+  }
+}

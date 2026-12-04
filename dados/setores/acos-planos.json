@@ -1,0 +1,170 @@
+{
+  "empresa": "__EMPRESA__",
+  "empresa_curta": "__EMPRESA_CURTA__",
+  "embaixadores": [
+    "__EMBAIXADORES__"
+  ],
+  "canal_teams": "__CANAL__",
+  "seed": 2026,
+  "areas": [
+    {
+      "area": "Comercial",
+      "meta": 40,
+      "perguntas": [
+        "Quais grupos econômicos mais cresceram em volume neste trimestre?",
+        "Qual a carteira em aberto por cliente e produto?"
+      ]
+    },
+    {
+      "area": "Suprimentos e Compras",
+      "meta": 30,
+      "perguntas": [
+        "Quais fornecedores atrasaram mais entregas no mês?",
+        "Como evoluiu o preço médio do insumo X?"
+      ]
+    },
+    {
+      "area": "Qualidade",
+      "meta": 30,
+      "perguntas": [
+        "Qual linha teve o pior rendimento na semana?",
+        "Quais defeitos mais se repetiram em novembro?"
+      ]
+    },
+    {
+      "area": "Produção",
+      "meta": 50,
+      "perguntas": [
+        "Quantas bobinas aguardam condicionamento hoje?",
+        "Qual o tempo médio de fila por linha?"
+      ]
+    },
+    {
+      "area": "Segurança",
+      "meta": 25,
+      "perguntas": [
+        "Quais áreas tiveram mais registros de quase acidente no mês?"
+      ]
+    },
+    {
+      "area": "Financeiro e Controladoria",
+      "meta": 25,
+      "perguntas": [
+        "Como o custo por tonelada se compara ao orçamento por unidade?"
+      ]
+    },
+    {
+      "area": "Logística",
+      "meta": 25,
+      "perguntas": [
+        "Qual o percentual de entregas no prazo por cliente?"
+      ]
+    },
+    {
+      "area": "TI e Dados",
+      "meta": 15,
+      "perguntas": [
+        "Quais Genie Agents tiveram mais perguntas na semana?"
+      ]
+    },
+    {
+      "area": "Outra",
+      "meta": 10,
+      "perguntas": [
+        "O que mais gera retrabalho na minha área?"
+      ]
+    }
+  ],
+  "usina": {
+    "linhas": [
+      {
+        "linha": "Laminação a Quente",
+        "produto": "Bobina a quente",
+        "ton_dia": 9800,
+        "rend": 96.8
+      },
+      {
+        "linha": "Decapagem",
+        "produto": "Bobina decapada",
+        "ton_dia": 4100,
+        "rend": 97.6
+      },
+      {
+        "linha": "Laminação a Frio",
+        "produto": "Bobina a frio",
+        "ton_dia": 3900,
+        "rend": 95.9
+      },
+      {
+        "linha": "Galvanização",
+        "produto": "Bobina galvanizada",
+        "ton_dia": 2300,
+        "rend": 94.7
+      },
+      {
+        "linha": "Recozimento Contínuo",
+        "produto": "Bobina recozida",
+        "ton_dia": 1900,
+        "rend": 95.3
+      }
+    ],
+    "desvios": [
+      "Espessura fora de tolerância",
+      "Risco superficial",
+      "Ondulação",
+      "Oxidação",
+      "Dimensional de borda"
+    ],
+    "areas_seguranca": [
+      "Laminação",
+      "Pátio de bobinas",
+      "Expedição",
+      "Manutenção",
+      "Utilidades"
+    ],
+    "tipos_seguranca": [
+      "Quase acidente",
+      "Condição insegura",
+      "Ato inseguro",
+      "Primeiros socorros"
+    ],
+    "clientes": [
+      {
+        "cliente": "Montadora Alfa",
+        "segmento": "Automotivo"
+      },
+      {
+        "cliente": "Montadora Beta",
+        "segmento": "Automotivo"
+      },
+      {
+        "cliente": "Linha Branca Gama",
+        "segmento": "Linha branca"
+      },
+      {
+        "cliente": "Construtora Delta",
+        "segmento": "Construção civil"
+      },
+      {
+        "cliente": "Distribuidora Épsilon",
+        "segmento": "Distribuição"
+      },
+      {
+        "cliente": "Embalagens Zeta",
+        "segmento": "Embalagens"
+      },
+      {
+        "cliente": "Máquinas Eta",
+        "segmento": "Máquinas e equipamentos"
+      }
+    ],
+    "inicio": "2026-09-01",
+    "fim": "2026-11-30"
+  },
+  "meta": 300,
+  "setor": {
+    "id": "acos-planos",
+    "nome": "Siderurgia · aços planos",
+    "descricao": "Usina de aços planos: laminação a quente e a frio, galvanização e decapagem"
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "tabelas": {
+  "producao": "trafego_diario",
+  "desvios": "ocorrencias_rodovia",
+  "seguranca": "seguranca_registros",
+  "entregas": "servicos_contratados"
+ },
+ "resumo": "tráfego diário por praça de pedágio, disponibilidade de pistas, ocorrências na rodovia, registros de segurança e serviços contratados a fornecedores",
+ "perguntas": [
+  "Qual praça de pedágio teve mais tráfego em novembro?",
+  "Qual o percentual de serviços concluídos no prazo por tipo de serviço?"
+ ],
+ "formulas": "Percentual de serviços no prazo = serviços com concluido_no_prazo verdadeiro dividido pelo total de serviços. Disponibilidade média = média de disponibilidade_pistas_pct. O tráfego está em mil veículos (veiculos_mil)."
+}

@@ -1,0 +1,61 @@
+# Kit de instalação do Desafio Genie (bundle). Num Git folder: abra este arquivo, clique em Deploy e rode o job
+# "Desafio Genie · instalar" em Bundle resources. Sem Git (zip importado): rode o notebook Instalar direto.
+# Os valores vazios usam install/<cliente>-cliente.env e, depois, os padrões automáticos do notebook.
+bundle:
+  name: desafio-genie-instalador
+
+  # Note: the notebook reads the app, data and scripts from the bundle folder itself, so nothing is excluded from sync.
+
+variables:
+  catalog:
+    description: Catálogo do Unity Catalog onde o schema do programa é criado (precisa existir)
+    default: ""
+  schema:
+    description: Schema do programa
+    default: ""
+  warehouse_id:
+    description: SQL warehouse (vazio = primeiro serverless do workspace)
+    default: ""
+  app_name:
+    description: Nome do app (minúsculas e hífen, até 30 caracteres)
+    default: ""
+  lakebase_project:
+    description: Projeto Lakebase (criado se faltar)
+    default: ""
+  participantes_group:
+    description: Grupo de participantes (users = todos do workspace)
+    default: ""
+  embaixadores:
+    description: E-mails dos embaixadores, separados por vírgula (vazio = quem roda)
+    default: ""
+  destino_alerta:
+    description: Lembrete de abertura de missão (e-mail ou dest:<id>; vazio = sem alerta)
+    default: ""
+  app_space:
+    description: App Space para instalar como micro app serverless (Beta); vazio = app normal
+    default: ""
+
+resources:
+  jobs:
+    instalar:
+      name: "Desafio Genie · instalar"
+      max_concurrent_runs: 1
+      parameters:
+        - { name: CATALOG, default: "${var.catalog}" }
+        - { name: SCHEMA, default: "${var.schema}" }
+        - { name: WAREHOUSE_ID, default: "${var.warehouse_id}" }
+        - { name: APP_NAME, default: "${var.app_name}" }
+        - { name: LAKEBASE_PROJECT, default: "${var.lakebase_project}" }
+        - { name: PARTICIPANTES_GROUP, default: "${var.participantes_group}" }
+        - { name: EMBAIXADORES, default: "${var.embaixadores}" }
+        - { name: DESTINO_ALERTA, default: "${var.destino_alerta}" }
+        - { name: APP_SPACE, default: "${var.app_space}" }
+      tasks:
+        - task_key: instalar
+          notebook_task:
+            notebook_path: ./Instalar.py
+
+targets:
+  cliente:
+    default: true
+    mode: development

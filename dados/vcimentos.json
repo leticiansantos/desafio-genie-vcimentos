@@ -1,0 +1,185 @@
+{
+ "empresa": "Votorantim Cimentos",
+ "empresa_curta": "Votorantim Cimentos",
+ "embaixadores": [
+  "Thiago Strobilius de Morais",
+  "Ari de Paula"
+ ],
+ "canal_teams": "Genie Votorantim Cimentos",
+ "seed": 2027,
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 40,
+   "perguntas": [
+    "Quais regionais mais cresceram em volume vendido neste trimestre?",
+    "Qual a carteira em aberto por cliente e produto?"
+   ]
+  },
+  {
+   "area": "Logística e Distribuição",
+   "meta": 35,
+   "perguntas": [
+    "Qual o percentual de entregas no prazo por fábrica?",
+    "Quais rotas tiveram o maior custo de frete por tonelada no mês?"
+   ]
+  },
+  {
+   "area": "Produção",
+   "meta": 45,
+   "perguntas": [
+    "Qual forno teve o menor rendimento na semana?",
+    "Como evoluiu a produção de clínquer por fábrica?"
+   ]
+  },
+  {
+   "area": "Manutenção",
+   "meta": 30,
+   "perguntas": [
+    "Quais paradas não programadas mais se repetiram no mês?",
+    "Qual equipamento teve mais horas paradas em novembro?"
+   ]
+  },
+  {
+   "area": "Suprimentos e Compras",
+   "meta": 25,
+   "perguntas": [
+    "Quais fornecedores atrasaram mais entregas no mês?",
+    "Como evoluiu o custo do coque e dos combustíveis alternativos?"
+   ]
+  },
+  {
+   "area": "Qualidade",
+   "meta": 25,
+   "perguntas": [
+    "Quais desvios de qualidade mais se repetiram em novembro?",
+    "Qual moinho teve mais lotes com resistência abaixo do padrão?"
+   ]
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25,
+   "perguntas": [
+    "Como o custo por tonelada se compara ao orçamento por fábrica?"
+   ]
+  },
+  {
+   "area": "Segurança e Meio Ambiente",
+   "meta": 20,
+   "perguntas": [
+    "Quais áreas tiveram mais registros de quase acidente no mês?"
+   ]
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15,
+   "perguntas": [
+    "Quais Genie Agents tiveram mais perguntas na semana?"
+   ]
+  },
+  {
+   "area": "Outra",
+   "meta": 10,
+   "perguntas": [
+    "O que mais gera retrabalho na minha área?"
+   ]
+  }
+ ],
+ "usina": {
+  "rotulo": "fábrica de cimento fictícia",
+  "descricao": "fábrica de cimento",
+  "linhas": [
+   {
+    "linha": "Forno 1",
+    "produto": "Clínquer",
+    "ton_dia": 3200,
+    "rend": 94.5
+   },
+   {
+    "linha": "Forno 2",
+    "produto": "Clínquer",
+    "ton_dia": 2800,
+    "rend": 93.8
+   },
+   {
+    "linha": "Moinho de Cimento 1",
+    "produto": "Cimento CP II",
+    "ton_dia": 2600,
+    "rend": 97.1
+   },
+   {
+    "linha": "Moinho de Cimento 2",
+    "produto": "Cimento CP V",
+    "ton_dia": 2100,
+    "rend": 96.4
+   },
+   {
+    "linha": "Ensacadeira",
+    "produto": "Cimento ensacado",
+    "ton_dia": 1800,
+    "rend": 98.2
+   }
+  ],
+  "desvios": [
+   "Resistência abaixo do padrão",
+   "Finura fora de faixa",
+   "Cal livre alta",
+   "Umidade elevada",
+   "Embalagem rasgada"
+  ],
+  "areas_seguranca": [
+   "Pedreira",
+   "Forno",
+   "Moagem",
+   "Expedição",
+   "Manutenção"
+  ],
+  "tipos_seguranca": [
+   "Quase acidente",
+   "Condição insegura",
+   "Ato inseguro",
+   "Primeiros socorros"
+  ],
+  "clientes": [
+   {
+    "cliente": "Revenda Alfa",
+    "segmento": "Varejo de materiais"
+   },
+   {
+    "cliente": "Concreteira Beta",
+    "segmento": "Concreto"
+   },
+   {
+    "cliente": "Construtora Gama",
+    "segmento": "Construção civil"
+   },
+   {
+    "cliente": "Pré-moldados Delta",
+    "segmento": "Pré-moldados"
+   },
+   {
+    "cliente": "Distribuidora Épsilon",
+    "segmento": "Distribuição"
+   },
+   {
+    "cliente": "Obra Pública Zeta",
+    "segmento": "Infraestrutura"
+   }
+  ],
+  "prazo_segmentos": {
+   "Varejo de materiais": 0.91,
+   "Concreto": 0.87,
+   "Pré-moldados": 0.85,
+   "Infraestrutura": 0.8
+  },
+  "inicio": "2026-09-01",
+  "fim": "2026-11-30"
+ },
+ "exemplo_pitch": "Na Manutenção, montar o relatório de paradas não programadas dos fornos levava 2 dias. Com o Genie da Manutenção, o analista pergunta \"quais paradas do Forno 2 mais se repetiram nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 25 horas por mês e antecipou duas trocas de refratário. O próximo passo é levar o mesmo Genie para a Moagem.",
+ "meta": 300,
+ "uso_demo": {
+  "2026-09": 57,
+  "2026-10": 32,
+  "2026-11": 42
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "id": "aluminio",
+ "nome": "Alumínio",
+ "descricao": "Fábrica de alumínio: redução, fundição e laminação",
+ "rotulo": "fábrica de alumínio fictícia",
+ "descricao_genie": "fábrica de alumínio (redução, fundição, laminação e extrusão)",
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 35
+  },
+  {
+   "area": "Redução e Fundição",
+   "meta": 35
+  },
+  {
+   "area": "Laminação e Extrusão",
+   "meta": 35
+  },
+  {
+   "area": "Energia",
+   "meta": 20
+  },
+  {
+   "area": "Manutenção",
+   "meta": 25
+  },
+  {
+   "area": "Suprimentos",
+   "meta": 20
+  },
+  {
+   "area": "Qualidade",
+   "meta": 25
+  },
+  {
+   "area": "Segurança e Meio Ambiente",
+   "meta": 20
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "entregas_clientes",
+  "producao_diaria",
+  "qualidade_desvios",
+  "seguranca_registros"
+ ],
+ "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na fábrica de alumínio fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+  "opcoes": [
+   "Laminação",
+   "Fundição",
+   "Extrusão",
+   "Sala de Cubas"
+  ]
+ }
+}

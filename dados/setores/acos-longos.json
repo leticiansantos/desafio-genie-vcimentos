@@ -1,0 +1,176 @@
+{
+  "empresa": "__EMPRESA__",
+  "empresa_curta": "__EMPRESA_CURTA__",
+  "embaixadores": [
+    "__EMBAIXADORES__"
+  ],
+  "canal_teams": "__CANAL__",
+  "seed": 2027,
+  "areas": [
+    {
+      "area": "Comercial",
+      "meta": 40,
+      "perguntas": [
+        "Quais regionais mais cresceram em volume de vergalhão neste trimestre?"
+      ]
+    },
+    {
+      "area": "Aciaria",
+      "meta": 30,
+      "perguntas": [
+        "Qual a produtividade da aciaria por corrida na semana?"
+      ]
+    },
+    {
+      "area": "Laminação e Trefilaria",
+      "meta": 40,
+      "perguntas": [
+        "Qual laminador teve o pior rendimento na semana?"
+      ]
+    },
+    {
+      "area": "Manutenção",
+      "meta": 30,
+      "perguntas": [
+        "Quais paradas não programadas mais se repetiram no mês?"
+      ]
+    },
+    {
+      "area": "Suprimentos",
+      "meta": 25,
+      "perguntas": [
+        "Como evoluiu o custo da sucata e das ligas?"
+      ]
+    },
+    {
+      "area": "Qualidade",
+      "meta": 25,
+      "perguntas": [
+        "Quais desvios mais se repetiram em novembro?"
+      ]
+    },
+    {
+      "area": "Logística",
+      "meta": 25,
+      "perguntas": [
+        "Qual o percentual de entregas no prazo por cliente?"
+      ]
+    },
+    {
+      "area": "Financeiro e Controladoria",
+      "meta": 25,
+      "perguntas": [
+        "Como o custo por tonelada se compara ao orçamento por unidade?"
+      ]
+    },
+    {
+      "area": "TI e Dados",
+      "meta": 15,
+      "perguntas": [
+        "Quais Genie Agents tiveram mais perguntas na semana?"
+      ]
+    },
+    {
+      "area": "Outra",
+      "meta": 10,
+      "perguntas": [
+        "O que mais gera retrabalho na minha área?"
+      ]
+    }
+  ],
+  "usina": {
+    "rotulo": "usina fictícia",
+    "descricao": "usina siderúrgica de aços longos",
+    "linhas": [
+      {
+        "linha": "Aciaria Elétrica",
+        "produto": "Tarugo",
+        "ton_dia": 3000,
+        "rend": 95.0
+      },
+      {
+        "linha": "Laminação de Vergalhões",
+        "produto": "Vergalhão",
+        "ton_dia": 1800,
+        "rend": 96.5
+      },
+      {
+        "linha": "Laminação de Fio-máquina",
+        "produto": "Fio-máquina",
+        "ton_dia": 1200,
+        "rend": 96.0
+      },
+      {
+        "linha": "Trefilaria",
+        "produto": "Arame",
+        "ton_dia": 600,
+        "rend": 97.3
+      },
+      {
+        "linha": "Laminação de Perfis",
+        "produto": "Perfis",
+        "ton_dia": 700,
+        "rend": 95.8
+      }
+    ],
+    "desvios": [
+      "Bitola fora de tolerância",
+      "Trinca superficial",
+      "Composição química fora",
+      "Ovalização",
+      "Amarração do feixe"
+    ],
+    "areas_seguranca": [
+      "Aciaria",
+      "Laminação",
+      "Trefilaria",
+      "Pátio e expedição",
+      "Manutenção"
+    ],
+    "tipos_seguranca": [
+      "Quase acidente",
+      "Condição insegura",
+      "Ato inseguro",
+      "Primeiros socorros"
+    ],
+    "clientes": [
+      {
+        "cliente": "Revenda Alfa",
+        "segmento": "Varejo de materiais"
+      },
+      {
+        "cliente": "Construtora Beta",
+        "segmento": "Construção civil"
+      },
+      {
+        "cliente": "Indústria Gama",
+        "segmento": "Máquinas e equipamentos"
+      },
+      {
+        "cliente": "Distribuidora Delta",
+        "segmento": "Distribuição"
+      },
+      {
+        "cliente": "Agro Épsilon",
+        "segmento": "Agronegócio"
+      },
+      {
+        "cliente": "Montadora Zeta",
+        "segmento": "Automotivo"
+      }
+    ],
+    "prazo_segmentos": {
+      "Varejo de materiais": 0.91,
+      "Agronegócio": 0.84
+    },
+    "inicio": "2026-09-01",
+    "fim": "2026-11-30"
+  },
+  "exemplo_pitch": "Na Qualidade, o relatório de desvios de bitola dos laminadores levava 2 dias. Com o Genie da Qualidade, o analista pergunta \"quais desvios de bitola subiram nesta semana na Laminação de Vergalhões?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 30 horas por mês e antecipou um ajuste de cilindro. O próximo passo é levar o mesmo Genie para a Trefilaria.",
+  "meta": 300,
+  "setor": {
+    "id": "acos-longos",
+    "nome": "Siderurgia · aços longos",
+    "descricao": "Usina de aços longos: aciaria, laminação e trefilaria"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "empresa": "__EMPRESA__",
+  "empresa_curta": "__EMPRESA_CURTA__",
+  "embaixadores": [
+    "__EMBAIXADORES__"
+  ],
+  "canal_teams": "__CANAL__",
+  "seed": 2027,
+  "areas": [
+    {
+      "area": "Comercial",
+      "meta": 35,
+      "perguntas": [
+        "Quais clientes mais cresceram em volume de zinco neste trimestre?"
+      ]
+    },
+    {
+      "area": "Mina",
+      "meta": 40,
+      "perguntas": [
+        "Qual frente de lavra teve o menor teor de zinco na semana?"
+      ]
+    },
+    {
+      "area": "Beneficiamento e Metalurgia",
+      "meta": 40,
+      "perguntas": [
+        "Qual a recuperação do concentrador por turno na semana?"
+      ]
+    },
+    {
+      "area": "Manutenção",
+      "meta": 30,
+      "perguntas": [
+        "Quais equipamentos tiveram mais horas paradas em novembro?"
+      ]
+    },
+    {
+      "area": "Suprimentos",
+      "meta": 25,
+      "perguntas": [
+        "Quais fornecedores atrasaram mais entregas no mês?"
+      ]
+    },
+    {
+      "area": "Geologia e Planejamento",
+      "meta": 20,
+      "perguntas": [
+        "Como o realizado de lavra se compara ao plano do mês?"
+      ]
+    },
+    {
+      "area": "Segurança e Meio Ambiente",
+      "meta": 25,
+      "perguntas": [
+        "Quais áreas tiveram mais registros de quase acidente no mês?"
+      ]
+    },
+    {
+      "area": "Financeiro e Controladoria",
+      "meta": 25,
+      "perguntas": [
+        "Como o custo por tonelada se compara ao orçamento por unidade?"
+      ]
+    },
+    {
+      "area": "TI e Dados",
+      "meta": 15,
+      "perguntas": [
+        "Quais Genie Agents tiveram mais perguntas na semana?"
+      ]
+    },
+    {
+      "area": "Outra",
+      "meta": 10,
+      "perguntas": [
+        "O que mais gera retrabalho na minha área?"
+      ]
+    }
+  ],
+  "usina": {
+    "rotulo": "mina fictícia",
+    "descricao": "operação de mineração e metalurgia de zinco",
+    "linhas": [
+      {
+        "linha": "Mina Subterrânea",
+        "produto": "Minério ROM",
+        "ton_dia": 6500,
+        "rend": 92.0
+      },
+      {
+        "linha": "Britagem",
+        "produto": "Minério britado",
+        "ton_dia": 6000,
+        "rend": 96.0
+      },
+      {
+        "linha": "Concentrador",
+        "produto": "Concentrado de zinco",
+        "ton_dia": 900,
+        "rend": 88.5
+      },
+      {
+        "linha": "Refinaria",
+        "produto": "Zinco metálico",
+        "ton_dia": 450,
+        "rend": 95.4
+      },
+      {
+        "linha": "Fundição de ligas",
+        "produto": "Ligas de zinco",
+        "ton_dia": 300,
+        "rend": 97.2
+      }
+    ],
+    "desvios": [
+      "Teor de zinco abaixo do especificado",
+      "Umidade do concentrado alta",
+      "Impureza de ferro",
+      "Granulometria fora de faixa",
+      "Lingote danificado"
+    ],
+    "areas_seguranca": [
+      "Mina",
+      "Planta de beneficiamento",
+      "Refinaria",
+      "Barragem e rejeitos",
+      "Manutenção"
+    ],
+    "tipos_seguranca": [
+      "Quase acidente",
+      "Condição insegura",
+      "Ato inseguro",
+      "Primeiros socorros"
+    ],
+    "clientes": [
+      {
+        "cliente": "Galvanizadora Alfa",
+        "segmento": "Galvanização"
+      },
+      {
+        "cliente": "Montadora Beta",
+        "segmento": "Automotivo"
+      },
+      {
+        "cliente": "Distribuidora Gama",
+        "segmento": "Distribuição"
+      },
+      {
+        "cliente": "Ligas Delta",
+        "segmento": "Ligas e fundição"
+      },
+      {
+        "cliente": "Construtora Épsilon",
+        "segmento": "Construção civil"
+      },
+      {
+        "cliente": "Trading Zeta",
+        "segmento": "Exportação"
+      }
+    ],
+    "prazo_segmentos": {
+      "Galvanização": 0.9,
+      "Ligas e fundição": 0.86,
+      "Exportação": 0.82
+    },
+    "inicio": "2026-09-01",
+    "fim": "2026-11-30"
+  },
+  "exemplo_pitch": "No Planejamento de Mina, consolidar a produção por frente de lavra levava 1 dia por semana. Com o Genie da Mina, o planejador pergunta \"qual frente teve o menor teor de zinco nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 20 horas por mês e evitou dois lotes fora de especificação no concentrador. O próximo passo é levar o mesmo Genie para o Beneficiamento.",
+  "meta": 300,
+  "setor": {
+    "id": "mineracao-zinco",
+    "nome": "Mineração e metalurgia",
+    "descricao": "Mina e metalurgia de zinco"
+  }
+}

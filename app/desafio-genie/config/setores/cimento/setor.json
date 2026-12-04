@@ -1,0 +1,65 @@
+{
+ "id": "cimento",
+ "nome": "Cimento",
+ "descricao": "Fábrica de cimento: fornos, moagem e expedição",
+ "rotulo": "fábrica de cimento fictícia",
+ "descricao_genie": "fábrica de cimento",
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 40
+  },
+  {
+   "area": "Logística e Distribuição",
+   "meta": 35
+  },
+  {
+   "area": "Produção",
+   "meta": 45
+  },
+  {
+   "area": "Manutenção",
+   "meta": 30
+  },
+  {
+   "area": "Suprimentos e Compras",
+   "meta": 25
+  },
+  {
+   "area": "Qualidade",
+   "meta": 25
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "Segurança e Meio Ambiente",
+   "meta": 20
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "entregas_clientes",
+  "producao_diaria",
+  "qualidade_desvios",
+  "seguranca_registros"
+ ],
+ "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na fábrica de cimento fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+  "opcoes": [
+   "Moinho de Cimento 1",
+   "Forno 2",
+   "Moinho de Cimento 2",
+   "Forno 1"
+  ]
+ }
+}

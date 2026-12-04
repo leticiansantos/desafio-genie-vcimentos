@@ -1,0 +1,226 @@
+{
+  "empresa": "__EMPRESA__",
+  "empresa_curta": "__EMPRESA_CURTA__",
+  "embaixadores": [
+    "__EMBAIXADORES__"
+  ],
+  "canal_teams": "__CANAL__",
+  "seed": 2027,
+  "areas": [
+    {
+      "area": "Operação de Rodovias",
+      "meta": 40,
+      "perguntas": [
+        "Quais trechos tiveram mais ocorrências na semana?"
+      ]
+    },
+    {
+      "area": "Arrecadação e Free Flow",
+      "meta": 35,
+      "perguntas": [
+        "Como evoluiu o tráfego pedagiado por praça no mês?"
+      ]
+    },
+    {
+      "area": "Atendimento ao Usuário",
+      "meta": 30,
+      "perguntas": [
+        "Qual o tempo médio de atendimento mecânico por trecho?"
+      ]
+    },
+    {
+      "area": "Engenharia e Obras",
+      "meta": 30,
+      "perguntas": [
+        "Quais obras estão atrasadas em relação ao cronograma?"
+      ]
+    },
+    {
+      "area": "Conservação e Manutenção",
+      "meta": 30,
+      "perguntas": [
+        "Quais serviços de conservação foram concluídos no prazo em novembro?"
+      ]
+    },
+    {
+      "area": "Suprimentos",
+      "meta": 25,
+      "perguntas": [
+        "Quais fornecedores atrasaram mais entregas no mês?"
+      ]
+    },
+    {
+      "area": "Segurança Viária",
+      "meta": 20,
+      "perguntas": [
+        "Quais trechos tiveram mais acidentes no mês?"
+      ]
+    },
+    {
+      "area": "Regulatório",
+      "meta": 15,
+      "perguntas": [
+        "Quais indicadores do contrato de concessão estão abaixo da meta?"
+      ]
+    },
+    {
+      "area": "Financeiro e Controladoria",
+      "meta": 25,
+      "perguntas": [
+        "Como a receita de pedágio se compara ao orçamento por concessão?"
+      ]
+    },
+    {
+      "area": "TI e Dados",
+      "meta": 15,
+      "perguntas": [
+        "Quais Genie Agents tiveram mais perguntas na semana?"
+      ]
+    },
+    {
+      "area": "Outra",
+      "meta": 10,
+      "perguntas": [
+        "O que mais gera retrabalho na minha área?"
+      ]
+    }
+  ],
+  "usina": {
+    "rotulo": "concessionária fictícia",
+    "descricao": "concessionária de rodovias",
+    "linhas": [
+      {
+        "linha": "Praça Norte",
+        "produto": "Rodovia A",
+        "ton_dia": 48,
+        "rend": 97.5
+      },
+      {
+        "linha": "Praça Sul",
+        "produto": "Rodovia A",
+        "ton_dia": 42,
+        "rend": 96.8
+      },
+      {
+        "linha": "Praça Leste",
+        "produto": "Rodovia B",
+        "ton_dia": 36,
+        "rend": 98.1
+      },
+      {
+        "linha": "Praça Oeste",
+        "produto": "Rodovia B",
+        "ton_dia": 30,
+        "rend": 95.9
+      },
+      {
+        "linha": "Free Flow Centro",
+        "produto": "Rodovia C",
+        "ton_dia": 55,
+        "rend": 99.0
+      }
+    ],
+    "desvios": [
+      "Pane mecânica",
+      "Acidente sem vítima",
+      "Objeto na pista",
+      "Congestionamento",
+      "Falha de leitura de tag"
+    ],
+    "areas_seguranca": [
+      "Pista",
+      "Praça de pedágio",
+      "Atendimento ao usuário",
+      "Obras",
+      "Manutenção"
+    ],
+    "tipos_seguranca": [
+      "Quase acidente",
+      "Condição insegura",
+      "Ato inseguro",
+      "Primeiros socorros"
+    ],
+    "clientes": [
+      {
+        "cliente": "Conservação Alfa",
+        "segmento": "Conservação de pista"
+      },
+      {
+        "cliente": "Sinalização Beta",
+        "segmento": "Sinalização"
+      },
+      {
+        "cliente": "Guincho Gama",
+        "segmento": "Atendimento mecânico"
+      },
+      {
+        "cliente": "Obras Delta",
+        "segmento": "Obras de ampliação"
+      },
+      {
+        "cliente": "Tecnologia Épsilon",
+        "segmento": "Sistemas de arrecadação"
+      },
+      {
+        "cliente": "Roçada Zeta",
+        "segmento": "Roçada e limpeza"
+      }
+    ],
+    "prazo_segmentos": {
+      "Conservação de pista": 0.9,
+      "Sinalização": 0.88,
+      "Atendimento mecânico": 0.93,
+      "Obras de ampliação": 0.78,
+      "Sistemas de arrecadação": 0.85,
+      "Roçada e limpeza": 0.86
+    },
+    "inicio": "2026-09-01",
+    "fim": "2026-11-30",
+    "vocabulario": {
+      "tabelas": {
+        "producao": "trafego_diario",
+        "desvios": "ocorrencias_rodovia",
+        "seguranca": "seguranca_registros",
+        "entregas": "servicos_contratados"
+      },
+      "colunas": {
+        "linha": "praca_pedagio",
+        "produto": "rodovia",
+        "medida": "veiculos_mil",
+        "rendimento": "disponibilidade_pistas_pct",
+        "tipo_desvio": "tipo_ocorrencia",
+        "cliente": "fornecedor",
+        "segmento": "tipo_servico",
+        "entrega_medida": "valor_mil_reais",
+        "no_prazo": "concluido_no_prazo"
+      },
+      "comentarios": {
+        "producao": "Tráfego diário (mil veículos) e disponibilidade de pistas por praça de pedágio de uma concessionária fictícia (dados inventados).",
+        "desvios": "Ocorrências na rodovia por praça de pedágio da concessionária fictícia.",
+        "entregas": "Serviços contratados a fornecedores fictícios, com valor em mil reais e se foram concluídos no prazo."
+      },
+      "textos": {
+        "resumo": "tráfego diário por praça de pedágio, disponibilidade de pistas, ocorrências na rodovia, registros de segurança e serviços contratados a fornecedores",
+        "pergunta_exemplo": "Qual praça de pedágio teve mais tráfego em novembro?",
+        "pergunta_entregas": "Qual o percentual de serviços concluídos no prazo por tipo de serviço?",
+        "formulas": "Percentual de serviços no prazo = serviços com concluido_no_prazo verdadeiro dividido pelo total de serviços. Disponibilidade média = média de disponibilidade_pistas_pct. O tráfego está em mil veículos (veiculos_mil).",
+        "m2": "Na concessionária fictícia, qual praça de pedágio teve mais tráfego em novembro de 2026?",
+        "m2_dica": "Pergunte ao Genie: 'qual praça de pedágio teve mais tráfego em novembro?'",
+        "m3": "Qual praça teve a maior disponibilidade média de pistas de 24 a 30/11/2026?",
+        "m3_dica": "Pergunte ao Genie: 'disponibilidade média de pistas por praça entre 24 e 30 de novembro'",
+        "m4": "Em novembro, qual tipo de serviço teve o maior percentual de conclusão no prazo?",
+        "m4_dica": "Pergunte ao Genie: 'percentual de serviços concluídos no prazo por tipo de serviço em novembro'",
+        "m5": "Qual tipo de ocorrência mais se repetiu na rodovia em novembro?",
+        "m5_dica": "Pergunte ao Genie: 'quais ocorrências mais se repetiram em novembro?'",
+        "ilustracao": "com o maior tráfego"
+      }
+    }
+  },
+  "exemplo_pitch": "No CCO, consolidar as ocorrências por trecho para a reunião semanal levava 1 dia. Com o Genie da Operação, o coordenador pergunta \"quais trechos tiveram mais panes mecânicas nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 20 horas por mês e permitiu reposicionar dois guinchos, reduzindo o tempo de atendimento em 8 minutos. O próximo passo é levar o mesmo Genie para a Conservação.",
+  "meta": 300,
+  "setor": {
+    "id": "rodovias",
+    "nome": "Concessões rodoviárias",
+    "descricao": "Concessionária de rodovias: tráfego, ocorrências e serviços"
+  }
+}

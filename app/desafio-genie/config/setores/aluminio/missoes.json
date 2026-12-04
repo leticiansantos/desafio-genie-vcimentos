@@ -1,0 +1,479 @@
+{
+ "empresa": "__EMPRESA__",
+ "empresa_curta": "__EMPRESA_CURTA__",
+ "embaixadores": [
+  "__EMBAIXADORES__"
+ ],
+ "areas": [
+  "Comercial",
+  "Redução e Fundição",
+  "Laminação e Extrusão",
+  "Energia",
+  "Manutenção",
+  "Suprimentos",
+  "Qualidade",
+  "Segurança e Meio Ambiente",
+  "Financeiro e Controladoria",
+  "TI e Dados",
+  "Outra"
+ ],
+ "missoes": [
+  {
+   "codigo": "M1",
+   "titulo": "Registro e primeira pergunta",
+   "abre": "2026-12-08",
+   "fecha": "2026-12-12",
+   "janela": "Dezembro",
+   "tema": "Entrar no programa e entender o que conta como usuário ativo",
+   "pontos_missao": 20,
+   "pontos_quiz": 10,
+   "quiz": {
+    "pergunta": "Qual é o último dia de dezembro que conta para a meta do programa?",
+    "dica": "Pergunte ao Genie: 'qual o último dia que conta em dezembro?'",
+    "opcoes": [
+     "28/12/2026",
+     "31/12/2026",
+     "19/12/2026",
+     "15/12/2026"
+    ],
+    "resposta": "28/12/2026"
+   }
+  },
+  {
+   "codigo": "M2",
+   "titulo": "Genie no bolso",
+   "abre": "2026-12-15",
+   "fecha": "2026-12-19",
+   "janela": "Dezembro",
+   "tema": "Instalar o app Genie no celular e criar uma tarefa agendada semanal no Genie One",
+   "pontos_missao": 20,
+   "pontos_quiz": 10,
+   "quiz": {
+    "pergunta": "Na fábrica de alumínio fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+    "dica": "Pergunte ao Genie: 'qual linha produziu mais toneladas em novembro?'",
+    "opcoes": [
+     "Laminação",
+     "Fundição",
+     "Extrusão",
+     "Sala de Cubas"
+    ],
+    "resposta": "Sala de Cubas"
+   }
+  },
+  {
+   "codigo": "M3",
+   "titulo": "Desafio de fim de ano",
+   "abre": "2026-12-22",
+   "fecha": "2027-01-02",
+   "janela": "Dezembro e janeiro",
+   "tema": "Quiz bônus da fábrica de alumínio fictícia durante o recesso",
+   "pontos_missao": 25,
+   "pontos_quiz": 0,
+   "quiz": {
+    "pergunta": "Qual linha teve o maior rendimento médio de 24 a 30/11/2026?",
+    "dica": "Pergunte ao Genie: 'rendimento médio por linha entre 24 e 30 de novembro'",
+    "opcoes": [
+     "Fundição",
+     "Extrusão",
+     "Laminação",
+     "Sala de Cubas"
+    ],
+    "resposta": "Fundição"
+   }
+  },
+  {
+   "codigo": "M4",
+   "titulo": "Volta com Genie",
+   "abre": "2027-01-05",
+   "fecha": "2027-01-09",
+   "janela": "Janeiro",
+   "tema": "Primeira pergunta do ano; o placar do mês recomeça",
+   "pontos_missao": 20,
+   "pontos_quiz": 10,
+   "quiz": {
+    "pergunta": "Em novembro, qual segmento de cliente teve o maior percentual de entregas no prazo?",
+    "dica": "Pergunte ao Genie: 'percentual de entregas no prazo por segmento em novembro'",
+    "opcoes": [
+     "Embalagens",
+     "Linha branca",
+     "Automotivo",
+     "Construção civil"
+    ],
+    "resposta": "Embalagens"
+   }
+  },
+  {
+   "codigo": "M5",
+   "titulo": "Ideia para o Genie Pitch",
+   "abre": "2027-01-12",
+   "fecha": "2027-01-16",
+   "janela": "Janeiro",
+   "tema": "Enviar a ideia para o Genie Pitch: problema, pergunta e resultado",
+   "pontos_missao": 20,
+   "pontos_quiz": 10,
+   "quiz": {
+    "pergunta": "Qual tipo de desvio de qualidade mais se repetiu em novembro?",
+    "dica": "Pergunte ao Genie: 'quais desvios mais se repetiram em novembro?'",
+    "opcoes": [
+     "Dimensional do perfil",
+     "Espessura fora de tolerância",
+     "Inclusão de óxido",
+     "Liga fora de especificação"
+    ],
+    "resposta": "Dimensional do perfil"
+   }
+  },
+  {
+   "codigo": "M6",
+   "titulo": "Treino do pitch",
+   "abre": "2027-01-19",
+   "fecha": "2027-01-28",
+   "janela": "Janeiro",
+   "tema": "Treinar o pitch com a banca de IA, sem nota, e responder o quiz das regras",
+   "pontos_missao": 20,
+   "pontos_quiz": 10,
+   "quiz": {
+    "pergunta": "Quantos minutos tem o Genie Pitch?",
+    "dica": "Pergunte ao Genie: 'como funciona o Genie Pitch?'",
+    "opcoes": [
+     "5 minutos",
+     "3 minutos",
+     "10 minutos",
+     "15 minutos"
+    ],
+    "resposta": "5 minutos"
+   }
+  },
+  {
+   "codigo": "M7",
+   "titulo": "Genie Pitch",
+   "abre": "2027-01-19",
+   "fecha": "2027-01-28",
+   "janela": "Janeiro",
+   "tema": "Pitch de até 5 minutos avaliado pela banca de IA, com a tela do Genie One; vale a maior nota",
+   "pontos_missao": 30,
+   "pontos_quiz": 0,
+   "quiz": null
+  }
+ ],
+ "tabelas": "__FQ__",
+ "programa": [
+  {
+   "item": "Mínimo do programa",
+   "valor": "200 usuários ativos do Genie em dezembro e 200 em janeiro; abaixo disso, o programa não se qualifica"
+  },
+  {
+   "item": "Meta de usuários ativos por mês",
+   "valor": "300 ou mais pessoas usando o Genie em dezembro e em janeiro"
+  },
+  {
+   "item": "Último dia que conta em dezembro",
+   "valor": "28/12/2026"
+  },
+  {
+   "item": "Último dia que conta em janeiro",
+   "valor": "28/01/2027"
+  },
+  {
+   "item": "O que conta como usuário ativo",
+   "valor": "Uma pergunta ao Genie ou acesso ao Genie One no mês; abrir só dashboards não conta"
+  },
+  {
+   "item": "Data do Genie Pitch",
+   "valor": "De 19/01 a 28/01/2027, no app; o top 10 fecha em 28/01"
+  },
+  {
+   "item": "Formato do Genie Pitch",
+   "valor": "Pitch de até 5 minutos no app, com a tela do Genie One compartilhada, avaliado por uma banca de IA de 0 a 100 (dor, caso de uso, resultados, demonstração e clareza); treino livre e vale a maior nota"
+  },
+  {
+   "item": "Fim da gratuidade do Genie",
+   "valor": "31/01/2027"
+  },
+  {
+   "item": "Embaixadores",
+   "valor": "__EMBAIXADORES__"
+  },
+  {
+   "item": "Canal do programa no Teams",
+   "valor": "__CANAL__"
+  },
+  {
+   "item": "Prêmio do 1º ao 10º lugar do Genie Pitch",
+   "valor": "Kit Databricks: mochila de nylon 20 litros e garrafa térmica 900 ml em aço inox, badge Top 10 e diploma com o badge Top 10"
+  },
+  {
+   "item": "Diploma de participação",
+   "valor": "Para quem concluir o registro e usar o Genie em dezembro e em janeiro"
+  }
+ ],
+ "regras": [
+  {
+   "acao": "Registro e primeira pergunta no app",
+   "pontos": 50,
+   "observacao": "Obrigatório para participar"
+  },
+  {
+   "acao": "Missão concluída",
+   "pontos": 20,
+   "observacao": "M1, M2, M4, M5 e M6"
+  },
+  {
+   "acao": "Quiz certo na missão",
+   "pontos": 10,
+   "observacao": "Resposta descoberta perguntando ao Genie"
+  },
+  {
+   "acao": "Pergunta no Genie One da sua área",
+   "pontos": 15,
+   "observacao": "Uma vez por mês"
+  },
+  {
+   "acao": "Tarefa agendada no Genie One",
+   "pontos": 15,
+   "observacao": "Na M2"
+  },
+  {
+   "acao": "Bônus de recesso",
+   "pontos": 25,
+   "observacao": "M3, de 22/12 a 02/01"
+  },
+  {
+   "acao": "Todas as missões de dezembro",
+   "pontos": 30,
+   "observacao": "M1 e M2"
+  },
+  {
+   "acao": "Todas as missões de janeiro",
+   "pontos": 30,
+   "observacao": "M4, M5 e M6"
+  },
+  {
+   "acao": "Ideia enviada para o Genie Pitch",
+   "pontos": 30,
+   "observacao": "Na M5, até 16/01"
+  },
+  {
+   "acao": "Destaque da semana na comunidade",
+   "pontos": 20,
+   "observacao": "Publicação escolhida pelos embaixadores"
+  },
+  {
+   "acao": "Primeiro Genie Pitch avaliado",
+   "pontos": 30,
+   "observacao": "No app, de 19 a 28/01"
+  },
+  {
+   "acao": "Nota do pitch",
+   "pontos": 50,
+   "observacao": "Metade da maior nota, até 50"
+  },
+  {
+   "acao": "1º lugar no Genie Pitch",
+   "pontos": 150,
+   "observacao": "Maior nota quando o Genie Pitch fecha, em 28/01"
+  },
+  {
+   "acao": "2º lugar no Genie Pitch",
+   "pontos": 120,
+   "observacao": "Segunda maior nota em 28/01"
+  },
+  {
+   "acao": "3º lugar no Genie Pitch",
+   "pontos": 100,
+   "observacao": "Terceira maior nota em 28/01"
+  },
+  {
+   "acao": "4º ao 10º lugar no Genie Pitch",
+   "pontos": 60,
+   "observacao": "Da quarta à décima maior nota em 28/01"
+  }
+ ],
+ "faq": [
+  {
+   "pergunta": "Tem custo?",
+   "resposta": "O Genie não tem custo para usuários nomeados até 31/01/2027; o processamento do SQL warehouse é controlado pela TI."
+  },
+  {
+   "pergunta": "Vou ver dados que não deveria?",
+   "resposta": "Não. O Genie respeita as permissões do Unity Catalog."
+  },
+  {
+   "pergunta": "Os embaixadores veem quem usa o Genie?",
+   "resposta": "Sim, só para o programa: nome, área, dias de uso e número de perguntas no mês, para convidar e lembrar colegas. O conteúdo das perguntas não aparece."
+  },
+  {
+   "pergunta": "Os dados deste app são reais?",
+   "resposta": "Não. São sintéticos, sobre o programa e uma fábrica de alumínio fictícia."
+  },
+  {
+   "pergunta": "O que conta para o placar da minha área?",
+   "resposta": "Cada pessoa da área que faz pelo menos uma pergunta no Genie no mês."
+  },
+  {
+   "pergunta": "Preciso saber SQL?",
+   "resposta": "Não. Basta perguntar como a um colega."
+  },
+  {
+   "pergunta": "Preciso instalar algo ou pedir licença?",
+   "resposta": "Não. Basta o acesso ao Databricks One liberado pela TI para o programa. Se este app abriu, você já tem."
+  },
+  {
+   "pergunta": "Funciona no celular?",
+   "resposta": "Sim. O app abre no navegador do celular, e o Genie One também funciona no app Databricks para iOS e Android."
+  },
+  {
+   "pergunta": "O que é o Genie One?",
+   "resposta": "É a entrada do Databricks para quem usa dados no dia a dia: você escolhe o Genie da sua área e pergunta em português."
+  },
+  {
+   "pergunta": "Por que o quiz da missão está bloqueado?",
+   "resposta": "O quiz libera depois da sua primeira pergunta ao Genie dentro da missão aberta. Faça a pergunta no chat e volte ao quiz."
+  },
+  {
+   "pergunta": "Perdi uma missão, e agora?",
+   "resposta": "Cada missão vale só nas suas datas, mas a próxima conta normalmente, e o uso do Genie One da sua área vale todo mês."
+  },
+  {
+   "pergunta": "Como funciona o Genie Pitch?",
+   "resposta": "Não tem dia de evento: de 19 a 28/01/2027 você faz o pitch na página Pitch do app, em até 5 minutos, compartilhando a tela do Genie One. Uma banca de IA dá nota de 0 a 100. Você pode treinar sem nota e repetir a avaliação quantas vezes quiser; vale a maior nota. As 10 maiores notas em 28/01 ganham pontos extras e prêmios."
+  },
+  {
+   "pergunta": "O pitch é gravado?",
+   "resposta": "Não. O áudio vira texto e é descartado, e a tela vira uma descrição curta. Ficam guardados só a transcrição e a avaliação, que os embaixadores podem ler."
+  },
+  {
+   "pergunta": "O que a banca de IA avalia no pitch?",
+   "resposta": "Dor do negócio (25%), caso de uso com o Genie (20%), resultados alcançados com números (25%), demonstração no Genie One explicando a pergunta e o resultado (15%) e clareza com próximo passo (15%). Sem a tela do Genie One, a demonstração vale no máximo 20."
+  },
+  {
+   "pergunta": "Quem vê meu nome e minhas perguntas?",
+   "resposta": "O placar e a comunidade mostram seu nome, sua área e seus pontos, com o aceite que você deu no cadastro. O texto das perguntas fica visível só para os embaixadores."
+  },
+  {
+   "pergunta": "Onde aprendo mais sobre o Genie?",
+   "resposta": "Na página Aprenda do app: vídeos curtos da Databricks (em inglês, com legendas automáticas) e cursos gratuitos da Databricks Academy. Marque 3 vídeos como assistidos para ganhar o badge Aprendiz Genie."
+  },
+  {
+   "pergunta": "Como publico na comunidade?",
+   "resposta": "Na página Comunidade, conte uma descoberta com o Genie ou uma ideia. A publicação aparece depois que um embaixador aprova. As escolhidas como destaque da semana valem +20 pontos. Não publique dados confidenciais."
+  },
+  {
+   "pergunta": "Como o uso do Genie One entra nos pontos?",
+   "resposta": "Você declara em cada missão o que perguntou no Genie One da sua área. Os embaixadores podem conferir."
+  }
+ ],
+ "regulamento": [
+  "Participam pessoas da __EMPRESA__ com acesso ao Databricks One.",
+  "O registro é pessoal e fica completo com a primeira pergunta respondida pelo Genie no app.",
+  "Os pontos de cada missão só contam dentro das datas dela.",
+  "As janelas do programa vão até 28/12/2026 (dezembro) e até 28/01/2027 (janeiro).",
+  "O uso do Genie One da área é declarado pela pessoa e pode ser conferido pelos embaixadores.",
+  "O Genie Pitch é um pitch de até 5 minutos feito no app entre 19 e 28/01/2027, com a tela do Genie One compartilhada, avaliado por uma banca de IA. Vale a maior nota de cada pessoa.",
+  "O top 10 é definido pelas maiores notas às 23h59 de 28/01/2027; em caso de empate, vence quem chegou primeiro à nota. Os embaixadores podem anular um pitch com conteúdo impróprio ou dado confidencial.",
+  "As publicações da comunidade passam pela aprovação dos embaixadores antes de aparecer.",
+  "Os embaixadores podem corrigir pontos em caso de erro ou uso indevido.",
+  "As 10 maiores notas do Genie Pitch recebem o mesmo prêmio: o kit Databricks com mochila e garrafa térmica, o badge Top 10 e o diploma com o badge Top 10.",
+  "Recebe o diploma de participação quem concluir o registro e usar o Genie em dezembro e em janeiro.",
+  "Para convidar e lembrar colegas, os embaixadores veem, só para o programa, quem usou o Genie na empresa no mês (nome, área, dias de uso e perguntas), a partir das tabelas de sistema do workspace.",
+  "Os prêmios seguem a política de brindes da __EMPRESA__.",
+  "Você pode sair do programa a qualquer momento pelo menu do seu nome: seus dados no app (cadastro, perguntas, pitches e publicações) são apagados.",
+  "Os dados do app são apagados até 90 dias depois do fim do programa."
+ ],
+ "sobre": {
+  "objetivo": "Levar o Genie ao dia a dia da __EMPRESA__: que 300 ou mais pessoas façam perguntas aos dados em dezembro e em janeiro, e que as melhores ideias cheguem ao Genie Pitch.",
+  "premios": [
+   {
+    "titulo": "Mochila",
+    "texto": "Mochila de nylon 20 litros Databricks.",
+    "imagem": "/premios/mochila.jpg"
+   },
+   {
+    "titulo": "Garrafa térmica",
+    "texto": "Garrafa térmica 900 ml em aço inox Databricks.",
+    "imagem": "/premios/garrafa.jpg"
+   },
+   {
+    "titulo": "1º ao 10º lugar",
+    "texto": "O kit Databricks completo (mochila e garrafa térmica), o badge Top 10 e o diploma com o badge Top 10."
+   },
+   {
+    "titulo": "Todos os participantes",
+    "texto": "Badges no app a cada conquista, lugar no ranking da sua área e diploma de participação para quem usar o Genie em dezembro e em janeiro."
+   }
+  ],
+  "canal_teams": "__CANAL__"
+ },
+ "videos": [
+  {
+   "id": "lAE99RigAk0",
+   "titulo": "Genie One Beginner's Guide: Explore Data & Automate Tasks",
+   "nivel": "Começar",
+   "minutos": 6,
+   "resumo": "O básico do Genie One: explorar os dados da empresa, montar gráficos, criar documentos e automatizar tarefas repetitivas."
+  },
+  {
+   "id": "a5vy8IKvreQ",
+   "titulo": "How to Build Custom Skills in Genie One in Minutes",
+   "nivel": "Começar",
+   "minutos": 3,
+   "resumo": "Transforme um modelo de relatório que você já usa numa skill pronta para rodar no Genie One, em poucos minutos."
+  },
+  {
+   "id": "bbd-GpsqvbE",
+   "titulo": "Create a Genie Agent from Genie One",
+   "nivel": "Ir além",
+   "minutos": 5,
+   "resumo": "Crie um Genie Agent a partir de uma conversa no Genie One, para fluxos que se repetem e temas da sua área."
+  },
+  {
+   "id": "a1mlu933jB4",
+   "titulo": "Prepare for meetings with Genie One",
+   "nivel": "Ir além",
+   "minutos": 4,
+   "resumo": "Junte notas de reunião e outros textos a um Genie Agent para ele responder com citações, ao lado dos dados estruturados."
+  },
+  {
+   "id": "JknKHKDMYpM",
+   "titulo": "How Genie Ontology Enhances AI Cowork",
+   "nivel": "Ir além",
+   "minutos": 15,
+   "resumo": "Demonstração da Genie Ontology: o contexto da empresa que deixa as respostas e as ações da IA mais precisas."
+  }
+ ],
+ "cursos": [
+  {
+   "titulo": "Answering Business Questions with Databricks Genie",
+   "publico": "Quem usa dados no dia a dia",
+   "duracao": "3 h",
+   "detalhe": "Introdução ao Genie One para negócio, sem SQL.",
+   "gratuito": true,
+   "url": "https://www.databricks.com/training/catalog/answering-business-questions-with-databricks-genie-7559"
+  },
+  {
+   "titulo": "Databricks AI/BI for Self-Service Analytics",
+   "publico": "Negócio e analistas",
+   "duracao": "2 h",
+   "detalhe": "Painéis e perguntas ao Genie, numa versão mais curta.",
+   "gratuito": true,
+   "url": "https://customer-academy.databricks.com/learn/courses/3478/databricks-aibi-for-self-service-analytics"
+  },
+  {
+   "titulo": "Building Reliable Conversational Agents with Genie",
+   "publico": "Embaixadores e quem cria salas Genie",
+   "duracao": "cerca de 2 h (autoguiado)",
+   "detalhe": "Como montar e melhorar um Genie Agent: exemplos, benchmarks e governança. A versão autoguiada é gratuita; a turma com instrutor é paga.",
+   "gratuito": true,
+   "url": "https://www.databricks.com/training/catalog/building-reliable-conversational-agents-with-genie-5217"
+  }
+ ],
+ "meta": 300,
+ "operacao": {
+  "rotulo": "fábrica de alumínio fictícia",
+  "linha_exemplo": "Sala de Cubas",
+  "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+  "ilustracao": "com a maior tonelagem"
+ },
+ "exemplo_pitch": "Na Laminação, juntar o refugo por bobina e por turno levava 2 dias por relatório. Com o Genie da Laminação, o analista pergunta \"quais desvios de espessura subiram nesta semana?\" e recebe a resposta em 1 minuto. Em dezembro isso economizou 25 horas por mês e reduziu o refugo em 3%. O próximo passo é levar o mesmo Genie para a Extrusão.",
+ "uso_demo": {}
+}

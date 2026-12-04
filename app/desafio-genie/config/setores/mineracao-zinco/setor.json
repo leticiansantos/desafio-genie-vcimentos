@@ -1,0 +1,65 @@
+{
+ "id": "mineracao-zinco",
+ "nome": "Mineração e metalurgia",
+ "descricao": "Mina e metalurgia de zinco",
+ "rotulo": "mina fictícia",
+ "descricao_genie": "operação de mineração e metalurgia de zinco",
+ "areas": [
+  {
+   "area": "Comercial",
+   "meta": 35
+  },
+  {
+   "area": "Mina",
+   "meta": 40
+  },
+  {
+   "area": "Beneficiamento e Metalurgia",
+   "meta": 40
+  },
+  {
+   "area": "Manutenção",
+   "meta": 30
+  },
+  {
+   "area": "Suprimentos",
+   "meta": 25
+  },
+  {
+   "area": "Geologia e Planejamento",
+   "meta": 20
+  },
+  {
+   "area": "Segurança e Meio Ambiente",
+   "meta": 25
+  },
+  {
+   "area": "Financeiro e Controladoria",
+   "meta": 25
+  },
+  {
+   "area": "TI e Dados",
+   "meta": 15
+  },
+  {
+   "area": "Outra",
+   "meta": 10
+  }
+ ],
+ "tabelas": [
+  "entregas_clientes",
+  "producao_diaria",
+  "qualidade_desvios",
+  "seguranca_registros"
+ ],
+ "pergunta_exemplo": "Qual linha produziu mais toneladas em novembro?",
+ "quiz_exemplo": {
+  "pergunta": "Na mina fictícia, qual linha produziu mais toneladas em novembro de 2026?",
+  "opcoes": [
+   "Concentrador",
+   "Britagem",
+   "Refinaria",
+   "Mina Subterrânea"
+  ]
+ }
+}
