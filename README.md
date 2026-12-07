@@ -11,7 +11,7 @@ A instalação acontece **dentro do workspace Databricks**, sem nada na máquina
 | **Git folder** (recomendado) | Workspace → Create → Git folder com a URL deste repositório. Abra `databricks.yml`, preencha `warehouse_id` (e `catalog`, se não for `vc_workshops`), clique em **Deploy** e rode o job **Desafio Genie VC · instalar** em *Bundle resources*. |
 | **Zip** (quando a rede bloqueia o GitHub) | Workspace → sua pasta → ⋮ → **Import** → o `.zip`. Abra o notebook **Instalar**, conecte em **Serverless**, preencha `WAREHOUSE_ID` e clique em **Run all**. |
 
-Os valores padrão estão em [install/vc-cliente.env](install/vc-cliente.env): catálogo `vc_workshops`, schema `desafio_genie`, app `desafio-genie-vcimentos` como **micro app** no App Space `desafio-genie`, grupo `users` e os embaixadores Thiago Strobilius de Morais e Ari de Paula. Para instalar como app normal (compute próprio), use `-` no campo `APP_SPACE`.
+Os valores padrão estão em [install/vc-cliente.env](install/vc-cliente.env): catálogo `vc_workshops`, schema `desafio_genie`, app `desafio-genie-vcimentos` como **micro app** no App Space `desafio-genie`, grupo `users` (vira `account users` nos GRANTs do Unity Catalog) e os embaixadores Thiago Strobilius de Morais e Ari de Paula. Para instalar como app normal (compute próprio), use `-` no campo `APP_SPACE`.
 
 ## O que a instalação faz
 

@@ -182,7 +182,7 @@ if not sql(agora, f"VC em números e planilhas ({UC_GRUPO})", tolerante=True):
     PENDENTE.append("Dono do catálogo (VC em números e planilhas):\n  " + ";\n  ".join(agora) + ";")
 if por_area:
     PENDENTE.append("Time de dados (dados de cada área para o grupo da área no Entra ID, docs/02):\n  " + ";\n  ".join(por_area) + ";")
-PENDENTE.append(f"Admin do workspace, na tela do Unity Gateway (docs/04): liberar ao grupo {GRUPO} o uso de system.ai.genie_one_mcp, "
+PENDENTE.append(f"Admin do workspace, na tela do Unity Gateway (docs/04): liberar ao grupo {UC_GRUPO} o uso de system.ai.genie_one_mcp, "
                 f"{ENV.get('MODELO_SUGESTOES') or 'system.ai.llama-4-maverick'} e system.ai.microsoft_365; consentimento do Microsoft 365 no Entra ID (docs/03).")
 
 # COMMAND ----------

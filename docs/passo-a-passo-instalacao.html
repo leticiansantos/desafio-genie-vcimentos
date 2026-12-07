@@ -46,7 +46,7 @@
 
 <table>
   <tr><th style="width:24%">O que será instalado</th><th>Detalhe</th></tr>
-  <tr><td>App <b>Desafio Genie</b></td><td>Micro app serverless dentro de um App Space (Beta): desliga sozinho quando ninguém usa. Jornada "Seus dados" (Fase 1 até 24/12, Genie Pitch de 05/01 a 27/01/2027), em português, inglês e espanhol. Liberado para todas as pessoas do workspace (grupo <code>users</code>)</td></tr>
+  <tr><td>App <b>Desafio Genie</b></td><td>Micro app serverless dentro de um App Space (Beta): desliga sozinho quando ninguém usa. Jornada "Seus dados" (Fase 1 até 24/12, Genie Pitch de 05/01 a 27/01/2027), em português, inglês e espanhol. Liberado para todas as pessoas do workspace: grupo <code>users</code> no app, no agente e no warehouse, e <code>account users</code> nos dados do Unity Catalog</td></tr>
   <tr><td>VC em números</td><td>Agente Genie sobre os dados <b>públicos</b> do RI da VC (resultados do 3T26 e Relatório Integrado 2025), em 6 tabelas no schema <code>vc_workshops.vc_geral</code>. É também o Genie do programa</td></tr>
   <tr><td>Seus dados</td><td>Os 15 casos dos workshops de BPs (09/04) e de Logística (24/09), o Genie One com os dados da área de cada pessoa, planilhas privadas (schemas <code>vc_workshops.planilhas_&lt;área&gt;</code>) e arquivos do SharePoint e do OneDrive</td></tr>
   <tr><td>Banco do app</td><td>Projeto Lakebase (Postgres) <code>desafio-genie-vcimentos</code>: cadastro, passos, pitches, calendário e o custo de cada pergunta</td></tr>
@@ -132,7 +132,7 @@
 <table>
   <tr><th style="width:26%">Quem</th><th>O quê</th></tr>
   <tr><td><span class="quem dados">DADOS</span></td><td>Os <code>GRANT … TO &lt;grupo da área …&gt;</code> impressos: troque pelo grupo do Entra ID de cada área e rode no <b>SQL Editor</b>. Sem isso, a pessoa vê o caso da área, mas o Genie One não acha os dados</td></tr>
-  <tr><td><span class="quem admin">ADMIN</span></td><td>Na tela do <b>Unity Gateway</b>, liberar ao grupo <code>users</code> o uso de <code>system.ai.genie_one_mcp</code>, <code>system.ai.llama-4-maverick</code> e <code>system.ai.microsoft_365</code> (detalhes em <code>docs/04-componentes-databricks.md</code>)</td></tr>
+  <tr><td><span class="quem admin">ADMIN</span></td><td>Na tela do <b>Unity Gateway</b>, liberar ao grupo <code>account users</code> (o equivalente de <code>users</code> no Unity Catalog) o uso de <code>system.ai.genie_one_mcp</code>, <code>system.ai.llama-4-maverick</code> e <code>system.ai.microsoft_365</code> (detalhes em <code>docs/04-componentes-databricks.md</code>)</td></tr>
   <tr><td><span class="quem entra">ENTRA ID</span></td><td>Consentimento organizacional do conector Microsoft 365 (<code>docs/03-conectores-mcp-e-sharepoint.md</code>)</td></tr>
   <tr><td><span class="quem meta">METASTORE</span></td><td>Os <code>GRANT</code> das tabelas de sistema e, depois, os dois <code>REVOKE</code> (o app passa a ler só as views filtradas). Sem isso o app funciona, mas as abas de uso e custo ficam vazias</td></tr>
 </table>
