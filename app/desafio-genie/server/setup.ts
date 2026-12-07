@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { sysAudit, sysQuery } from './usoGenie';
 import { join } from 'node:path';
 import { WorkspaceClient } from '@databricks/sdk-experimental';
 import { sqlSp } from './usoGenie';
@@ -146,8 +147,8 @@ export async function verificarAcessos(fq: string): Promise<{ id: string; ok: bo
     try { out.push({ id, ok: true, detalhe: await fn() }); } catch (e) { out.push({ id, ok: false, detalhe: (e as Error).message.slice(0, 240) }); }
   };
   await teste('schema', async () => { await sqlSp(`SELECT 1 FROM ${fq}.instalacao LIMIT 1`).catch(() => sqlSp(`SELECT 1 FROM ${fq}.programa LIMIT 1`)); return `O app lê o schema ${fq}`; });
-  await teste('sistema', async () => { await sqlSp('SELECT 1 FROM system.billing.usage LIMIT 1'); await sqlSp('SELECT 1 FROM system.access.audit LIMIT 1'); return 'O app lê o uso do Genie (abas Uso e Perfis)'; });
-  await teste('custo', async () => { await sqlSp('SELECT 1 FROM system.query.history LIMIT 1'); await sqlSp('SELECT 1 FROM system.billing.list_prices LIMIT 1'); return 'O app calcula o custo por perfil'; });
+  await teste('sistema', async () => { await sqlSp('SELECT 1 FROM system.billing.usage LIMIT 1'); await sqlSp(`SELECT 1 FROM ${await sysAudit()} LIMIT 1`); return 'O app lê o uso do Genie (abas Uso e Perfis)'; });
+  await teste('custo', async () => { await sqlSp(`SELECT 1 FROM ${await sysQuery()} LIMIT 1`); await sqlSp('SELECT 1 FROM system.billing.list_prices LIMIT 1'); return 'O app calcula o custo por perfil'; });
   await teste('genie', async () => {
     const space = process.env.DATABRICKS_GENIE_SPACE_ID ?? '';
     if (!space) throw new Error('Sem Genie do programa nesta instalação');

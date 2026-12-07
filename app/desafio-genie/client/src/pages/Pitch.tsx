@@ -7,6 +7,9 @@ import { bipe, Gravador, Speaker, Tela } from '../lib/pitchVoz';
 import { LoadError, PageHeader } from '../components/ui';
 import { useMe, useTourAuto } from '../lib/me';
 import { Premios } from '../components/Premios';
+import { PremiosJornada } from '../components/PremiosJornada';
+import { InscricaoPitch, type Inscricao } from '../components/InscricaoPitch';
+import { z } from 'zod';
 import { idiomaAtual, localeAtual, useIdioma } from '../i18n';
 
 type Fase = 'preparar' | 'abertura' | 'falando' | 'enviando' | 'avaliando' | 'resultado';
@@ -30,7 +33,7 @@ function Resultado({ p, cfg, melhor, onDeNovo, onVoltar }: { p: Pitch; cfg: Pitc
       </CardContent></Card>
     );
   }
-  const avaliacao = p.modo === 'avaliacao';
+  const avaliacao = p.modo === 'avaliacao' || p.modo === 'teste';
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -115,6 +118,16 @@ export function PitchPage() {
   const [melhor, setMelhor] = useState<number | null>(null);
   const [rank, setRank] = useState<{ posicao: number | null; total: number; provisorio: boolean } | null>(null);
   const { me } = useMe();
+  // "Seus dados" journey: the pitch is for people signed up; the theme comes from the sign-up.
+  const [insc, setInsc] = useState<{ carregado: boolean; i: Inscricao | null; area: string | null }>({ carregado: false, i: null, area: null });
+  const [editarInsc, setEditarInsc] = useState(false);
+  const carregarInsc = useCallback(() => {
+    getJson('/api/jornada' + hojeParam(), z.object({ inscricao: z.object({ tema: z.string(), casoId: z.string().nullable(), fonte: z.string(), problema: z.string(), camiseta: z.string(), unidade: z.string() }).nullable(),
+      area: z.object({ nome: z.string() }).nullable() }))
+      .then((x) => setInsc({ carregado: true, i: x.inscricao, area: x.area?.nome ?? null })).catch(() => setInsc({ carregado: true, i: null, area: null }));
+  }, []);
+  useEffect(() => { if (me?.jornada === 'dados') carregarInsc(); }, [me?.jornada, carregarInsc]);
+  const semInscricao = me?.jornada === 'dados' && insc.carregado && !insc.i;
   useTourAuto('pitch', Boolean(cfg) && fase === 'preparar');
   const [bancaFala, setBancaFala] = useState(false);
   const [reavaliar, setReavaliar] = useState(false);
@@ -161,8 +174,10 @@ export function PitchPage() {
     setFase('avaliando'); setErro(null); setReavaliar(false);
     const r = await post(`/api/pitch/${id.current}/fim`, {});
     if (!r.ok) { setErro(r.error ?? t('pitch.erroAvaliacao')); setReavaliar(true); setFase('preparar'); return; }
-    const p = await getJson(`/api/pitch/${id.current}`, PitchSchema);
-    setResultado(p); setFase('resultado'); carregarHistorico();
+    try {
+      const p = await getJson(`/api/pitch/${id.current}`, PitchSchema);
+      setResultado(p); setFase('resultado'); carregarHistorico();
+    } catch { setErro(t('pitch.erroResultado')); setReavaliar(true); setFase('preparar'); }
   }, [carregarHistorico, t]);
 
   const finalizar = useCallback(async (porTempo: boolean) => {
@@ -174,10 +189,11 @@ export function PitchPage() {
     const fim = porTempo ? t('pitch.fimTempo') : t('pitch.fim');
     setFalaBanca(fim);
     speaker.current?.say(fim);
-    await Promise.allSettled(envios.current);
+    const falhas = (await Promise.allSettled(envios.current)).filter((x) => x.status === 'rejected').length;
     grav.current?.fechar(); tela.current?.fechar(); setTelaOn(false);
     setFase('avaliando');
     await avaliarAgora();
+    if (falhas) setErro(t('pitch.erroTrechos', { n: falhas }));
   }, [enviarTela, avaliarAgora, t]);
 
   useEffect(() => { encerrar.current = () => { void finalizar(false); }; }, [finalizar]);
@@ -213,15 +229,22 @@ export function PitchPage() {
         const pid = id.current;
         if (!pid) return;
         const envio = fetch(`/api/pitch/${pid}/trecho?ordem=${ordem}&segundos=${segundos.toFixed(1)}`, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav })
-          .then(async (r) => { const j = (await r.json().catch(() => ({}))) as { texto?: string }; if (j.texto) setLegenda((l) => { const n = [...l]; n[ordem] = j.texto ?? ''; return n; }); });
+          .then(async (r) => {
+            const j = (await r.json().catch(() => ({}))) as { texto?: string; error?: string };
+            // A rejected piece is counted: the evaluation still runs, but the person is told part of the speech was lost.
+            if (!r.ok) throw new Error(j.error ?? `trecho ${ordem}: ${r.status}`);
+            if (j.texto) setLegenda((l) => { const n = [...l]; n[ordem] = j.texto ?? ''; return n; });
+          });
         envios.current.push(envio);
       },
     });
     try { await g.abrir(); } catch { setErro(t('pitch.erroMic')); return; }
     grav.current = g;
-    const res = await fetch('/api/pitch' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify({ modo }) });
+    let res: Response;
+    try { res = await fetch('/api/pitch' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify({ modo }) }); }
+    catch { g.fechar(); grav.current = null; setErro(t('pitch.erroIniciar')); return; }
     const j = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-    if (!res.ok || !j.id) { g.fechar(); setErro(j.error ?? t('pitch.erroIniciar')); return; }
+    if (!res.ok || !j.id) { g.fechar(); grav.current = null; setErro(j.error ?? t('pitch.erroIniciar')); return; }
     id.current = j.id;
     bancaFalou.current = false;
     const sp = new Speaker((s) => {
@@ -284,7 +307,7 @@ export function PitchPage() {
   if (!cfg) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-96" /><Skeleton className="h-96" /></div></div>;
 
   const emCurso = fase === 'abertura' || fase === 'falando' || fase === 'enviando' || fase === 'avaliando';
-  const bloqueado = !cfg.aberto || !cfg.temFala;
+  const bloqueado = !(modo === 'treino' ? (cfg.treinoAberto ?? cfg.aberto) : cfg.aberto) || !cfg.temFala || semInscricao;
   const alerta = fase === 'falando' ? (restante <= 30 ? 'vermelho' : restante <= 60 ? 'amarelo' : null) : null;
   const progresso = ((cfg.duracaoMax - restante) / cfg.duracaoMax) * 100;
 
@@ -300,7 +323,23 @@ export function PitchPage() {
             <Button variant="ghost" size="sm" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />{t('pitch.voltarInicio')}</Link></Button>
           </>
         )} />
+      {(me?.casos || me?.jornada === 'dados') && !emCurso && (
+        <Alert className="border-[var(--brand)]/40"><AlertDescription className="space-y-1">
+          <div className="font-medium text-foreground">{t(me?.jornada === 'dados' ? 'jornada.pitchRegra.titulo' : 'dados.casos.pitch.titulo')}</div>
+          <div>{me?.jornada === 'dados' ? t('jornada.pitchRegra.texto') : t('dados.casos.pitch.texto')}</div>
+          {me?.jornada === 'dados' && !cfg?.aberto && <div className="text-xs">{t('jornada.pitchRegra.janela', { abre: fmtData(cfg?.janela.abre ?? ''), fecha: fmtData(cfg?.janela.fecha ?? '') })}</div>}
+        </AlertDescription></Alert>
+      )}
 
+      {me?.jornada === 'dados' && insc.carregado && !emCurso && (semInscricao || editarInsc ? (
+        <Card className="py-0 gap-0 border-[var(--brand)]"><CardContent className="px-5 py-4 space-y-1">
+          <div className="font-medium">{t('jornada.pitchInsc.titulo')}</div>
+          <p className="text-sm text-muted-foreground">{t('jornada.pitchInsc.texto')}</p>
+          <InscricaoPitch atual={insc.i} area={insc.area} onCancelar={() => setEditarInsc(false)} onFeito={() => { setEditarInsc(false); carregarInsc(); }} />
+        </CardContent></Card>
+      ) : insc.i && (
+        <p className="text-sm"><b>{t('jornada.pitchInsc.tema', { tema: insc.i.tema })}</b> <span className="text-muted-foreground">· {insc.i.problema}</span> <button type="button" className="text-xs underline text-muted-foreground" onClick={() => setEditarInsc(true)}>{t('jornada.pitchInsc.editar')}</button></p>
+      ))}
       {fase === 'resultado' && resultado ? (
         <Resultado p={resultado} cfg={cfg} melhor={melhor} onVoltar={voltar} onDeNovo={voltar} />
       ) : (
@@ -345,8 +384,8 @@ export function PitchPage() {
             </div>
             <details className="text-sm"><summary className="cursor-pointer font-medium">{t('pitch.exemplo')}</summary><p className="mt-2 text-muted-foreground leading-relaxed">{cfg.exemplo}</p></details>
             <div>
-              <div className="eyebrow mb-1.5">{t('pitch.premios')}</div>
-              <Premios compacto />
+              <div className="eyebrow mb-1.5">{t(me?.jornada === 'dados' ? 'jornada.premios.titulo' : 'pitch.premios')}</div>
+              {me?.jornada === 'dados' ? <PremiosJornada compacto /> : <Premios compacto />}
             </div>
           </CardContent></Card>
 
@@ -411,7 +450,7 @@ export function PitchPage() {
 
             {erro && <Alert variant="destructive"><AlertDescription className="flex flex-wrap items-center gap-2">{erro}{reavaliar && <Button size="sm" variant="outline" className="h-7" onClick={() => void avaliarAgora()}>{t('pitch.avaliarDeNovo')}</Button>}</AlertDescription></Alert>}
             {!cfg.temFala && <Alert><AlertDescription>{t('pitch.semModelo')}</AlertDescription></Alert>}
-            {cfg.temFala && !cfg.aberto && <Alert><AlertDescription>{t('pitch.janela', { abre: fmtData(cfg.janela.abre), fecha: fmtData(cfg.janela.fecha) })}</AlertDescription></Alert>}
+            {cfg.temFala && !cfg.aberto && me?.jornada !== 'dados' && <Alert><AlertDescription>{t('pitch.janela', { abre: fmtData(cfg.janela.abre), fecha: fmtData(cfg.janela.fecha) })}</AlertDescription></Alert>}
 
             {fase === 'preparar' && (
               <Card data-tour="pitch-preparar" className="shadow-none py-0 gap-0"><CardContent className="p-4 space-y-3 text-sm">
@@ -444,7 +483,7 @@ export function PitchPage() {
                 className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-left hover:bg-muted/50">
                 <span className={`font-display text-xl tnum w-10 text-center ${p.nota !== null ? faixa(p.nota) : 'text-muted-foreground'}`}>{p.modo === 'avaliacao' && p.nota !== null ? p.nota : p.status === 'anulado' ? '×' : '•'}</span>
                 <span className="min-w-0"><span className="block text-sm font-medium truncate">{p.caso || (p.status === 'sem_fala' ? t('pitch.semFala') : t('pitch.pitchPadrao'))}</span>
-                  <span className="block text-xs text-muted-foreground">{p.modo === 'treino' ? t('pitch.treino') : p.status === 'anulado' ? t('pitch.tentativaAnulada') : t('pitch.avaliacao')} · {new Date(p.iniciadoEm).toLocaleString(localeAtual(), { dateStyle: 'short', timeStyle: 'short' })} · {mmss(p.duracao)}</span></span>
+                  <span className="block text-xs text-muted-foreground">{p.modo === 'treino' ? t('pitch.treino') : p.modo === 'teste' ? t('pitch.teste') : p.status === 'anulado' ? t('pitch.tentativaAnulada') : t('pitch.avaliacao')} · {new Date(p.iniciadoEm).toLocaleString(localeAtual(), { dateStyle: 'short', timeStyle: 'short' })} · {mmss(p.duracao)}</span></span>
               </button>
             ))}
           </div>

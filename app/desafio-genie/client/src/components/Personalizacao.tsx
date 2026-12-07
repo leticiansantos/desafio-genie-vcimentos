@@ -68,7 +68,7 @@ export function Personalizacao() {
       <Card className="shadow-none py-0 gap-0">
         <CardContent className="p-5 space-y-5">
           <div>
-            <Label className="text-sm font-medium">Logo da {me.empresaCurta}</Label>
+            <Label className="text-sm font-medium">{me.jornada === 'dados' ? 'Logo da empresa' : `Logo da ${me.empresaCurta}`}</Label>
             <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WebP ou SVG até 300 KB. Quadrado ou horizontal, com fundo transparente ou branco.</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <ClientMark name={me.empresaCurta} logo={logo} size={56} />
@@ -80,7 +80,7 @@ export function Personalizacao() {
 
           <div>
             <Label htmlFor="cor" className="text-sm font-medium">Cor de destaque</Label>
-            <p className="text-xs text-muted-foreground mt-0.5">Usada na missão da vez, no menu ativo e no pódio. Os botões continuam azuis. Vazio = vermelho Databricks.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{me.jornada === 'dados' ? 'Usada no menu ativo, nos destaques e no ranking.' : 'Usada na missão da vez, no menu ativo e no pódio.'} Os botões continuam azuis. Vazio = vermelho Databricks.</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input type="color" aria-label="Escolher cor" value={corValida ? cor : '#FF3621'} onChange={(e) => setCor(e.target.value.toUpperCase())} className="h-9 w-12 cursor-pointer rounded-md border bg-card p-1" />
               <Input id="cor" value={cor} onChange={(e) => setCor(e.target.value.trim())} placeholder="#E30613" className="w-32 tnum" />
@@ -93,7 +93,7 @@ export function Personalizacao() {
           <div className="space-y-1">
             <Label htmlFor="boas" className="text-sm font-medium">Recado dos embaixadores <span className="font-normal text-xs text-muted-foreground tnum">({boasVindas.length}/400)</span></Label>
             <p className="text-xs text-muted-foreground">Aparece no topo da tela inicial de todos. Deixe vazio para não mostrar.</p>
-            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder="Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta." />
+            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder={me.jornada === 'dados' ? 'Ex.: Faltam 5 dias para a Fase 1 fechar: faça os 4 passos e inscreva-se no pitch.' : 'Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta.'} />
           </div>
 
           <div className="space-y-1">
@@ -113,15 +113,25 @@ export function Personalizacao() {
         <div className="eyebrow">Pré-visualização</div>
         <div className="overflow-hidden rounded-xl border bg-background" style={{ ['--cliente' as string]: previewCor, ['--cliente-soft' as string]: `color-mix(in oklch, ${previewCor} 14%, var(--card))` }}>
           <div className="flex items-center gap-2.5 border-b bg-card px-3 py-2.5">
-            <ClientMark name={me.empresaCurta} logo={logo} size={28} />
+            <ClientMark name={me.empresaCurta} logo={logo} size={me.jornada === 'dados' ? 23 : 28} largo={me.jornada === 'dados'} />
             <span className="text-muted-foreground/60 text-sm">×</span>
-            <span><AppBrand /><span className="block eyebrow leading-3">{me.empresaCurta}</span></span>
+            {me.jornada === 'dados' ? <AppBrand /> : <span><AppBrand /><span className="block eyebrow leading-3">{me.empresaCurta}</span></span>}
             <span className="ml-auto rounded-md bg-[var(--cliente-soft)] px-2.5 py-1 text-xs font-medium relative after:absolute after:inset-x-2 after:-bottom-[9px] after:h-0.5 after:rounded-full after:bg-[var(--cliente)]">Início</span>
           </div>
           <div className="p-3 space-y-3">
             {boasVindas.trim() && (
               <div className="rounded-lg border border-[var(--cliente)] bg-[var(--cliente-soft)] px-3 py-2 text-xs"><span className="font-semibold">Recado dos embaixadores: </span>{boasVindas}</div>
             )}
+            {me.jornada === 'dados' ? (
+              <div className="space-y-2 rounded-lg border bg-gradient-to-br from-[var(--cliente-soft)] to-card p-3">
+                <div className="eyebrow text-muted-foreground">Desafio Genie</div>
+                <div className="font-display text-base">Olá, Ana</div>
+                <div className="grid grid-cols-4 gap-1.5">{['Passos 2/4', 'Inscritos 48', 'Prêmios', 'Dias 12'].map((x) => (
+                  <div key={x} className="rounded-md border bg-card px-1.5 py-1.5 text-[10px] text-muted-foreground">{x}</div>
+                ))}</div>
+                <div className="rounded-md border border-[var(--cliente)] bg-card px-2 py-1.5 text-[11px]"><span className="font-semibold" style={{ color: 'var(--cliente)' }}>Ranking:</span> você está em 18º · top 200 ganha a camiseta</div>
+              </div>
+            ) : (<>
             <div className="overflow-hidden rounded-lg border border-[var(--cliente)] bg-card">
               <div className="h-1 bg-[var(--cliente)]" />
               <div className="p-3">
@@ -135,9 +145,10 @@ export function Personalizacao() {
                 <div key={p.n} className={`w-12 rounded-t-md ${p.h} ${p.n === 1 ? 'bg-[var(--cliente)] text-white' : 'bg-muted text-muted-foreground'} flex items-start justify-center pt-1 text-xs font-semibold`}>{p.n}</div>
               ))}
             </div>
+            </>)}
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">É assim que o cabeçalho, a missão da vez e o pódio ficam para os participantes.</p>
+        <p className="text-xs text-muted-foreground">{me.jornada === 'dados' ? 'É assim que o cabeçalho, o quadro do Início e o ranking ficam para os participantes.' : 'É assim que o cabeçalho, a missão da vez e o pódio ficam para os participantes.'}</p>
       </div>
     </div>
   );

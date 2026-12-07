@@ -68,7 +68,7 @@ targets:
   default:
     default: true
     workspace:
-      host: https://<workspace>  # o install.sh escreve o host do workspace de destino
+      host: https://fevm-process-discovery.cloud.databricks.com
 
     variables:
       postgres_branch: projects/missoes-genie/branches/production

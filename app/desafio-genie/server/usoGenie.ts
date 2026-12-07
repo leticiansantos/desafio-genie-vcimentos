@@ -55,6 +55,26 @@ const somaDias = (d: string, n: number) => iso(new Date(Date.parse(d + 'T12:00:0
 /** Window that counts for a month: day 1 to day 28 (the official monthly count closes on the 28th). */
 const janela = (mes: string) => ({ ini: `${mes}-01`, fim: `${mes}-28` });
 const mesAnterior = (mes: string) => { const [a, m] = mes.split('-').map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`; };
+/**
+ * Least privilege: the install creates two filtered views in the app schema (Genie question events only, and query metrics
+ * without the SQL text) and gives the app SELECT on them instead of the whole audit log and query history.
+ * Without those views (older installs) the app still reads the system tables.
+ */
+const limpa = (x: string | undefined) => (x ?? '').replace(/[^A-Za-z0-9_.`-]/g, '');
+// The views live in a schema of their own (UC_SCHEMA_SISTEMA) that participants cannot read; older installs had them in UC_SCHEMA.
+const SCHEMAS = [limpa(process.env.UC_SCHEMA_SISTEMA), limpa(process.env.UC_SCHEMA)].filter(Boolean);
+const escolhida = new Map<string, Promise<string>>();
+/** The first filtered view that exists (checked once per start), else the system table. */
+function tabelaSys(view: string, sistema: string): Promise<string> {
+  const c = escolhida.get(view);
+  if (c) return c;
+  const v = SCHEMAS.reduce<Promise<string>>((acc, sc) => acc.then((achou) => achou !== sistema ? achou
+    : sqlSp(`SELECT 1 FROM ${sc}.${view} LIMIT 0`).then(() => `${sc}.${view}`, () => sistema)), Promise.resolve(sistema));
+  escolhida.set(view, v);
+  return v;
+}
+export const sysAudit = () => tabelaSys('sys_genie_audit', 'system.access.audit');
+export const sysQuery = () => tabelaSys('sys_query_metricas', 'system.query.history');
 const ACOES_PERGUNTA = ['genieStartConversationMessage', 'genieCreateConversationMessage', 'createConversationMessage', 'regenerateConversationMessage', 'createGenieChatResponse'];
 
 function filtroWorkspaces(): string {
@@ -114,7 +134,7 @@ async function calcularUso(mes: string, ctx: Ctx, diaHoje: string): Promise<Uso>
         AND usage_date BETWEEN CAST(:ini AS DATE) AND CAST(:fim AS DATE) AND identity_metadata.run_as LIKE '%@%' AND usage_quantity > 0${ws}
       GROUP BY ALL`, [{ name: 'ini', value: ja.ini }, { name: 'fim', value: jm.fim }])),
     tolerar(sqlSp(`SELECT lower(user_identity.email) AS email, COUNT(*) AS n
-      FROM system.access.audit
+      FROM ${await sysAudit()}
       WHERE event_date BETWEEN CAST(:ini AS DATE) AND CAST(:fim AS DATE) AND action_name IN (${ACOES_PERGUNTA.map((a) => `'${a}'`).join(', ')})
         AND response.status_code = 200 AND user_identity.email LIKE '%@%'${ws}
       GROUP BY ALL`, [{ name: 'ini', value: jm.ini }, { name: 'fim', value: jm.fim }])),
@@ -209,16 +229,16 @@ async function custoPorPessoa(mes: string): Promise<Map<string, { usd: number; c
   const jm = janela(mes); const ws = filtroWorkspaces();
   const genie = "(query_source.genie_space_id IS NOT NULL OR client_application IN ('DatabricksGenie', 'Databricks SQL Genie Space'))";
   const rows = await sqlSp(`WITH q AS (
-      SELECT lower(executed_by) AS email, compute.warehouse_id AS wh, SUM(total_duration_ms) AS ms, COUNT(*) AS n FROM system.query.history
+      SELECT lower(executed_by) AS email, compute.warehouse_id AS wh, SUM(total_duration_ms) AS ms, COUNT(*) AS n FROM ${await sysQuery()}
       WHERE start_time >= CAST(:ini AS TIMESTAMP) AND start_time < date_add(CAST(:fim AS DATE), 1) AND ${genie} AND executed_by LIKE '%@%'${ws}
       GROUP BY ALL),
-    t AS (SELECT compute.warehouse_id AS wh, SUM(total_duration_ms) AS tot FROM system.query.history
+    t AS (SELECT compute.warehouse_id AS wh, SUM(total_duration_ms) AS tot FROM ${await sysQuery()}
       WHERE start_time >= CAST(:ini AS TIMESTAMP) AND start_time < date_add(CAST(:fim AS DATE), 1) AND compute.warehouse_id IS NOT NULL${ws} GROUP BY ALL),
     w AS (SELECT u.usage_metadata.warehouse_id AS wh, SUM(u.usage_quantity * p.pricing.default) AS usd
       FROM system.billing.usage u JOIN system.billing.list_prices p ON u.sku_name = p.sku_name AND p.currency_code = 'USD'
         AND u.usage_start_time >= p.price_start_time AND (p.price_end_time IS NULL OR u.usage_start_time < p.price_end_time)
       WHERE u.usage_date BETWEEN CAST(:ini AS DATE) AND CAST(:fim AS DATE) AND u.usage_metadata.warehouse_id IS NOT NULL${ws.replace('workspace_id', 'u.workspace_id')} GROUP BY ALL)
-    SELECT q.email, CAST(SUM(coalesce(w.usd, 0) * q.ms / t.tot) AS DOUBLE) AS usd, SUM(q.n) AS n
+    SELECT q.email, CAST(SUM(coalesce(w.usd, 0) * q.ms / NULLIF(t.tot, 0)) AS DOUBLE) AS usd, SUM(q.n) AS n
     FROM q JOIN t ON q.wh = t.wh LEFT JOIN w ON w.wh = q.wh GROUP BY q.email`, [{ name: 'ini', value: jm.ini }, { name: 'fim', value: jm.fim }]);
   return new Map(rows.map((r) => [String(r[0]), { usd: Number(r[1] ?? 0), consultas: Number(r[2] ?? 0) }]));
 }

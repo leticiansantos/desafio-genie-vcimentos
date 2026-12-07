@@ -1,0 +1,305 @@
+{
+ "_sobre": "Áreas do Desafio Genie Votorantim Cimentos (06/12/2026). schemas_dados vazio = área ainda sem dados no lake: usa o VC em números e as planilhas. Nomes dos schemas são PROPOSTA a confirmar com a VC Digital.",
+ "marca": {
+  "empresa": "Votorantim Cimentos",
+  "agente": {
+   "pt": "VC em números",
+   "en": "VC in numbers",
+   "es": "VC en números"
+  },
+  "fonte": {
+   "pt": "resultados do 3T26 e Relatório Integrado 2025",
+   "en": "3Q26 results and 2025 Integrated Report",
+   "es": "resultados del 3T26 e Informe Integrado 2025"
+  },
+  "fonte_curta": {
+   "pt": "RI da VC",
+   "en": "VC investor relations",
+   "es": "RI de VC"
+  },
+  "temas_agente": {
+   "pt": "receita, EBITDA e volume por região (Brasil, VCNA, VCEA e América Latina), capacidade, metas ESG e as áreas do desafio",
+   "en": "revenue, EBITDA and volume by region (Brazil, VCNA, VCEA and Latin America), capacity, ESG goals and the challenge areas",
+   "es": "ingresos, EBITDA y volumen por región (Brasil, VCNA, VCEA y América Latina), capacidad, metas ESG y las áreas del desafío"
+  },
+  "programa": {
+   "nome": "VC Data Champions · 2026",
+   "logo": true,
+   "chamada": {
+    "pt": "O VC Data Champions foi o primeiro contato de muita gente com a Databricks. O Desafio Genie é a evolução: agora cada área avança com os próprios dados.",
+    "en": "VC Data Champions was many people's first contact with Databricks. The Genie Challenge is the next step: now each area moves forward with its own data.",
+    "es": "VC Data Champions fue el primer contacto de mucha gente con Databricks. El Desafío Genie es la evolución: ahora cada área avanza con sus propios datos."
+   },
+   "resumo": {
+    "pt": "Entre abril e julho de 2026, o programa da VC Digital levou colaboradores por cerca de 90 dias de trilhas na Databricks Academy (Engenharia, Ciência e Análise de Dados), com mentorias e workshops da BlueShift e da Databricks. Foi uma base importante para conhecer a plataforma. O próximo passo é usar o que foi aprendido no dia a dia da sua área.",
+    "en": "Between April and July 2026, the VC Digital program took employees through about 90 days of tracks at Databricks Academy (Data Engineering, Science and Analytics), with mentoring and workshops by BlueShift and Databricks. It was an important foundation to get to know the platform. The next step is to use what was learned in your area's daily work.",
+    "es": "Entre abril y julio de 2026, el programa de VC Digital llevó a colaboradores por unos 90 días de rutas en Databricks Academy (Ingeniería, Ciencia y Análisis de Datos), con mentorías y talleres de BlueShift y Databricks. Fue una base importante para conocer la plataforma. El próximo paso es usar lo aprendido en el día a día de tu área."
+   },
+   "link": null,
+   "fonte": {
+    "pt": "Números do programa (VC Digital, 2026).",
+    "en": "Program figures (VC Digital, 2026).",
+    "es": "Cifras del programa (VC Digital, 2026)."
+   },
+   "numeros": [
+    {
+     "valor": "247",
+     "rotulo": {
+      "pt": "participantes",
+      "en": "participants",
+      "es": "participantes"
+     }
+    },
+    {
+     "valor": "151",
+     "rotulo": {
+      "pt": "no ranking final",
+      "en": "in the final ranking",
+      "es": "en el ranking final"
+     }
+    },
+    {
+     "valor": "3",
+     "rotulo": {
+      "pt": "trilhas: Engenharia, Ciência e Análise",
+      "en": "tracks: Engineering, Science and Analytics",
+      "es": "rutas: Ingeniería, Ciencia y Análisis"
+     }
+    },
+    {
+     "valor": "90",
+     "rotulo": {
+      "pt": "dias de programa",
+      "en": "days of program",
+      "es": "días de programa"
+     }
+    }
+   ],
+   "itens": [
+    {
+     "titulo": {
+      "pt": "O que foi",
+      "en": "What it was",
+      "es": "Qué fue"
+     },
+     "texto": {
+      "pt": "Trilhas personalizadas na Databricks Academy, comunidade, mentorias e certificação em 3 níveis, com patrocínio executivo e organização da VC Digital.",
+      "en": "Personalized tracks at Databricks Academy, community, mentoring and 3-level certification, with executive sponsorship and organized by VC Digital.",
+      "es": "Rutas personalizadas en Databricks Academy, comunidad, mentorías y certificación en 3 niveles, con patrocinio ejecutivo y organización de VC Digital."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "O que ficou",
+      "en": "What remained",
+      "es": "Qué quedó"
+     },
+     "texto": {
+      "pt": "Pessoas que já conhecem a plataforma em várias áreas da VC: a referência para quem está começando agora.",
+      "en": "People across VC areas who already know the platform: the reference for those starting now.",
+      "es": "Personas que ya conocen la plataforma en varias áreas de VC: la referencia para quien empieza ahora."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "O que muda agora",
+      "en": "What changes now",
+      "es": "Qué cambia ahora"
+     },
+     "texto": {
+      "pt": "No Data Champions o foco foi aprender a plataforma. No Desafio Genie o foco é a sua área: perguntar aos próprios dados, mostrar o resultado e levar o caso adiante.",
+      "en": "In Data Champions the focus was learning the platform. In the Genie Challenge the focus is your area: asking your own data, showing the result and taking the case forward.",
+      "es": "En Data Champions el foco fue aprender la plataforma. En el Desafío Genie el foco es tu área: preguntar a tus propios datos, mostrar el resultado y llevar el caso adelante."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "Quem já participou",
+      "en": "If you took part",
+      "es": "Si ya participaste"
+     },
+     "texto": {
+      "pt": "Use o que aprendeu como ponto de partida e ajude a sua área no Genie Pitch.",
+      "en": "Use what you learned as a starting point and help your area in the Genie Pitch.",
+      "es": "Usa lo que aprendiste como punto de partida y ayuda a tu área en el Genie Pitch."
+     }
+    }
+   ]
+  }
+ },
+ "catalogo_geral": "vc_workshops.vc_geral",
+ "perguntas_gerais": [
+  {
+   "pt": "No VC em números, qual foi a receita líquida e o EBITDA ajustado por região no 3T26 e no acumulado de 2026?",
+   "en": "In VC in numbers, what were net revenue and adjusted EBITDA by region in 3Q26 and year to date 2026?",
+   "es": "En VC en números, ¿cuáles fueron los ingresos netos y el EBITDA ajustado por región en el 3T26 y en el acumulado de 2026?"
+  },
+  {
+   "pt": "No VC em números, como evoluiu a margem EBITDA consolidada trimestre a trimestre desde 2025?",
+   "en": "In VC in numbers, how has the consolidated EBITDA margin evolved quarter by quarter since 2025?",
+   "es": "En VC en números, ¿cómo evolucionó el margen EBITDA consolidado trimestre a trimestre desde 2025?"
+  },
+  {
+   "pt": "No VC em números, qual a capacidade de cimento e o número de fábricas por região e país?",
+   "en": "In VC in numbers, what is the cement capacity and number of plants by region and country?",
+   "es": "En VC en números, ¿cuál es la capacidad de cemento y el número de fábricas por región y país?"
+  },
+  {
+   "pt": "No glossário de áreas da VC, o que a minha área faz e onde estão os dados dela?",
+   "en": "In the VC area glossary, what does my area do and where is its data?",
+   "es": "En el glosario de áreas de VC, ¿qué hace mi área y dónde están sus datos?"
+  }
+ ],
+ "perguntas_agente": [
+  {
+   "pt": "Compare a receita e o EBITDA ajustado de VCBR, VCNA, VCEA e VCLatam no 3T26 contra o 3T25 e explique as variações.",
+   "en": "Compare revenue and adjusted EBITDA of VCBR, VCNA, VCEA and VCLatam in 3Q26 versus 3Q25 and explain the changes.",
+   "es": "Compara los ingresos y el EBITDA ajustado de VCBR, VCNA, VCEA y VCLatam en el 3T26 frente al 3T25 y explica las variaciones."
+  },
+  {
+   "pt": "Monte um resumo executivo do 3T26: resultados, alavancagem, investimentos e destaques de descarbonização.",
+   "en": "Prepare an executive summary of 3Q26: results, leverage, investments and decarbonization highlights.",
+   "es": "Prepara un resumen ejecutivo del 3T26: resultados, apalancamiento, inversiones y destacados de descarbonización."
+  },
+  {
+   "pt": "Quanto falta para cada meta de sustentabilidade 2030 e qual meta está mais distante?",
+   "en": "How far is each 2030 sustainability goal, and which one is the furthest?",
+   "es": "¿Cuánto falta para cada meta de sostenibilidad 2030 y cuál está más lejos?"
+  },
+  {
+   "pt": "Quais áreas já fizeram workshop e têm dados no lake, e por onde cada uma pode começar no Desafio Genie?",
+   "en": "Which areas have held a workshop and have data in the lake, and where can each start in the Genie Challenge?",
+   "es": "¿Qué áreas ya hicieron taller y tienen datos en el lake, y por dónde puede empezar cada una en el Desafío Genie?"
+  }
+ ],
+ "schema_planilhas_padrao": "vc_workshops.planilhas_outras",
+ "areas": [
+  {
+   "nome": "Logística",
+   "workshop": "Logística (24/09)",
+   "schemas_dados": [
+    "vc_workshops.logistica"
+   ],
+   "schema_planilhas": "vc_workshops.planilhas_logistica",
+   "perguntas": [
+    {
+     "pt": "Qual o custo de frete por tonelada por rota e onde o frete ficou acima do piso mínimo no último mês?",
+     "en": "What is the freight cost per tonne by route, and where was freight above the minimum floor last month?",
+     "es": "¿Cuál es el costo de flete por tonelada por ruta y dónde quedó por encima del piso mínimo el último mes?"
+    },
+    {
+     "pt": "Qual o OTIF por regional e quais clientes recebem fora do prazo com mais frequência?",
+     "en": "What is OTIF by region and which customers most often receive late?",
+     "es": "¿Cuál es el OTIF por regional y qué clientes reciben fuera de plazo con más frecuencia?"
+    },
+    {
+     "pt": "Como evoluiu o TMAC por fábrica nos últimos 6 meses?",
+     "en": "How has truck turnaround time (TMAC) evolved by plant over the last 6 months?",
+     "es": "¿Cómo evolucionó el TMAC por fábrica en los últimos 6 meses?"
+    },
+    {
+     "pt": "Qual a participação de cada transportadora no volume e no custo de frete?",
+     "en": "What is each carrier's share of volume and freight cost?",
+     "es": "¿Cuál es la participación de cada transportista en el volumen y en el costo de flete?"
+    }
+   ]
+  },
+  {
+   "nome": "Eficiência Logística e Torre de Controle",
+   "workshop": "Logística (24/09)",
+   "schemas_dados": [
+    "vc_workshops.logistica"
+   ],
+   "schema_planilhas": "vc_workshops.planilhas_eficiencia_logistica_e_torre_de_controle",
+   "perguntas": [
+    {
+     "pt": "Quais empilhadeiras ficaram abaixo de 96% de disponibilidade e qual a multa estimada por locadora?",
+     "en": "Which forklifts fell below 96% availability and what is the estimated penalty by rental company?",
+     "es": "¿Qué montacargas quedaron por debajo del 96% de disponibilidad y cuál es la multa estimada por empresa de alquiler?"
+    },
+    {
+     "pt": "Quantas cargas viraram frete especial (FD) por regional e por mês?",
+     "en": "How many loads became special freight (FD) by region and month?",
+     "es": "¿Cuántas cargas se volvieron flete especial (FD) por regional y por mes?"
+    }
+   ]
+  },
+  {
+   "nome": "Comercial e Inteligência de Mercado",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_comercial_e_inteligencia_de_mercado",
+   "perguntas": []
+  },
+  {
+   "nome": "Industrial e Manutenção",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_industrial_e_manutencao",
+   "perguntas": []
+  },
+  {
+   "nome": "ESG e Sustentabilidade",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_esg_e_sustentabilidade",
+   "perguntas": []
+  },
+  {
+   "nome": "Suprimentos",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_suprimentos",
+   "perguntas": []
+  },
+  {
+   "nome": "Pessoas e RH",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_pessoas_e_rh",
+   "perguntas": []
+  },
+  {
+   "nome": "Finanças, Controladoria e Planejamento",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_financas_controladoria_e_planejamento",
+   "perguntas": []
+  },
+  {
+   "nome": "TI e Business Partners",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_ti_e_business_partners",
+   "perguntas": []
+  },
+  {
+   "nome": "Dados e Analytics (VC Digital)",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_dados_e_analytics_vc_digital",
+   "perguntas": []
+  },
+  {
+   "nome": "VCNA (América do Norte)",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_vcna_america_do_norte",
+   "perguntas": []
+  },
+  {
+   "nome": "VCEA (Europa e Ásia)",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_vcea_europa_e_asia",
+   "perguntas": []
+  },
+  {
+   "nome": "VCLatam (América Latina)",
+   "workshop": null,
+   "schemas_dados": [],
+   "schema_planilhas": "vc_workshops.planilhas_vclatam_america_latina",
+   "perguntas": []
+  }
+ ]
+}

@@ -12,12 +12,15 @@ import { Personalizacao } from '../components/Personalizacao';
 import { OpcoesPerguntas } from '../components/OpcoesPerguntas';
 import { AdminVideos } from '../components/AdminVideos';
 import { AdminEmbaixadores } from '../components/AdminEmbaixadores';
+import { AdminCalendarioJornada } from '../components/AdminCalendarioJornada';
+import { AdminPerguntasJornada } from '../components/AdminPerguntasJornada';
 import { AdminPitch } from '../components/AdminPitch';
 import { AdminCalendario } from '../components/AdminCalendario';
 import { AdminUsoGenie } from '../components/AdminUsoGenie';
 import { useMe, useTourAuto } from '../lib/me';
 import { AdminHoje } from '../components/AdminHoje';
 import { AdminPerfis } from '../components/AdminPerfis';
+import { AdminJornada, ParticipantesJornada } from '../components/AdminJornada';
 
 const ABAS = ['hoje', 'participantes', 'uso', 'perfis', 'lembretes', 'moderacao', 'ideias', 'perguntas', 'pitch', 'videos', 'calendario', 'equipe', 'personalizacao'];
 const abaInicial = () => { const a = new URLSearchParams(window.location.search).get('aba') ?? ''; return ABAS.includes(a) ? a : 'hoje'; };
@@ -67,36 +70,40 @@ export function Embaixadores() {
   if (!part || !me) return <div className="space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-28 w-full" /><Skeleton className="h-96 w-full" /></div>;
 
   const reg = part.filter((p) => p.registrado);
+  // "Seus dados" journey: the M1 to M7 tabs (today, reminders, moderation, ideas, calendar) do not apply.
+  const jornada = me.jornada === 'dados';
+  const abaAtual = jornada && ['hoje', 'lembretes', 'moderacao', 'ideias'].includes(aba) ? 'jornada' : aba;
   const m5 = me.missoes.find((m) => m.codigo === 'M5');
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Visível só para os embaixadores" title="Área dos embaixadores"
-        description="Comece pela aba Hoje: ela lista o que fazer agora. As outras abas estão na ordem da rotina: acompanhar, conteúdo e configurar." />
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+        description={me.jornada === 'dados' ? 'Acompanhe os 4 passos da Fase 1, as inscrições no Genie Pitch e os resultados dos workshops. Os CSVs têm nome e e-mail: use só para o programa.' : 'Comece pela aba Hoje: ela lista o que fazer agora. As outras abas estão na ordem da rotina: acompanhar, conteúdo e configurar.'} />
+      {!jornada && <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
         <Kpi accent label="Registrados" value={String(reg.length)} note="fizeram a primeira pergunta" />
         <Kpi label="Sem pergunta" value={String(part.length - reg.length)} note="cadastrados, falta perguntar" />
         <Kpi label="Perguntas no app" value={String(part.reduce((a, p) => a + p.perguntas, 0))} note="inclui as fora das missões" />
         <Kpi label="Para aprovar" value={String(pendentes)} note="publicações na Comunidade" />
         <Kpi label="Ideias da M5" value={String(ideias.length)} note="candidatas ao Genie Pitch" />
-      </div>
+      </div>}
 
-      <Tabs value={aba} onValueChange={setAba}>
+      <Tabs value={abaAtual} onValueChange={setAba}>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-2" data-tour="abas">
           <div className="flex flex-col gap-1">
             <span className="eyebrow px-1">Acompanhar</span>
             <TabsList className="h-auto flex-wrap justify-start [&>button]:flex-none">
-              <TabsTrigger value="hoje" data-tour="aba-hoje">Hoje{(me.missoes.some((m) => m.aguardando) || pendentes > 0) && <span className="ml-1.5 size-2 rounded-full bg-[var(--warn)] inline-block" aria-label="há algo para fazer hoje" />}</TabsTrigger>
+              {jornada && <TabsTrigger value="jornada">Desafio Seus dados</TabsTrigger>}
+              {!jornada && <TabsTrigger value="hoje" data-tour="aba-hoje">Hoje{(me.missoes.some((m) => m.aguardando) || pendentes > 0) && <span className="ml-1.5 size-2 rounded-full bg-[var(--warn)] inline-block" aria-label="há algo para fazer hoje" />}</TabsTrigger>}
               <TabsTrigger value="participantes">Participantes</TabsTrigger>
               <TabsTrigger value="uso" data-tour="aba-uso">Uso do Genie</TabsTrigger>
               <TabsTrigger value="perfis" data-tour="aba-perfis">Perfis e custo</TabsTrigger>
-              <TabsTrigger value="lembretes">Lembretes</TabsTrigger>
+              {!jornada && <TabsTrigger value="lembretes">Lembretes</TabsTrigger>}
             </TabsList>
           </div>
           <div className="flex flex-col gap-1">
             <span className="eyebrow px-1">Conteúdo</span>
             <TabsList className="h-auto flex-wrap justify-start [&>button]:flex-none">
-              <TabsTrigger value="moderacao">Moderação{pendentes > 0 && <span className="ml-1.5 rounded-full bg-[var(--warn)] px-1.5 text-[10px] font-semibold text-white tnum">{pendentes}</span>}</TabsTrigger>
-              <TabsTrigger value="ideias">Ideias</TabsTrigger>
+              {!jornada && <TabsTrigger value="moderacao">Moderação{pendentes > 0 && <span className="ml-1.5 rounded-full bg-[var(--warn)] px-1.5 text-[10px] font-semibold text-white tnum">{pendentes}</span>}</TabsTrigger>}
+              {!jornada && <TabsTrigger value="ideias">Ideias</TabsTrigger>}
               <TabsTrigger value="perguntas">Perguntas</TabsTrigger>
               <TabsTrigger value="pitch">Pitch</TabsTrigger>
               <TabsTrigger value="videos">Vídeos</TabsTrigger>
@@ -105,20 +112,23 @@ export function Embaixadores() {
           <div className="flex flex-col gap-1">
             <span className="eyebrow px-1">Configurar</span>
             <TabsList className="h-auto flex-wrap justify-start [&>button]:flex-none">
-              <TabsTrigger value="calendario" data-tour="aba-calendario">Calendário{me.missoes.some((m) => m.aguardando) && <span className="ml-1.5 size-2 rounded-full bg-[var(--warn)] inline-block" aria-label="missão aguardando abertura" />}</TabsTrigger>
+              {jornada && <TabsTrigger value="calendario">Calendário</TabsTrigger>}
+              {!jornada && <TabsTrigger value="calendario" data-tour="aba-calendario">Calendário{me.missoes.some((m) => m.aguardando) && <span className="ml-1.5 size-2 rounded-full bg-[var(--warn)] inline-block" aria-label="missão aguardando abertura" />}</TabsTrigger>}
               <TabsTrigger value="equipe">Equipe</TabsTrigger>
               <TabsTrigger value="personalizacao" data-tour="aba-personalizacao">Personalização</TabsTrigger>
             </TabsList>
           </div>
         </div>
 
+        {jornada && <TabsContent value="jornada"><AdminJornada /></TabsContent>}
         <TabsContent value="hoje"><AdminHoje me={me} part={part} pendentes={pendentes} irAba={irAba} /></TabsContent>
 
         <TabsContent value="uso"><AdminUsoGenie /></TabsContent>
         <TabsContent value="perfis"><AdminPerfis /></TabsContent>
-        <TabsContent value="calendario"><AdminCalendario /></TabsContent>
+        <TabsContent value="calendario">{jornada ? <AdminCalendarioJornada /> : <AdminCalendario />}</TabsContent>
 
-        <TabsContent value="participantes" className="space-y-3">
+        {jornada && <TabsContent value="participantes"><ParticipantesJornada /></TabsContent>}
+        {!jornada && <TabsContent value="participantes" className="space-y-3">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, e-mail ou área" className="pl-9 bg-card" />
@@ -148,7 +158,7 @@ export function Embaixadores() {
             <span className="inline-flex items-center gap-1"><CircleDot className="size-3.5 text-[var(--warn)]" />só declarou o Genie One</span>
             <span>Perguntas inclui as feitas fora das datas das missões.</span>
           </p>
-        </TabsContent>
+        </TabsContent>}
 
         <TabsContent value="moderacao" forceMount className="data-[state=inactive]:hidden"><Moderacao onMudou={contarPendentes} eu={me.email} pts={me.regras.destaque} /></TabsContent>
 
@@ -194,7 +204,7 @@ export function Embaixadores() {
         </TabsContent>
 
         <TabsContent value="perguntas">
-          <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
+          {jornada ? <AdminPerguntasJornada /> : <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
             <Table><TableHeader><TableRow><TableHead className="pl-4">Quando</TableHead><TableHead>Pessoa</TableHead><TableHead>Missão</TableHead><TableHead className="pr-4">Pergunta</TableHead></TableRow></TableHeader>
               <TableBody>{perg.map((q) => (
                 <TableRow key={`${q.criado_em}-${q.email}`}>
@@ -205,7 +215,7 @@ export function Embaixadores() {
                 </TableRow>
               ))}</TableBody></Table>
             {perg.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma pergunta ainda.</p>}
-          </CardContent></Card>
+          </CardContent></Card>}
         </TabsContent>
 
         <TabsContent value="pitch"><AdminPitch /></TabsContent>

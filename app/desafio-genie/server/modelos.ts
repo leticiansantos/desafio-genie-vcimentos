@@ -19,7 +19,8 @@ async function chamar(alias: Alias, payload: unknown): Promise<unknown> {
   if (!name) throw new Error(`Modelo "${alias}" não configurado`);
   client ??= new WorkspaceClient({});
   // No call waits forever: a slow endpoint must not hang the end of a pitch.
-  const limite = alias === 'tts' ? 20_000 : 90_000;
+  // A served Whisper on CPU takes about as long as the audio (60 s chunks): it gets more room than the chat models.
+  const limite = alias === 'tts' ? 20_000 : alias === 'stt' ? 150_000 : 120_000;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tempo = new Promise<never>((_ok, falha) => { timer = setTimeout(() => falha(new Error(`Modelo "${alias}" não respondeu em ${limite / 1000} s`)), limite); });
   try { return await Promise.race([pedido(name, payload), tempo]); } finally { clearTimeout(timer); }
@@ -44,46 +45,48 @@ function texto(raw: unknown): string {
 
 /** Chat completion. No temperature: the current Claude endpoints refuse the parameter (BAD_REQUEST). */
 export async function chat(alias: 'default' | 'fast' | 'stt', messages: unknown[], maxTokens: number): Promise<string> {
-  return texto(await chamar(alias, { messages, max_tokens: maxTokens })).trim();
+  const raw = await chamar(alias, { messages, max_tokens: maxTokens });
+  const t = texto(raw).trim();
+  // Reasoning models (GPT-OSS) spend part of max_tokens thinking: when the answer comes empty or cut, say why in the log.
+  const c = (raw as { choices?: { finish_reason?: string }[]; usage?: unknown })?.choices?.[0];
+  if (!t || c?.finish_reason === 'length') console.log(`[modelos] ${alias}: resposta ${t ? 'cortada' : 'vazia'} (finish_reason=${c?.finish_reason ?? '?'}, usage=${JSON.stringify((raw as { usage?: unknown })?.usage ?? null).slice(0, 300)})`);
+  return t;
 }
 
 export const silencio = (t: string) => t.trim() === '' || /^\[?\s*sil[êe]ncio\s*\]?\.?$/i.test(t.trim());
 
-/** Vocabulary the transcription must keep: Whisper takes it as a prompt, Gemini as an instruction. */
-const VOCABULARIO = 'Genie, Genie One, Databricks, Genie Pitch, SQL.';
+/**
+ * Vocabulary the transcription must keep, given to Whisper as a short sentence in the language spoken. A bare word list
+ * ("Genie, Genie One, Databricks.") made Whisper loop on it in Spanish ("Genie One, Genie One, ...") and decode up to 4 times.
+ */
+const VOCABULARIO: Record<'pt' | 'en' | 'es', string> = {
+  pt: 'Falo do Genie One e do Genie Pitch da Databricks.',
+  en: 'I talk about Genie One and the Genie Pitch by Databricks.',
+  es: 'Hablo del Genie One y del Genie Pitch de Databricks.',
+};
 /**
  * Which kind of endpoint transcribes: a chat model that hears audio (Gemini, the default) or the Whisper served by
  * scripts/registrar_whisper.py for workspaces without Gemini (MODEL_STT_TIPO=whisper in the installation file).
  */
-const tipoStt = () => (process.env.DATABRICKS_SERVING_ENDPOINT_STT_TIPO ?? '').trim().toLowerCase();
-/** "whisper": scripts/registrar_whisper.py; "whisper-system": system.ai.whisper_large_v3 served by the Instalar notebook. */
-const sttWhisper = () => tipoStt() === 'whisper' || tipoStt() === 'whisper-system';
+const sttWhisper = () => (process.env.DATABRICKS_SERVING_ENDPOINT_STT_TIPO ?? '').trim().toLowerCase() === 'whisper';
 
-/** First transcribed text in a serving response, whatever the shape (string, list of strings or rows with "text"). */
-function textoPredicao(out: unknown): string {
-  const p = (out as { predictions?: unknown })?.predictions ?? out;
-  const um = (v: unknown): string => (typeof v === 'string' ? v : v && typeof v === 'object' && 'text' in v ? um((v as { text: unknown }).text) : Array.isArray(v) ? um(v[0]) : '');
-  return um(p);
+// At most 2 transcriptions at a time: more would only make every chunk slower on a CPU endpoint (and pass the time limit).
+const MAX_STT = 2; let emUso = 0; const fila: (() => void)[] = [];
+async function naFila<T>(f: () => Promise<T>): Promise<T> {
+  if (emUso >= MAX_STT) await new Promise<void>((ok) => fila.push(ok));
+  emUso++;
+  try { return await f(); } finally { emUso--; fila.shift()?.(); }
 }
-
-/** system.ai.whisper_large_v3 (MLflow transformers flavor): base64 audio in, text out; the language is detected. */
-async function chamarWhisperSystem(b64: string): Promise<unknown> {
-  try {
-    return await chamar('stt', { inputs: [b64] });
-  } catch (e) {
-    // Some serving versions only take the tabular form of the same input.
-    console.log('[pitch] transcrição: formato alternativo:', (e as Error).message);
-    return chamar('stt', { dataframe_split: { columns: ['audio'], data: [[b64]] } });
-  }
+/** Whisper sometimes returns the vocabulary sentence itself on a silent chunk: that is not speech. */
+export function ecoDoVocabulario(t: string): boolean {
+  const n = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const v = n(t);
+  return v.length > 0 && Object.values(VOCABULARIO).some((f) => n(f).includes(v) || v === n(f));
 }
-
 async function transcreverWhisper(wav: Buffer, idioma: 'pt' | 'en' | 'es'): Promise<string> {
-  const b64 = wav.toString('base64');
-  // The system Whisper detects the language by itself; the project's Whisper takes it as a column.
-  const out = tipoStt() === 'whisper-system'
-    ? await chamarWhisperSystem(b64)
-    : await chamar('stt', { dataframe_records: [{ audio: b64, language: idioma, prompt: VOCABULARIO }] });
-  const t = textoPredicao(out);
+  const out = (await chamar('stt', { dataframe_records: [{ audio: wav.toString('base64'), language: idioma, prompt: VOCABULARIO[idioma] }] })) as { predictions?: { text?: string }[] | { text?: string[] } };
+  const p = out.predictions;
+  const t = (Array.isArray(p) ? p[0]?.text : p?.text?.[0]) ?? '';
   // Whisper writes the brand as it hears it: fix "Jini One", "GenAI One" and the like. A plain "GenAI" stays (it is a real term).
   return t.replace(/(^|[^\p{L}])(G[eê]n[ií]e?|Jini|GenAI|Eugenie)\s+(One|Uan|Wan)(?![\p{L}])/giu, '$1Genie One').replace(/(^|[^\p{L}])(Jini|Gen[ií])(?![\p{L}])/giu, '$1Genie').trim();
 }
@@ -92,8 +95,15 @@ async function transcreverWhisper(wav: Buffer, idioma: 'pt' | 'en' | 'es'): Prom
 export async function transcrever(wav: Buffer, idioma: 'pt' | 'en' | 'es' = 'pt'): Promise<string> {
   if (sttWhisper()) {
     // A served Whisper may still be waking up (it scales to zero): one more try before losing a minute of the pitch.
-    const w = await transcreverWhisper(wav, idioma).catch((e: unknown) => { console.log('[pitch] transcrição: nova tentativa:', (e as Error).message); return transcreverWhisper(wav, idioma); });
-    return silencio(w) ? '' : w;
+    // One more try only for a connection or wake-up error: after a timeout the endpoint is still working on the same chunk,
+    // and sending it again would double its load.
+    const w = await naFila(() => transcreverWhisper(wav, idioma)).catch((e: unknown) => {
+      const m = (e as Error).message;
+      if (/não respondeu em/.test(m)) throw e;
+      console.log('[pitch] transcrição: nova tentativa:', m);
+      return naFila(() => transcreverWhisper(wav, idioma));
+    });
+    return silencio(w) || ecoDoVocabulario(w) ? '' : w;
   }
   const t = await chat('stt', [{
     role: 'user',

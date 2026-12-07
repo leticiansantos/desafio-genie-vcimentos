@@ -5,7 +5,8 @@ createApp({
   plugins: [
     // As rotas do Genie rodam sempre com a identidade do usuário (user_api_scopes: genie),
     // para que cada pergunta conte como uso do Genie da própria pessoa.
-    genie({ spaces: { programa: process.env.DATABRICKS_GENIE_SPACE_ID ?? '' } }),
+    // "Seus dados" journey: a second space, "VC em números" (public company data), answered only from its own tables.
+    genie({ spaces: { programa: process.env.DATABRICKS_GENIE_SPACE_ID ?? '', ...(process.env.GENIE_GERAL_SPACE_ID ? { geral: process.env.GENIE_GERAL_SPACE_ID } : {}) } }),
     // 20 connections: a page load runs its reads in parallel, and 50+ people open the app at the same time on mission days.
     lakebase({ pool: { max: 20 } }),
     server(),

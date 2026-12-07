@@ -156,4 +156,9 @@ body {
 @keyframes destaque-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 .destaque-pulso { animation: destaque-pulso 0.9s ease-out 2; border-radius: 0.75rem; }
 @media (prefers-reduced-motion: reduce) { .destaque-pulso { animation: none; outline: 2px solid var(--brand); outline-offset: 4px; } }
-html { scroll-padding-top: 4.5rem; }
+/* Reserve the scrollbar space on every page, so the header and content do not shift between short and long pages. */
+html { scroll-padding-top: 4.5rem; scrollbar-gutter: stable; overflow-y: scroll; }
+
+/* Modal dialogs lock the body scroll and add a right margin the size of the scrollbar. The scrollbar belongs to html here
+   (overflow-y: scroll), so that margin only pushes the page sideways: remove it. */
+body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }

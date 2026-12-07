@@ -16,7 +16,7 @@ export function BottomNav() {
   const { me } = useMe();
   const { pathname } = useLocation();
   const irPara = useNavigate();
-  const visiveis = nav().filter((n) => !n.restrito || me?.embaixador);
+  const visiveis = nav(me?.jornada).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && !n.restrito || me?.embaixador);
   const barra = visiveis.filter((n) => !n.noMais);
   const mais = visiveis.filter((n) => n.noMais);
   const maisAtivo = mais.some((n) => n.to === pathname);

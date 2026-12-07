@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import {
   Button, DropdownMenu, Input, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@databricks/appkit-ui/react';
@@ -24,6 +24,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 /** Sticky top bar: customer and Databricks marks, navigation, page guide and the signed-in person. */
 export function AppHeader() {
+  const navigate = useNavigate();
   const { t } = useIdioma();
   const { me, abrirTour, abrirTourTela } = useMe();
   const pendente = me?.participante?.registrado ? proximoPasso(me).fase === 'passo' : false;
@@ -32,18 +33,21 @@ export function AppHeader() {
   const [guia, setGuia] = useState(false);
   const simulado = new URLSearchParams(window.location.search).has('hoje');
   const nome = me ? nomeExibido(me) : '';
-  const itens = nav().filter((n) => (!n.restrito || me?.embaixador) && !n.semTopo);
+  const itens = nav(me?.jornada).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || me?.embaixador) && !n.semTopo);
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
       <div className="max-w-6xl mx-auto h-14 px-3 md:px-6 flex items-center gap-3">
         <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label={t('geral.nav.inicio')}>
-          {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={30} />}
-          <span className="text-muted-foreground/60 text-sm" aria-hidden>×</span>
-          <span className="min-w-0">
-            <AppBrand />
-            {me && <span className="block eyebrow leading-3 truncate">{me.empresaCurta}</span>}
-          </span>
+          {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={me.jornada === 'dados' ? 25 : 30} largo={me.jornada === 'dados'} />}
+          <span className="text-muted-foreground/60 text-sm leading-none" aria-hidden>×</span>
+          {/* "Seus dados" journey: one line (company logo × Databricks · Desafio Genie), no company name under it. */}
+          {me?.jornada === 'dados' ? <AppBrand /> : (
+            <span className="min-w-0">
+              <AppBrand />
+              {me && <span className="block eyebrow leading-3 truncate">{me.empresaCurta}</span>}
+            </span>
+          )}
         </NavLink>
 
         <nav data-tour="nav" className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-2 xl:ml-4 shrink-0">
@@ -55,11 +59,11 @@ export function AppHeader() {
         <div className="ml-auto flex items-center gap-1.5">
           {me?.embaixador && simulado && me.hoje && <DataSimulada hoje={me.hoje} inicio={me.programaInicio} fim={me.programaFim} />}
           <TrocaIdioma />
-          <Button data-tour="ajuda" variant="ghost" size="icon" onClick={() => setGuia(true)} aria-label={t('geral.cabecalho.guiaPagina')}>
+          <Button data-tour="ajuda" variant="ghost" size="icon" onClick={() => { if (me?.jornada === 'dados') { void navigate('/sobre' + hojeParam() + '#faq'); return; } setGuia(true); }} aria-label={t('geral.cabecalho.guiaPagina')}>
             <CircleHelp className="size-[18px]" />
           </Button>
           {me && (
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button type="button" data-tour="menu-pessoa" className="flex items-center gap-2 rounded-full pl-1 pr-2 py-1 hover:bg-muted transition-colors" aria-label={t('geral.cabecalho.conta', { nome })}>
                   <PersonMark name={nome} size={30} />
@@ -74,16 +78,18 @@ export function AppHeader() {
                 <DropdownMenuLabel className="font-normal">
                   <div className="text-sm font-medium truncate">{nome}</div>
                   <div className="text-xs text-muted-foreground truncate">{me.email}</div>
-                  {me.participante?.registrado && <div className="mt-1 text-xs text-[var(--brand)] tnum">{t('geral.cabecalho.pontos', { pontos: me.participante.pontos })}{me.participante.posicao ? ` · ${t('geral.cabecalho.lugar', { posicao: me.participante.posicao })}` : ''}</div>}
+                  {me.jornada !== 'dados' && me.participante?.registrado && <div className="mt-1 text-xs text-[var(--brand)] tnum">{t('geral.cabecalho.pontos', { pontos: me.participante.pontos })}{me.participante.posicao ? ` · ${t('geral.cabecalho.lugar', { posicao: me.participante.posicao })}` : ''}</div>}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {me.genieOneUrl && <DropdownMenuItem asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />{t('geral.menu.abrirGenieOne')}</a></DropdownMenuItem>}
-                <DropdownMenuItem asChild><Link to={'/minhas-perguntas' + hojeParam()}><MessageCircleQuestion className="size-4" />{t('geral.menu.minhasPerguntas')}</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><a href={`/api/calendario.ics?lang=${idiomaAtual()}`}><CalendarPlus className="size-4" />{t('geral.menu.calendario')}</a></DropdownMenuItem>
-                <DropdownMenuItem onSelect={abrirTour}><PlayCircle className="size-4" />{t('geral.menu.comoFunciona')}</DropdownMenuItem>
-                {tourPagina && <DropdownMenuItem onSelect={() => abrirTourTela(tourPagina)}><MousePointerClick className="size-4" />{t('geral.menu.mostrarTela')}</DropdownMenuItem>}
+                {me.jornada !== 'dados' && <DropdownMenuItem asChild><Link to={'/minhas-perguntas' + hojeParam()}><MessageCircleQuestion className="size-4" />{t('geral.menu.minhasPerguntas')}</Link></DropdownMenuItem>}
+                <DropdownMenuItem asChild><a href={`/api/calendario.ics?lang=${idiomaAtual()}`}><CalendarPlus className="size-4" />{t(me.jornada === 'dados' ? 'jornada.menu.calendario' : 'geral.menu.calendario')}</a></DropdownMenuItem>
+                {me.jornada === 'dados'
+                  ? <DropdownMenuItem asChild><Link to={'/sobre' + hojeParam()}><PlayCircle className="size-4" />{t('jornada.menu.comoFunciona')}</Link></DropdownMenuItem>
+                  : <DropdownMenuItem onSelect={abrirTour}><PlayCircle className="size-4" />{t('geral.menu.comoFunciona')}</DropdownMenuItem>}
+                {me.jornada !== 'dados' && tourPagina && <DropdownMenuItem onSelect={() => abrirTourTela(tourPagina)}><MousePointerClick className="size-4" />{t('geral.menu.mostrarTela')}</DropdownMenuItem>}
                 {me.participante && <DropdownMenuItem className="text-[var(--bad)]" onSelect={() => {
-                  if (!window.confirm(t('geral.menu.confirmarSair'))) return;
+                  if (!window.confirm(t(me.jornada === 'dados' ? 'jornada.menu.confirmarSair' : 'geral.menu.confirmarSair'))) return;
                   void post('/api/sair', { confirmo: true }).then((r) => { if (r.ok) window.location.assign('/'); else window.alert(r.error ?? t('geral.menu.naoSaiu')); });
                 }}><LogOut className="size-4" />{t('geral.menu.sair')}</DropdownMenuItem>}
               </DropdownMenuContent>
@@ -109,7 +115,7 @@ function DataSimulada({ hoje, inicio, fim }: { hoje: string; inicio: string; fim
   const valida = /^\d{4}-\d{2}-\d{2}$/.test(escolhida) && escolhida.slice(0, 4) >= '2000';
   const dm = (iso: string) => iso.split('-').reverse().join('/');
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button type="button" className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold tnum ${fora ? 'border-[var(--bad)] text-[var(--bad)] bg-[var(--bad-bg)]' : 'border-[var(--warn)] text-[var(--warn)] bg-[var(--warn-bg)]'}`}
           title={fora ? t('geral.simulada.foraTitulo') : t('geral.simulada.chipTitulo')}>

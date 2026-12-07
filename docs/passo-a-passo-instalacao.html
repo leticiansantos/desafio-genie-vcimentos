@@ -7,11 +7,11 @@
   @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1b3139; font-size: 10.5pt; line-height: 1.45; margin: 0; }
-  h1 { font-size: 21pt; margin: 0 0 4px; color: #1b3139; }
+  h1 { font-size: 21pt; margin: 0 0 4px; color: #14224A; }
   h2 { font-size: 13.5pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #ff3621; page-break-after: avoid; }
   h3 { font-size: 11pt; margin: 14px 0 6px; page-break-after: avoid; }
   .sub { color: #5a6f77; font-size: 10.5pt; margin-bottom: 14px; }
-  .capa { border-left: 6px solid #ff3621; padding: 10px 14px; background: #f9f7f4; margin-bottom: 14px; }
+  .capa { border-left: 6px solid #14224A; padding: 10px 14px; background: #f4f6fa; margin-bottom: 14px; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; page-break-inside: avoid; }
   th, td { border: 1px solid #d9dee0; padding: 5px 7px; text-align: left; vertical-align: top; }
   th { background: #eef1f2; font-weight: 600; }
@@ -21,6 +21,8 @@
   .quem { display: inline-block; font-size: 8.5pt; font-weight: 700; color: #fff; background: #1b3139; border-radius: 3px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
   .quem.admin { background: #ff3621; }
   .quem.meta { background: #7b3fa0; }
+  .quem.dados { background: #0b6bcb; }
+  .quem.entra { background: #b8860b; }
   .quem.emb { background: #00875a; }
   .alerta { border: 1px solid #f5c26b; background: #fff8e8; padding: 8px 10px; border-radius: 4px; margin: 8px 0; page-break-inside: avoid; }
   .ok { border: 1px solid #9fd4b8; background: #effaf4; padding: 8px 10px; border-radius: 4px; margin: 8px 0; page-break-inside: avoid; }
@@ -33,151 +35,149 @@
 <body>
 
 <h1>Desafio Genie · Votorantim Cimentos</h1>
-<div class="sub">Passo a passo da instalação no workspace Databricks da Votorantim, para a sessão conduzida junto com o cliente</div>
+<div class="sub">Passo a passo da instalação no workspace Databricks da VC, para a sessão conduzida junto com o cliente</div>
 
 <div class="capa">
-  <b>Como a sessão funciona:</b> quem executa é a equipe da Votorantim, no próprio ambiente. A Databricks orienta.
-  Nada é instalado em máquina local: tudo é feito na interface do workspace, a partir do repositório
-  <code>github.com/leticiansantos/desafio-genie-vcimentos</code> (Git folder) ou do arquivo <code>desafio-genie-vcimentos-2026.12.04.zip</code>.<br>
-  <span class="tempo">Duração prevista: 45 a 60 minutos de sessão, mais 20 a 40 minutos para a transcrição do pitch ficar pronta (em segundo plano).</span>
+  <b>Como a sessão funciona:</b> quem executa é a equipe da VC, no próprio ambiente. A Databricks orienta.
+  Nada é instalado em máquina local: tudo acontece na interface do workspace, a partir do repositório
+  <code>github.com/leticiansantos/desafio-genie-vcimentos</code> (Git folder) ou do arquivo <code>desafio-genie-vcimentos-&lt;versão&gt;.zip</code>.<br>
+  <span class="tempo">Duração prevista: 45 a 60 minutos de sessão, com o checklist do passo 2 feito antes. A transcrição do pitch fica pronta 10 a 30 minutos depois, em segundo plano.</span>
 </div>
 
 <table>
   <tr><th style="width:24%">O que será instalado</th><th>Detalhe</th></tr>
-  <tr><td>App <b>Desafio Genie</b></td><td>Micro app serverless dentro de um App Space (Beta): desliga sozinho quando ninguém usa. Liberado para todas as pessoas do workspace (grupo <code>users</code>). Telas do participante em português, inglês e espanhol</td></tr>
-  <tr><td>Dados do programa</td><td>Schema <code>embaixador_genie</code> no catálogo escolhido, só com dados <b>sintéticos</b> (fábrica de cimento fictícia, calendário de missões, regras)</td></tr>
-  <tr><td>Genie do programa</td><td>"Assistente do Programa Embaixador · Votorantim Cimentos", sobre as tabelas sintéticas; responde no idioma da pergunta</td></tr>
-  <tr><td>Banco do app</td><td>Projeto Lakebase (Postgres) <code>missoes-genie</code>: participantes, pontos, missões, pitches e o custo de cada pergunta</td></tr>
-  <tr><td>Genie Pitch</td><td>Banca de IA com Claude (Sonnet e Haiku) e transcrição da fala com Whisper large v3 (<code>system.ai.whisper_large_v3</code>), servido no próprio workspace</td></tr>
+  <tr><td>App <b>Desafio Genie</b></td><td>Micro app serverless dentro de um App Space (Beta): desliga sozinho quando ninguém usa. Jornada "Seus dados" (Fase 1 até 24/12, Genie Pitch de 05/01 a 27/01/2027), em português, inglês e espanhol. Liberado para todas as pessoas do workspace (grupo <code>users</code>)</td></tr>
+  <tr><td>VC em números</td><td>Agente Genie sobre os dados <b>públicos</b> do RI da VC (resultados do 3T26 e Relatório Integrado 2025), em 6 tabelas no schema <code>vc_workshops.vc_geral</code>. É também o Genie do programa</td></tr>
+  <tr><td>Seus dados</td><td>Os 15 casos dos workshops de BPs (09/04) e de Logística (24/09), o Genie One com os dados da área de cada pessoa, planilhas privadas (schemas <code>vc_workshops.planilhas_&lt;área&gt;</code>) e arquivos do SharePoint e do OneDrive</td></tr>
+  <tr><td>Banco do app</td><td>Projeto Lakebase (Postgres) <code>desafio-genie-vcimentos</code>: cadastro, passos, pitches, calendário e o custo de cada pergunta</td></tr>
+  <tr><td>Genie Pitch</td><td>Banca de IA com modelos hospedados pela Databricks, sem ADI (GPT-OSS 120B e Llama 4 Maverick), e transcrição da fala com Whisper em CPU no próprio workspace (endpoint <code>vc-stt</code>)</td></tr>
   <tr><td>Embaixadores</td><td>Thiago Strobilius de Morais (<code>thiago.morais.tm1@vcimentos.com</code>) e Ari de Paula (<code>ari.paula@vcimentos.com</code>)</td></tr>
 </table>
 
 <h2>1. Quem precisa estar na sessão</h2>
 <table>
-  <tr><th style="width:26%">Papel</th><th>Para quê</th></tr>
-  <tr><td><span class="quem admin">ADMIN</span>Admin do workspace</td><td>Ligar as prévias e configurações, criar o App Space e o warehouse e rodar a instalação (cria schema, app, Lakebase e permissões)</td></tr>
-  <tr><td><span class="quem meta">METASTORE</span>Admin do metastore</td><td>Liberar a leitura das tabelas de sistema para o app (abas <i>Uso do Genie</i> e <i>Perfis e custo</i>). Pode ser feito depois, com os comandos que a instalação imprime</td></tr>
-  <tr><td><span class="quem emb">EMBAIXADOR</span>Thiago ou Ari</td><td>Entrar no app no fim, conferir a área dos embaixadores e personalizar o programa</td></tr>
+  <tr><th style="width:28%">Papel</th><th>Para quê</th></tr>
+  <tr><td><span class="quem admin">ADMIN</span>Admin do workspace</td><td>Prévias, App Space, warehouse, Unity Gateway e rodar a instalação (cria schemas, agente, endpoint, Lakebase, app e permissões)</td></tr>
+  <tr><td><span class="quem dados">DADOS</span>Dono do catálogo <code>vc_workshops</code></td><td>Dar os dados de cada área ao grupo da área. Pode ser o mesmo admin, se ele for dono do catálogo</td></tr>
+  <tr><td><span class="quem entra">ENTRA ID</span>Admin do Entra ID</td><td>Consentimento do conector Microsoft 365 (SharePoint e OneDrive). Pode ser feito depois</td></tr>
+  <tr><td><span class="quem meta">METASTORE</span>Admin do metastore</td><td>Liberar ao app as tabelas de sistema (abas <i>Uso do Genie</i> e <i>Perfis e custo</i>). Pode ser feito depois, com os comandos que a instalação imprime</td></tr>
+  <tr><td><span class="quem emb">EMBAIXADOR</span>Thiago ou Ari</td><td>Entrar no app no fim, conferir o calendário e a área dos embaixadores</td></tr>
 </table>
 
 <h2>2. Antes da sessão (checklist)</h2>
 <ul class="check">
-  <li>Acesso ao repositório <code>desafio-genie-vcimentos</code> no GitHub a partir do workspace, ou o arquivo <code>.zip</code> com a equipe da Votorantim.</li>
-  <li>URL do workspace onde o app vai rodar, e a confirmação de que ele tem <b>serverless</b> e <b>Unity Catalog</b>.</li>
-  <li>Catálogo do Unity Catalog onde quem instala pode criar schema (o schema <code>embaixador_genie</code> será criado nele).</li>
+  <li><b>Acesso ao GitHub</b> a partir do workspace (Settings → Linked accounts → Git integration, com uma credencial que leia o repositório), ou o arquivo <code>.zip</code> com a equipe da VC.</li>
+  <li>Workspace com <b>serverless</b>, <b>Unity Catalog</b> e <b>Lakebase</b>. O catálogo <code>vc_workshops</code> existe e quem instala pode criar schema nele.</li>
+  <li><b>Saída para a internet no serverless</b> para <code>pypi.org</code> e <code>huggingface.co</code> (só na instalação, para baixar o Whisper). Sem isso o resto instala, mas o Genie Pitch fica bloqueado até o notebook <b>Whisper</b> rodar.</li>
+  <li>Os modelos <code>databricks-gpt-oss-120b</code> e <code>databricks-llama-4-maverick</code> aparecem em <b>Serving</b>.</li>
   <li>Os dois embaixadores já existem como usuários do workspace.</li>
-  <li>As pessoas que vão participar têm acesso ao workspace (o app é liberado para todos que estão no grupo <code>users</code>; quem não está no workspace não vê o app).</li>
-  <li>Opcional: um destino de notificação do Microsoft Teams (para o lembrete de abertura de missão no canal "Genie Votorantim Cimentos").</li>
+  <li>A lista dos <b>grupos do Entra ID por área</b> (Logística, Eficiência Logística, etc.) e os schemas de dados de cada área (por exemplo, <code>vc_workshops.logistica</code> do workshop de 24/09).</li>
+  <li>Opcional: um destino de notificação do Microsoft Teams (Settings → Notifications) para o alerta diário de prazos.</li>
 </ul>
 
 <h2>3. Configurações do workspace <span class="quem admin">ADMIN</span></h2>
-<p class="tempo">Cerca de 10 minutos. Tudo em <b>Settings</b> (menu do usuário, canto superior direito).</p>
+<p class="tempo">Cerca de 10 minutos, em <b>Settings</b> (menu do usuário, canto superior direito).</p>
 <ol>
-  <li><b>Prévia de micro apps:</b> em <i>Settings → Previews</i>, ligue <b>Governed agentic app-building</b> (habilita App Spaces e os micro apps serverless). Se ela não aparecer, o workspace ainda não tem a prévia: use o plano B do passo 10.</li>
-  <li><b>Recursos de IA:</b> confirme que <i>Partner-powered AI features</i> está ligado (necessário para o Genie e para a prévia acima).</li>
-  <li><b>Lakebase:</b> confirme que o Lakebase (Postgres) está disponível no workspace.</li>
-  <li><b>Autorização de usuário nos apps</b> (só para o plano B, app normal): em <i>Settings → Development → Apps</i>, ligue a autorização de usuário e permita o escopo <code>genie</code>.</li>
+  <li><b>Prévia de micro apps:</b> em <i>Settings → Previews</i>, ligue <b>Governed agentic app-building</b> (App Spaces e micro apps serverless). Se ela não aparecer, use o plano B do passo 10.</li>
+  <li><b>Recursos de IA:</b> confirme <i>Partner-powered AI features</i>, <b>Genie One</b> e o modo <b>Agente</b> do Genie ligados.</li>
+  <li><b>Autorização de usuário nos apps:</b> em <i>Settings → Development → Apps</i>, ligada (os escopos ficam no App Space do passo 5; no plano B, permita <code>genie</code>, <code>ai-gateway</code>, <code>sql</code> e <code>files</code>).</li>
 </ol>
 
 <h2>4. SQL warehouse do programa <span class="quem admin">ADMIN</span></h2>
 <ol>
   <li>Em <i>SQL Warehouses → Create</i>: tipo <b>Serverless</b>, tamanho <b>2X-Small</b>, desligamento automático em <b>5 minutos</b>, escala máxima 1 ou 2.</li>
-  <li>Nome sugerido: <code>desafio-genie</code>. Anote o <b>ID</b> do warehouse (na página do warehouse, em <i>Overview</i> ou na URL).</li>
+  <li>Nome sugerido: <code>desafio-genie</code>. Anote o <b>ID</b> (página do warehouse, <i>Overview</i>, ou na URL).</li>
 </ol>
-<p class="tempo">Se preferir usar um warehouse que já existe, anote o ID dele. Todas as pessoas do workspace recebem permissão de uso (CAN USE) nesse warehouse, porque o Genie roda com a identidade de cada pessoa.</p>
+<p class="tempo">Todas as pessoas do workspace recebem permissão de uso (CAN USE) nesse warehouse, porque o Genie e as planilhas rodam com o login de cada pessoa.</p>
 
 <h2>5. App Space do micro app <span class="quem admin">ADMIN</span></h2>
 <ol>
-  <li>Abra <b>Apps</b> e entre em <b>App Spaces</b>. Crie um space chamado <code>desafio-genie</code> (no space padrão, quem cria o app não consegue compartilhá-lo). <b>Anote o nome exato do space.</b></li>
-  <li>Em <b>User authorization</b>, deixe o preset <i>Data + AI</i> e confirme que o escopo <code>genie</code> está na lista. Sem ele, a pergunta ao Genie falha para todos.</li>
+  <li>Abra <b>Apps → App Spaces</b> e crie o space <code>desafio-genie</code> (no space padrão, quem cria o app não consegue compartilhá-lo).</li>
+  <li>Em <b>User authorization</b>, confirme que estão na lista: <code>genie</code> (VC em números), <code>ai-gateway</code> (Genie One, sugestões e SharePoint), <code>files</code> e <code>sql</code> ou <code>sql:restricted-query</code> (planilhas e mapa dos dados).</li>
   <li>Não é preciso cadastrar recursos compartilhados no space: a instalação liga o warehouse, o Lakebase e os modelos ao app sozinha.</li>
 </ol>
 <div class="alerta"><b>Atenção:</b> o app nasce no space e não muda de space depois. Se for preciso trocar, a instalação é refeita com outro nome de app.</div>
 
-<h2>6. Trazer o kit para o workspace <span class="quem admin">ADMIN</span></h2>
+<h2>6. Trazer o kit e rodar a instalação <span class="quem admin">ADMIN</span></h2>
 <h3>Opção A · Git folder (recomendado)</h3>
 <ol>
   <li>No menu lateral, <b>Workspace → Create → Git folder</b>, com a URL <code>https://github.com/leticiansantos/desafio-genie-vcimentos</code>.</li>
-  <li>Abra o arquivo <code>databricks.yml</code> da pasta e, em <code>variables</code>, preencha <code>catalog</code>, <code>warehouse_id</code> (passo 4) e <code>app_space</code> (passo 5).</li>
-  <li>Clique no ícone de <b>Deployments</b>, depois em <b>Deploy</b>. Em <i>Bundle resources</i>, rode o job <b>Desafio Genie · instalar</b> (▶) e siga para "O que acompanhar na saída" no passo 7.</li>
+  <li>Abra o <code>databricks.yml</code> da pasta e, em <code>variables</code>, preencha <code>warehouse_id</code> (passo 4). Só preencha <code>catalog</code> e <code>app_space</code> se forem diferentes de <code>vc_workshops</code> e <code>desafio-genie</code>.</li>
+  <li>Clique no ícone de <b>Deployments</b> (foguete) e em <b>Deploy</b>. Em <i>Bundle resources</i>, rode o job <b>Desafio Genie VC · instalar</b> (▶). Acompanhe a execução pelo link do job.</li>
 </ol>
 <h3>Opção B · Zip (quando a rede bloqueia o GitHub)</h3>
 <ol>
-  <li>Em <b>Workspace</b>, abra a sua pasta pessoal (<i>Home</i>), clique em <b>⋮ → Import</b> e arraste o <code>.zip</code>.</li>
-  <li>Abra a pasta criada e confira que ela tem o notebook <b>Instalar</b> e as pastas <code>app</code>, <code>dados</code>, <code>install</code> e <code>scripts</code>.</li>
+  <li>Em <b>Workspace</b>, abra a sua pasta (<i>Home</i>), clique em <b>⋮ → Import</b> e arraste o <code>.zip</code>.</li>
+  <li>Abra a pasta criada e confira que ela tem os notebooks <b>Instalar</b> e <b>Whisper</b> e as pastas <code>app</code>, <code>vc</code>, <code>dados</code>, <code>install</code> e <code>scripts</code>.</li>
+  <li>Abra <b>Instalar</b>, conecte em <b>Serverless</b>, rode a primeira célula e preencha <code>WAREHOUSE_ID</code>. Os demais campos já vêm do kit (<code>install/vc-cliente.env</code>). Clique em <b>Run all</b>.</li>
 </ol>
+<p class="tempo">Nas duas opções a instalação leva de 8 a 15 minutos. A primeira vez inclui baixar e registrar o Whisper.</p>
 
-<h2>7. Rodar a instalação (opção B) <span class="quem admin">ADMIN</span></h2>
-<ol>
-  <li>Abra o notebook <b>Instalar</b>. No topo, conecte em <b>Serverless</b>.</li>
-  <li>Rode a primeira célula para aparecerem os campos no topo. Preencha:
-    <table>
-      <tr><th style="width:28%">Campo</th><th>Valor</th></tr>
-      <tr><td><code>CATALOG</code></td><td>O catálogo do checklist (obrigatório)</td></tr>
-      <tr><td><code>WAREHOUSE_ID</code></td><td>O ID anotado no passo 4</td></tr>
-      <tr><td><code>APP_SPACE</code></td><td>O nome do space anotado no passo 5</td></tr>
-      <tr><td><code>DESTINO_ALERTA</code></td><td>Opcional: <code>dest:&lt;id&gt;</code> do destino do Teams, ou vazio</td></tr>
-      <tr><td>Demais campos</td><td>Deixar vazios: já vêm do kit (schema <code>embaixador_genie</code>, app <code>desafio-genie</code>, Lakebase <code>missoes-genie</code>, grupo <code>users</code> e os e-mails dos dois embaixadores)</td></tr>
-    </table>
-  </li>
-  <li>Clique em <b>Run all</b>. <span class="tempo">Leva de 8 a 15 minutos.</span></li>
-</ol>
 <h3>O que acompanhar na saída</h3>
 <table>
   <tr><th style="width:30%">Etapa</th><th>O que deve aparecer</th></tr>
-  <tr><td>Início</td><td><code>Empresa: Votorantim Cimentos</code>, <code>micro app no App Space …</code>, os modelos e a linha <code>Transcrição: endpoint missoes-stt criado a partir de system.ai.whisper_large_v3</code></td></tr>
-  <tr><td>1. Dados sintéticos</td><td><code>Tabelas: N comando(s) ok</code></td></tr>
-  <tr><td>2. Genie do programa</td><td><code>space_id=…</code></td></tr>
-  <tr><td>3. Lakebase</td><td><code>projects/missoes-genie/branches/production · …</code> (na primeira vez, o projeto é criado e leva alguns minutos)</td></tr>
-  <tr><td>4. App</td><td><code>Lakebase: role dbrx-apps-… do app pronta</code> e <code>App: https://desafio-genie-….azuredatabricksapps.com</code></td></tr>
-  <tr><td>5. Permissões</td><td><code>App: vê as consultas do Genie no warehouse (CAN MONITOR)</code>, <code>Grupo users: app (CAN USE), Genie (CAN RUN), warehouse (CAN USE); account users: SELECT no schema</code> e uma linha por embaixador</td></tr>
-  <tr><td>Fim</td><td><code>Pronto. App: …</code> e, se houver, a lista <i>Peça a outros admins</i></td></tr>
+  <tr><td>Início</td><td><code>Implantação: micro app no App Space desafio-genie</code> e <code>Modelos: default=databricks-gpt-oss-120b, fast=databricks-llama-4-maverick, stt=vc-stt</code></td></tr>
+  <tr><td>1. Schema e VC em números</td><td><code>Schema: 3 comando(s) ok</code> e <code>VC em números: 13 comando(s) ok</code></td></tr>
+  <tr><td>2. Agente VC em números</td><td><code>space_id=… (VC em números (informações públicas))</code></td></tr>
+  <tr><td>3. Acessos</td><td><code>VC em números e planilhas (account users): N comando(s) ok</code></td></tr>
+  <tr><td>4. Transcrição</td><td><code>Endpoint vc-stt criado (… missoes_stt v1); fica pronto em 10 a 30 minutos</code></td></tr>
+  <tr><td>5. Lakebase</td><td><code>projects/desafio-genie-vcimentos/branches/production · …</code> (na primeira vez, o projeto leva alguns minutos)</td></tr>
+  <tr><td>6. App</td><td><code>Config: 13 áreas, 15 casos…</code>, <code>Lakebase: role dbrx-apps-… do app pronta</code> e <code>App: https://desafio-genie-vcimentos-….azuredatabricksapps.com</code></td></tr>
+  <tr><td>7. Permissões</td><td><code>CAN MONITOR</code>, as views filtradas do sistema e <code>Grupo users: app (CAN USE), VC em números (CAN RUN), warehouse (CAN USE)</code>, mais uma linha por embaixador</td></tr>
+  <tr><td>Fim</td><td><code>Pronto. App: …</code> e a lista <i>Peça a outros admins</i> (passo 7)</td></tr>
 </table>
 <div class="ok"><b>Guarde o link do app</b> que aparece no fim: é o endereço que vai para o Teams e para os participantes.</div>
 
-<h2>8. Depois da instalação</h2>
-<h3>8.1 Tabelas de sistema <span class="quem meta">METASTORE</span></h3>
-<p>Se a saída listar <i>Admin do metastore (abas Uso do Genie e Perfis e custo)</i>, copie os <code>GRANT …</code> que aparecem e rode no <b>SQL Editor</b> com o admin do metastore. Sem isso, o app funciona, mas essas duas abas ficam vazias.</p>
+<h2>7. Pendências que a instalação lista</h2>
+<table>
+  <tr><th style="width:26%">Quem</th><th>O quê</th></tr>
+  <tr><td><span class="quem dados">DADOS</span></td><td>Os <code>GRANT … TO &lt;grupo da área …&gt;</code> impressos: troque pelo grupo do Entra ID de cada área e rode no <b>SQL Editor</b>. Sem isso, a pessoa vê o caso da área, mas o Genie One não acha os dados</td></tr>
+  <tr><td><span class="quem admin">ADMIN</span></td><td>Na tela do <b>Unity Gateway</b>, liberar ao grupo <code>users</code> o uso de <code>system.ai.genie_one_mcp</code>, <code>system.ai.llama-4-maverick</code> e <code>system.ai.microsoft_365</code> (detalhes em <code>docs/04-componentes-databricks.md</code>)</td></tr>
+  <tr><td><span class="quem entra">ENTRA ID</span></td><td>Consentimento organizacional do conector Microsoft 365 (<code>docs/03-conectores-mcp-e-sharepoint.md</code>)</td></tr>
+  <tr><td><span class="quem meta">METASTORE</span></td><td>Os <code>GRANT</code> das tabelas de sistema e, depois, os dois <code>REVOKE</code> (o app passa a ler só as views filtradas). Sem isso o app funciona, mas as abas de uso e custo ficam vazias</td></tr>
+</table>
 
-<h3>8.2 Transcrição do pitch (Whisper) <span class="quem admin">ADMIN</span></h3>
+<h2>8. Transcrição do pitch (Whisper) <span class="quem admin">ADMIN</span></h2>
 <ol>
-  <li>Em <b>Serving</b>, abra o endpoint <code>missoes-stt</code>. Ele sobe numa GPU pequena e leva de 20 a 40 minutos para ficar <b>Ready</b> na primeira vez. O app já sai da instalação ligado a ele: não é preciso rodar nada de novo.</li>
-  <li>Depois de pronto, ele desliga sozinho quando fica parado e acorda quando alguém abre a sala do Genie Pitch (o primeiro trecho pode demorar um pouco mais).</li>
+  <li>Em <b>Serving</b>, o endpoint <code>vc-stt</code> fica <b>Ready</b> 10 a 30 minutos depois da instalação. O app já sai ligado a ele: não é preciso rodar nada de novo.</li>
+  <li>Ele roda em CPU e desliga sozinho quando fica parado; o primeiro pitch depois de um tempo parado demora mais para começar.</li>
+  <li><b>Na semana do Genie Pitch:</b> rode o notebook <b>Whisper</b> com <code>SEMPRE_LIGADO</code> = <code>sim</code> e <code>WORKLOAD</code> = <code>Medium</code>. Ao fim da janela, de novo com <code>não</code> e <code>Small</code>.</li>
 </ol>
 
-<h2>9. Conferência (10 minutos)</h2>
+<h2>9. Conferência (15 minutos)</h2>
 <table>
-  <tr><th style="width:6%">#</th><th>Quem</th><th>O quê</th><th style="width:30%">Esperado</th></tr>
-  <tr><td>1</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Abrir o link do app e autorizar o acesso na primeira vez</td><td>App abre com "Votorantim Cimentos" no topo</td></tr>
-  <tr><td>2</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Abrir a aba <b>Embaixadores</b></td><td>Área dos embaixadores aparece (só para Thiago e Ari)</td></tr>
-  <tr><td>3</td><td>Participante comum</td><td>Abrir o link, cadastrar-se com uma pergunta ao Genie</td><td>O Genie responde com dados da fábrica fictícia e o cadastro conclui (50 pontos)</td></tr>
-  <tr><td>4</td><td>Participante comum</td><td>Fazer outra pergunta no chat do Início</td><td>Abaixo da resposta: tempo, custo estimado (US$) e nota da pergunta</td></tr>
-  <tr><td>5</td><td>Participante comum</td><td>Trocar o idioma no globo do topo (EN ou ES)</td><td>As telas mudam de idioma na hora</td></tr>
-  <tr><td>6</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Com o <code>missoes-stt</code> pronto, abrir <b>Genie Pitch</b> e gravar 30 s de fala</td><td>Transcrição aparece e a banca dá a nota</td></tr>
+  <tr><th style="width:5%">#</th><th style="width:20%">Quem</th><th>O quê</th><th style="width:32%">Esperado</th></tr>
+  <tr><td>1</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Abrir o link do app e autorizar o acesso</td><td>O app abre com a marca da VC; o cadastro pede nome e área</td></tr>
+  <tr><td>2</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Embaixadores → <b>Calendário</b></td><td>Fase 1 até 24/12; pitch de 05/01 a 27/01</td></tr>
+  <tr><td>3</td><td>Participante</td><td>Perguntar ao <b>VC em números</b> (modos Chat e Agente)</td><td>Resposta com dados do RI; custo da pergunta abaixo</td></tr>
+  <tr><td>4</td><td>Participante</td><td>Perguntar ao <b>Genie One</b> no Início</td><td>Resposta com o login da pessoa (depende do Unity Gateway, passo 7)</td></tr>
+  <tr><td>5</td><td>Participante</td><td>Meus dados → <b>Minhas planilhas</b>: subir, perguntar e excluir</td><td>A planilha vira tabela só da pessoa</td></tr>
+  <tr><td>6</td><td>Participante</td><td>Meus dados → <b>SharePoint</b></td><td>OneDrive aparece e a busca acha um arquivo (depende do Entra ID)</td></tr>
+  <tr><td>7</td><td><span class="quem emb">EMBAIXADOR</span></td><td>Com <code>vc-stt</code> Ready: Calendário → <b>Modo teste</b>, gravar um pitch e voltar às datas</td><td>Transcrição, nota e resumo em Embaixadores → Pitch</td></tr>
 </table>
 
 <h2>10. Se algo der errado</h2>
 <table>
   <tr><th style="width:32%">Sintoma</th><th>Causa provável</th><th style="width:34%">O que fazer</th></tr>
-  <tr><td>"Serverless Apps is currently in Private Preview" ou erro ao criar o app no space</td><td>Prévia de micro apps não disponível ou desligada, ou nome do space errado</td><td>Conferir o passo 3.1 e o nome do space. <b>Plano B:</b> deixar <code>APP_SPACE</code> vazio (app normal, com compute próprio), ligar o passo 3.4 e rodar de novo</td></tr>
-  <tr><td>"Aviso: o App Space … não permite o escopo genie"</td><td>O space não tem o escopo <code>genie</code></td><td>Incluir <code>genie</code> em User authorization do space (passo 5.2)</td></tr>
-  <tr><td>Pergunta ao Genie falha para todos</td><td>Escopo <code>genie</code> não permitido (no space, ou no workspace no plano B)</td><td>Revisar passos 5.2 e 3.4; rodar a instalação de novo</td></tr>
-  <tr><td>"O projeto Lakebase … está na lixeira"</td><td>Uma instalação anterior foi apagada há menos de 7 dias</td><td>Recuperar o projeto ou usar outro <code>LAKEBASE_PROJECT</code></td></tr>
-  <tr><td><code>missoes-stt</code> fica <i>Update failed</i> em Serving</td><td>Sem GPU disponível na região naquele momento</td><td>O app funciona; só o Genie Pitch fica bloqueado. Em Serving, editar o endpoint e salvar de novo mais tarde, ou pedir capacidade de GPU à Databricks</td></tr>
-  <tr><td>Transcrição não aparece no pitch</td><td><code>missoes-stt</code> ainda acordando ou não pronto</td><td>Esperar o endpoint ficar <b>Ready</b> (passo 8.2) e tentar de novo</td></tr>
-  <tr><td>Chat mostra "custo indisponível"</td><td>O app não recebeu CAN MONITOR no warehouse</td><td>Dar CAN MONITOR no warehouse ao service principal do app e recarregar</td></tr>
-  <tr><td>Embaixador não vê a área dos embaixadores</td><td>E-mail diferente do login, ou usuário fora do workspace</td><td>Conferir o e-mail de login; incluir outros embaixadores pela aba <i>Equipe</i></td></tr>
-  <tr><td>Abas <i>Uso do Genie</i> e <i>Perfis e custo</i> vazias</td><td>GRANTs das tabelas de sistema não aplicados</td><td>Passo 8.1</td></tr>
+  <tr><td>"Serverless Apps is currently in Private Preview" ou erro ao criar o app no space</td><td>Prévia de micro apps desligada ou indisponível, ou nome do space errado</td><td>Conferir o passo 3.1 e o nome do space. <b>Plano B:</b> <code>-</code> em <code>APP_SPACE</code> (app normal), escopos do passo 3.3, rodar de novo</td></tr>
+  <tr><td>"Aviso: o App Space … não permite …"</td><td>Faltam escopos no space</td><td>Incluir os escopos listados em User authorization (passo 5.2)</td></tr>
+  <tr><td>"Não foi possível criar o endpoint vc-stt"</td><td>Sem saída para pypi.org ou huggingface.co no serverless</td><td>Liberar a rede e rodar o notebook <b>Whisper</b>; depois <b>Instalar</b> de novo</td></tr>
+  <tr><td>Modelo "não existe neste workspace" no início</td><td>GPT-OSS ou Llama 4 não disponíveis na região</td><td>Ajustar <code>MODEL_DEFAULT</code>/<code>MODEL_FAST</code> em <code>install/vc-cliente.env</code> com um modelo que exista em Serving</td></tr>
+  <tr><td>"O Genie One recusou o acesso"</td><td>Uso do MCP não liberado no Unity Gateway</td><td>Passo 7 (ADMIN)</td></tr>
+  <tr><td>"Você ainda não tem permissão para guardar planilhas…"</td><td>Grants dos schemas de planilhas não aplicados, ou o escopo de SQL do space não permite criar tabela</td><td>Conferir a saída do passo 3 da instalação; se persistir no micro app, usar o plano B</td></tr>
+  <tr><td>Chat mostra "custo indisponível"</td><td>O app não recebeu CAN MONITOR no warehouse</td><td>Rodar a instalação de novo como admin do warehouse</td></tr>
+  <tr><td>"O projeto Lakebase … está na lixeira"</td><td>Instalação anterior apagada há menos de 7 dias</td><td>Recuperar o projeto ou usar outro <code>LAKEBASE_PROJECT</code></td></tr>
+  <tr><td>Abas <i>Uso do Genie</i> e <i>Perfis e custo</i> vazias</td><td>GRANTs das tabelas de sistema pendentes</td><td>Passo 7 (METASTORE)</td></tr>
 </table>
 <p>Rodar a instalação de novo é seguro: ela atualiza o que já existe e não apaga os dados das pessoas.</p>
 
 <h2>11. Depois do programa</h2>
 <ul>
-  <li>Depois do Genie Pitch (28/01), apagar o endpoint <code>missoes-stt</code> em <b>Serving</b> para não manter a GPU.</li>
-  <li>Ao encerrar o programa, o app pode ser parado ou apagado em <b>Apps</b>; os dados sintéticos ficam no schema <code>embaixador_genie</code> até serem apagados.</li>
-  <li>Custos: durante o Beta, o micro app em App Space não é cobrado. Lakebase, warehouse e modelos seguem a tabela de preços do contrato.</li>
+  <li>Exportar o ranking e os CSVs em Embaixadores antes de qualquer remoção.</li>
+  <li>Depois dos prêmios, apagar o endpoint <code>vc-stt</code> em <b>Serving</b> e parar ou apagar o app em <b>Apps</b>.</li>
+  <li>Custos: durante o Beta, o micro app em App Space não é cobrado. Lakebase, warehouse, endpoint do Whisper e modelos seguem a tabela de preços do contrato. Genie One e Genie Agents não têm custo de IA até 31/01/2027.</li>
 </ul>
 
-<div class="rodape">Desafio Genie · Programa Embaixador Genie · kit desafio-genie-vcimentos · App Spaces e micro apps estão em Beta na Databricks e podem mudar.</div>
+<div class="rodape">Desafio Genie Votorantim Cimentos · kit desafio-genie-vcimentos · App Spaces e micro apps estão em Beta na Databricks e podem mudar.</div>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getJson, hojeParam, MeSchema, type Me } from '../api';
 import { jaViu, marcarVisto } from './jornada';
-import { aplicarIdioma, useIdioma, type Idioma } from '../i18n';
+import { aplicarIdioma, definirGlobais, useIdioma, type Idioma } from '../i18n';
 
 interface MeState {
   me: Me | null;
@@ -31,7 +31,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const [fechado, setFechado] = useState(false);
   const recarregar = useCallback(() => {
     getJson('/api/me' + hojeParam(), MeSchema)
-      .then((m) => { setMe(m); setErro(null); })
+      .then((m) => { if (m.textosMarca) definirGlobais(m.textosMarca as Record<Idioma, Record<string, string>>); setMe(m); setErro(null); })
       .catch((e: Error) => setErro(e.message));
   }, []);
   useEffect(recarregar, [recarregar]);
@@ -47,11 +47,15 @@ export function MeProvider({ children }: { children: ReactNode }) {
   }, [recarregar]);
   // Customer accent chosen by the ambassadors: replaces the lava default everywhere --cliente is used.
   const cor = me?.corDestaque ?? null;
+  const jornadaDados = me?.jornada === 'dados';
   useEffect(() => {
     const s = document.documentElement.style;
     if (cor) { s.setProperty('--cliente', cor); s.setProperty('--cliente-soft', `color-mix(in oklch, ${cor} 14%, var(--card))`); }
     else { s.removeProperty('--cliente'); s.removeProperty('--cliente-soft'); }
-  }, [cor]);
+    // "Seus dados" journey: the company colour is the accent of the whole app (links, badges, highlights).
+    if (cor && jornadaDados) { s.setProperty('--brand', cor); s.setProperty('--brand-soft', `color-mix(in oklch, ${cor} 12%, var(--card))`); }
+    else { s.removeProperty('--brand'); s.removeProperty('--brand-soft'); }
+  }, [cor, jornadaDados]);
   // First visit of someone not registered yet: the tour opens by itself until it is closed once.
   const tour = manual || (!fechado && Boolean(me) && !me?.tourVisto && !me?.participante?.registrado);
   const abrirTour = useCallback(() => setManual(true), []);

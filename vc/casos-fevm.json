@@ -1,0 +1,763 @@
+{
+ "_sobre": "Casos dos workshops Votorantim Cimentos + Databricks de 2026 (BPs de TI em 09/04 e Logística em 24/09). 'fonte' e 'numeros_a_validar' são internos (o app não mostra).",
+ "workshops": [
+  {
+   "id": "bp-2026-04",
+   "data": "2026-04-09",
+   "nome": {
+    "pt": "Business Partners de TI",
+    "en": "IT Business Partners",
+    "es": "Business Partners de TI"
+   },
+   "areas": [
+    "TI e Business Partners"
+   ],
+   "participantes": 18,
+   "fonte": "Workshop-BP/Analise_Workshop_VCimentos_e_Plano_FUP.md e PDF de resultados (Design Thinking 08 e 09/04/2026, 15 votantes)",
+   "destaque": {
+    "pt": "Design Thinking com áreas de negócio: 19 dores levantadas e 5 casos priorizados, com a visibilidade logística (TMAC) como vitória rápida.",
+    "en": "Design Thinking with business areas: 19 pain points raised and 5 prioritized cases, with logistics visibility (TMAC) as the quick win.",
+    "es": "Design Thinking con áreas de negocio: 19 dolores levantados y 5 casos priorizados, con la visibilidad logística (TMAC) como victoria rápida."
+   }
+  },
+  {
+   "id": "log-2026-09",
+   "data": "2026-09-24",
+   "nome": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "areas": [
+    "Logística",
+    "Eficiência Logística e Torre de Controle"
+   ],
+   "participantes": 27,
+   "fonte": "Plaud 24/09 manhã e tarde, alinhamento de 17/09 e e-mail da Lorena de 18/09",
+   "destaque": {
+    "pt": "Do dado à decisão: o time de Logística praticou o Genie com os próprios dados e saiu com 6 casos, incluindo o app de empilhadeiras, hoje em produção.",
+    "en": "From data to decision: the Logistics team practiced Genie with its own data and left with 6 cases, including the forklift app now in production.",
+    "es": "Del dato a la decisión: el equipo de Logística practicó Genie con sus propios datos y salió con 6 casos, incluida la app de montacargas, hoy en producción."
+   }
+  }
+ ],
+ "casos": [
+  {
+   "id": "tmac-visibilidade",
+   "workshop": "bp-2026-04",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Visibilidade da operação logística (TMAC)",
+    "en": "Logistics operation visibility (TMAC)",
+    "es": "Visibilidad de la operación logística (TMAC)"
+   },
+   "problema": {
+    "pt": "Não há visão central de marcação, carregamento e TMAC nas unidades e CDs; falhas de coletor, internet e sistemas não aparecem como gargalo, e o caminhoneiro desiste (perda de placa).",
+    "en": "There is no central view of booking, loading and TMAC across units and DCs; device, network and system failures do not show up as bottlenecks, and drivers give up (lost truck).",
+    "es": "No hay una visión central de marcación, carga y TMAC en las unidades y CD; las fallas de colector, internet y sistemas no aparecen como cuello de botella, y el camionero desiste (pérdida de placa)."
+   },
+   "proposta": {
+    "pt": "Dados de SAP, pátio e balanças no Unity Catalog, painel de TMAC com histórico e o Genie para perguntar onde está o gargalo.",
+    "en": "SAP, yard and scale data in Unity Catalog, a TMAC dashboard with history and Genie to ask where the bottleneck is.",
+    "es": "Datos de SAP, patio y básculas en Unity Catalog, un panel de TMAC con histórico y Genie para preguntar dónde está el cuello de botella."
+   },
+   "proximo_passo": {
+    "pt": "Piloto em 3 a 5 unidades.",
+    "en": "Pilot in 3 to 5 units.",
+    "es": "Piloto en 3 a 5 unidades."
+   },
+   "perguntas": [
+    {
+     "pt": "Qual fábrica teve o maior TMAC no último mês e como se compara ao mês anterior?",
+     "en": "Which plant had the highest TMAC last month and how does it compare with the previous month?",
+     "es": "¿Qué fábrica tuvo el mayor TMAC el último mes y cómo se compara con el mes anterior?"
+    },
+    {
+     "pt": "Quantos caminhões foram atendidos por dia em cada fábrica?",
+     "en": "How many trucks were served per day at each plant?",
+     "es": "¿Cuántos camiones se atendieron por día en cada fábrica?"
+    }
+   ],
+   "consumo": "médio",
+   "origem": "apresentado",
+   "fonte": "BPs de TI 09/04/2026",
+   "numeros_a_validar": [
+    "150 unidades e 65 CDs"
+   ],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_tmac"
+   ]
+  },
+  {
+   "id": "esg-ifrs",
+   "workshop": "bp-2026-04",
+   "area": {
+    "pt": "ESG e Sustentabilidade",
+    "en": "ESG and Sustainability",
+    "es": "ESG y Sostenibilidad"
+   },
+   "titulo": {
+    "pt": "Gestão de ESG e reporte integrado (IFRS S1/S2)",
+    "en": "ESG management and integrated reporting (IFRS S1/S2)",
+    "es": "Gestión ESG y reporte integrado (IFRS S1/S2)"
+   },
+   "problema": {
+    "pt": "O reporte integrado consome o ano da equipe, com planilhas e e-mails, e os cálculos de carbono são difíceis de auditar.",
+    "en": "Integrated reporting takes the team's whole year, with spreadsheets and e-mails, and carbon calculations are hard to audit.",
+    "es": "El reporte integrado consume el año del equipo, con planillas y correos, y los cálculos de carbono son difíciles de auditar."
+   },
+   "proposta": {
+    "pt": "Indicadores reportáveis com origem rastreada no Unity Catalog, cálculo de pegada como subproduto e o Genie respondendo sobre metas.",
+    "en": "Reportable indicators with traced origin in Unity Catalog, footprint calculation as a by-product and Genie answering about goals.",
+    "es": "Indicadores reportables con origen trazado en Unity Catalog, cálculo de huella como subproducto y Genie respondiendo sobre metas."
+   },
+   "proximo_passo": {
+    "pt": "Projeto previsto para o 4T26, começando pelos escopos 1 e 2.",
+    "en": "Project planned for 4Q26, starting with scopes 1 and 2.",
+    "es": "Proyecto previsto para el 4T26, empezando por los alcances 1 y 2."
+   },
+   "perguntas": [
+    {
+     "pt": "No VC em números, quanto falta para a meta de emissão líquida de CO2 por tonelada de 2030?",
+     "en": "In VC in numbers, how far are we from the 2030 net CO2 per tonne goal?",
+     "es": "En VC en números, ¿cuánto falta para la meta de emisión neta de CO2 por tonelada de 2030?"
+    }
+   ],
+   "consumo": "médio",
+   "origem": "apresentado",
+   "fonte": "BPs de TI 09/04/2026",
+   "numeros_a_validar": [],
+   "tabelas": []
+  },
+  {
+   "id": "churn-clientes",
+   "workshop": "bp-2026-04",
+   "area": {
+    "pt": "Comercial",
+    "en": "Commercial",
+    "es": "Comercial"
+   },
+   "titulo": {
+    "pt": "Previsão de churn de clientes",
+    "en": "Customer churn prediction",
+    "es": "Predicción de churn de clientes"
+   },
+   "problema": {
+    "pt": "A perda do cliente só é percebida depois que acontece; não há alerta antecipado.",
+    "en": "Customer loss is only noticed after it happens; there is no early warning.",
+    "es": "La pérdida del cliente solo se percibe después de que ocurre; no hay alerta anticipada."
+   },
+   "proposta": {
+    "pt": "Modelo com NPS, faturamento, chamados e visitas para indicar clientes em atenção, com ações de retenção.",
+    "en": "A model with NPS, billing, tickets and visits to flag customers at risk, with retention actions.",
+    "es": "Modelo con NPS, facturación, reclamos y visitas para indicar clientes en atención, con acciones de retención."
+   },
+   "proximo_passo": {
+    "pt": "Discovery dos dados comerciais disponíveis.",
+    "en": "Discovery of the available commercial data.",
+    "es": "Discovery de los datos comerciales disponibles."
+   },
+   "perguntas": [
+    {
+     "pt": "Quais clientes tiveram queda de volume expedido nos últimos 3 meses?",
+     "en": "Which customers had a drop in shipped volume over the last 3 months?",
+     "es": "¿Qué clientes tuvieron caída del volumen despachado en los últimos 3 meses?"
+    }
+   ],
+   "consumo": "médio",
+   "origem": "apresentado",
+   "fonte": "BPs de TI 09/04/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete",
+    "process_discovery_catalog.ws_vc_logistica.dim_cliente"
+   ]
+  },
+  {
+   "id": "preco-frete",
+   "workshop": "bp-2026-04",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Impacto no preço do frete",
+    "en": "Impact on freight price",
+    "es": "Impacto en el precio del flete"
+   },
+   "problema": {
+    "pt": "Quando muda o piso mínimo de frete, a análise do impacto na rentabilidade é manual e demora semanas.",
+    "en": "When the minimum freight floor changes, the profitability impact analysis is manual and takes weeks.",
+    "es": "Cuando cambia el piso mínimo de flete, el análisis del impacto en la rentabilidad es manual y tarda semanas."
+   },
+   "proposta": {
+    "pt": "Histórico de fretes no lakehouse e simulação do piso por rota, distância e volume.",
+    "en": "Freight history in the lakehouse and floor simulation by route, distance and volume.",
+    "es": "Histórico de fletes en el lakehouse y simulación del piso por ruta, distancia y volumen."
+   },
+   "proximo_passo": {
+    "pt": "Definir o dono do caso entre Logística e Comercial.",
+    "en": "Define the case owner between Logistics and Commercial.",
+    "es": "Definir el responsable del caso entre Logística y Comercial."
+   },
+   "perguntas": [
+    {
+     "pt": "Quais rotas pagam frete abaixo do piso mínimo e quanto custaria ajustá-las?",
+     "en": "Which routes pay freight below the minimum floor and how much would adjusting them cost?",
+     "es": "¿Qué rutas pagan flete por debajo del piso mínimo y cuánto costaría ajustarlas?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "BPs de TI 09/04/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ]
+  },
+  {
+   "id": "consultor-virtual",
+   "workshop": "bp-2026-04",
+   "area": {
+    "pt": "Industrial",
+    "en": "Industrial",
+    "es": "Industrial"
+   },
+   "titulo": {
+    "pt": "Consultor virtual industrial",
+    "en": "Industrial virtual advisor",
+    "es": "Consultor virtual industrial"
+   },
+   "problema": {
+    "pt": "A manutenção 24/7 depende de manuais de centenas de páginas no SharePoint, com busca só por palavra-chave.",
+    "en": "24/7 maintenance depends on manuals of hundreds of pages in SharePoint, with keyword-only search.",
+    "es": "El mantenimiento 24/7 depende de manuales de cientos de páginas en SharePoint, con búsqueda solo por palabra clave."
+   },
+   "proposta": {
+    "pt": "Agente sobre manuais, áudios e vídeos, combinando o procedimento com o estoque de peças.",
+    "en": "An agent over manuals, audio and video, combining the procedure with spare-parts stock.",
+    "es": "Agente sobre manuales, audios y videos, combinando el procedimiento con el stock de repuestos."
+   },
+   "proximo_passo": {
+    "pt": "Projeto em desenvolvimento pelo time industrial.",
+    "en": "Project under development by the industrial team.",
+    "es": "Proyecto en desarrollo por el equipo industrial."
+   },
+   "perguntas": [
+    {
+     "pt": "Use o SharePoint para resumir o procedimento de partida do forno no manual mais recente.",
+     "en": "Use SharePoint to summarize the kiln start-up procedure in the latest manual.",
+     "es": "Usa SharePoint para resumir el procedimiento de arranque del horno en el manual más reciente."
+    }
+   ],
+   "consumo": "alto",
+   "origem": "apresentado",
+   "fonte": "BPs de TI 09/04/2026",
+   "numeros_a_validar": [],
+   "tabelas": []
+  },
+  {
+   "id": "fd-por-placa",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Fretes especiais (FDs) por placa",
+    "en": "Special freight (FD) by truck",
+    "es": "Fletes especiales (FD) por placa"
+   },
+   "problema": {
+    "pt": "Com o piso mínimo, os FDs cresceram nas regionais, e o relatório mensal era montado juntando dados do SAP à mão.",
+    "en": "With the minimum floor, FDs grew in the regions, and the monthly report was built by joining SAP data by hand.",
+    "es": "Con el piso mínimo, los FD crecieron en las regionales y el informe mensual se armaba juntando datos de SAP a mano."
+   },
+   "proposta": {
+    "pt": "Regras de negócio (ensacado, CIF) no Genie, painel e app de acompanhamento.",
+    "en": "Business rules (bagged, CIF) in Genie, a dashboard and a follow-up app.",
+    "es": "Reglas de negocio (ensacado, CIF) en Genie, panel y app de seguimiento."
+   },
+   "proximo_passo": {
+    "pt": "Levar as regras para o catálogo de produção.",
+    "en": "Move the rules to the production catalog.",
+    "es": "Llevar las reglas al catálogo de producción."
+   },
+   "perguntas": [
+    {
+     "pt": "Quantas cargas viraram frete especial por regional e por mês?",
+     "en": "How many loads became special freight by region and month?",
+     "es": "¿Cuántas cargas se volvieron flete especial por regional y por mes?"
+    },
+    {
+     "pt": "Quais transportadoras concentram os fretes especiais?",
+     "en": "Which carriers concentrate special freight?",
+     "es": "¿Qué transportistas concentran los fletes especiales?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [
+    "1 a 1,5 semana para 1 hora"
+   ],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ],
+   "beneficio": {
+    "pt": "O relatório mensal de FDs, antes montado à mão juntando dados do SAP, passou a sair direto do Genie.",
+    "en": "The monthly FD report, once built by hand from SAP data, now comes straight from Genie.",
+    "es": "El informe mensual de FD, antes armado a mano con datos de SAP, ahora sale directo de Genie."
+   }
+  },
+  {
+   "id": "granel-santa-helena",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Pendência de granel em Santa Helena",
+    "en": "Bulk backlog in Santa Helena",
+    "es": "Pendiente de granel en Santa Helena"
+   },
+   "problema": {
+    "pt": "A pendência de granel subiu e não estava claro se a causa era o TMAC.",
+    "en": "The bulk backlog rose and it was unclear whether TMAC was the cause.",
+    "es": "El pendiente de granel subió y no estaba claro si la causa era el TMAC."
+   },
+   "proposta": {
+    "pt": "Perguntar ao Genie cruzando pendência, TMAC e demanda.",
+    "en": "Ask Genie crossing backlog, TMAC and demand.",
+    "es": "Preguntar a Genie cruzando pendiente, TMAC y demanda."
+   },
+   "proximo_passo": {
+    "pt": "Acompanhar picos de demanda por semana.",
+    "en": "Track weekly demand peaks.",
+    "es": "Acompañar los picos de demanda por semana."
+   },
+   "perguntas": [
+    {
+     "pt": "O TMAC de Santa Helena subiu nos meses de maior pendência?",
+     "en": "Did Santa Helena's TMAC rise in the months with the largest backlog?",
+     "es": "¿Subió el TMAC de Santa Helena en los meses de mayor pendiente?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_tmac"
+   ],
+   "beneficio": {
+    "pt": "O Genie mostrou que a pendência vinha de picos de demanda, não do TMAC, com números mais precisos que o painel.",
+    "en": "Genie showed the backlog came from demand peaks, not TMAC, with more accurate numbers than the dashboard.",
+    "es": "Genie mostró que el pendiente venía de picos de demanda, no del TMAC, con números más precisos que el panel."
+   }
+  },
+  {
+   "id": "sazonalidade-frete",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Sazonalidade do frete",
+    "en": "Freight seasonality",
+    "es": "Estacionalidad del flete"
+   },
+   "problema": {
+    "pt": "Na safra de grãos, a frota é disputada e o frete de cimento sobe, com Cuiabá como fábrica mais crítica.",
+    "en": "During the grain harvest, trucks are in demand and cement freight rises, with Cuiabá as the most critical plant.",
+    "es": "En la cosecha de granos, la flota es disputada y el flete de cemento sube, con Cuiabá como la fábrica más crítica."
+   },
+   "proposta": {
+    "pt": "App de sazonalidade e simulador com ranking de fábricas.",
+    "en": "A seasonality app and a simulator ranking plants.",
+    "es": "App de estacionalidad y simulador con ranking de fábricas."
+   },
+   "proximo_passo": {
+    "pt": "Usar o simulador no planejamento da próxima safra.",
+    "en": "Use the simulator to plan the next harvest.",
+    "es": "Usar el simulador en la planificación de la próxima cosecha."
+   },
+   "perguntas": [
+    {
+     "pt": "Como o frete por tonelada variou por mês em cada fábrica?",
+     "en": "How did freight per tonne vary by month at each plant?",
+     "es": "¿Cómo varió el flete por tonelada por mes en cada fábrica?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ]
+  },
+  {
+   "id": "tmac-laranjeiras",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "TMAC em Laranjeiras",
+    "en": "TMAC at Laranjeiras",
+    "es": "TMAC en Laranjeiras"
+   },
+   "problema": {
+    "pt": "O tempo de atendimento de caminhões em Laranjeiras subiu muito ao longo de 2026 e a fila virou rotina.",
+    "en": "Truck turnaround at Laranjeiras rose sharply during 2026 and queues became routine.",
+    "es": "El tiempo de atención de camiones en Laranjeiras subió mucho durante 2026 y la fila se volvió rutina."
+   },
+   "proposta": {
+    "pt": "Medir o custo da espera e acompanhar a meta de 2h15 com o Genie.",
+    "en": "Measure the cost of waiting and track the 2h15 goal with Genie.",
+    "es": "Medir el costo de la espera y acompañar la meta de 2h15 con Genie."
+   },
+   "proximo_passo": {
+    "pt": "Validar a metodologia de custo com o time.",
+    "en": "Validate the cost methodology with the team.",
+    "es": "Validar la metodología de costo con el equipo."
+   },
+   "perguntas": [
+    {
+     "pt": "Qual o TMAC médio por semana em Laranjeiras e quantos dias ficaram acima de 2h15?",
+     "en": "What is the weekly average TMAC at Laranjeiras and how many days were above 2h15?",
+     "es": "¿Cuál es el TMAC promedio por semana en Laranjeiras y cuántos días quedaron por encima de 2h15?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [
+    "R$ 14,17 milhões",
+    "2h para 7 a 8h"
+   ],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_tmac"
+   ],
+   "beneficio": {
+    "pt": "Mostra quanto custa a espera dos caminhões, a partir dos dados de TMAC.",
+    "en": "Shows how much truck waiting costs, based on TMAC data.",
+    "es": "Muestra cuánto cuesta la espera de los camiones, a partir de los datos de TMAC."
+   }
+  },
+  {
+   "id": "empilhadeiras",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Eficiência Logística",
+    "en": "Logistics Efficiency",
+    "es": "Eficiencia Logística"
+   },
+   "titulo": {
+    "pt": "Monitor de indisponibilidade de empilhadeiras",
+    "en": "Forklift downtime monitor",
+    "es": "Monitor de indisponibilidad de montacargas"
+   },
+   "problema": {
+    "pt": "As 256 empilhadeiras locadas têm meta contratual de 96% de disponibilidade, mas as paradas eram controladas em planilhas e as multas quase não eram cobradas.",
+    "en": "The 256 leased forklifts have a 96% contractual availability goal, but downtime was tracked in spreadsheets and penalties were barely charged.",
+    "es": "Los 256 montacargas alquilados tienen meta contractual de 96% de disponibilidad, pero las paradas se controlaban en planillas y las multas casi no se cobraban."
+   },
+   "proposta": {
+    "pt": "App no Databricks Apps com abertura de ocorrências, máquina reserva, SLA, validação do reparo pelo fornecedor, indicadores e auditoria, sobre tabelas Delta no Unity Catalog.",
+    "en": "An app on Databricks Apps with incident opening, backup machine, SLA, supplier repair validation, indicators and audit, on Delta tables in Unity Catalog.",
+    "es": "App en Databricks Apps con apertura de incidencias, máquina de respaldo, SLA, validación de la reparación por el proveedor, indicadores y auditoría, sobre tablas Delta en Unity Catalog."
+   },
+   "proximo_passo": {
+    "pt": "Em produção desde novembro de 2026; próximo passo é liberar o controle de usuários por unidade.",
+    "en": "In production since November 2026; next step is enabling user control by unit.",
+    "es": "En producción desde noviembre de 2026; el próximo paso es habilitar el control de usuarios por unidad."
+   },
+   "perguntas": [
+    {
+     "pt": "Quais empilhadeiras ficaram abaixo de 96% de disponibilidade e qual a multa estimada por locadora?",
+     "en": "Which forklifts fell below 96% availability and what is the estimated penalty by rental company?",
+     "es": "¿Qué montacargas quedaron por debajo del 96% y cuál es la multa estimada por empresa de alquiler?"
+    },
+    {
+     "pt": "Qual unidade tem a menor disponibilidade média de empilhadeiras?",
+     "en": "Which unit has the lowest average forklift availability?",
+     "es": "¿Qué unidad tiene la menor disponibilidad promedio de montacargas?"
+    }
+   ],
+   "consumo": "médio",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [
+    "R$ 65 mil para R$ 500 mil",
+    "R$ 6 milhões por ano"
+   ],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_empilhadeiras"
+   ],
+   "beneficio": {
+    "pt": "As paradas passaram a ser registradas no app, com SLA, máquina reserva e base para cobrar as multas do contrato.",
+    "en": "Downtime is now recorded in the app, with SLA, backup machine and a basis to charge contract penalties.",
+    "es": "Las paradas ahora se registran en la app, con SLA, máquina de respaldo y base para cobrar las multas del contrato."
+   },
+   "selo": {
+    "pt": "Em produção",
+    "en": "In production",
+    "es": "En producción"
+   }
+  },
+  {
+   "id": "agendamento-fob",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Agendamento FOB com reserva de estoque",
+    "en": "FOB scheduling with stock reservation",
+    "es": "Agendamiento FOB con reserva de stock"
+   },
+   "problema": {
+    "pt": "O cliente FOB agenda a retirada sem saber se haverá produto, e o caminhão espera.",
+    "en": "The FOB customer schedules pick-up without knowing if there will be product, and the truck waits.",
+    "es": "El cliente FOB agenda el retiro sin saber si habrá producto, y el camión espera."
+   },
+   "proposta": {
+    "pt": "App em que o motorista agenda e o estoque fica reservado (ATP).",
+    "en": "An app where the driver schedules and stock is reserved (ATP).",
+    "es": "App en la que el conductor agenda y el stock queda reservado (ATP)."
+   },
+   "proximo_passo": {
+    "pt": "Protótipo para validar com uma unidade.",
+    "en": "Prototype to validate with one unit.",
+    "es": "Prototipo para validar con una unidad."
+   },
+   "perguntas": [
+    {
+     "pt": "Quantas cargas FOB tivemos por fábrica no último mês?",
+     "en": "How many FOB loads did we have per plant last month?",
+     "es": "¿Cuántas cargas FOB tuvimos por fábrica el último mes?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "apresentado",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ]
+  },
+  {
+   "id": "custo-margem-frete",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Custo e margem de frete",
+    "en": "Freight cost and margin",
+    "es": "Costo y margen de flete"
+   },
+   "problema": {
+    "pt": "Saber onde o frete pesa mais no custo entregue.",
+    "en": "Knowing where freight weighs most on delivered cost.",
+    "es": "Saber dónde pesa más el flete en el costo entregado."
+   },
+   "proposta": {
+    "pt": "Custo por rota em R$/t, comparação com o piso e frete como % do custo entregue.",
+    "en": "Cost per route in R$/t, comparison with the floor and freight as a % of delivered cost.",
+    "es": "Costo por ruta en R$/t, comparación con el piso y flete como % del costo entregado."
+   },
+   "proximo_passo": {
+    "pt": "Ligar as tabelas reais de frete ao catálogo do desafio.",
+    "en": "Connect the real freight tables to the challenge catalog.",
+    "es": "Conectar las tablas reales de flete al catálogo del desafío."
+   },
+   "perguntas": [
+    {
+     "pt": "Qual o custo de frete por tonelada por rota e onde ficou acima do piso mínimo?",
+     "en": "What is the freight cost per tonne by route and where was it above the minimum floor?",
+     "es": "¿Cuál es el costo de flete por tonelada por ruta y dónde quedó por encima del piso mínimo?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "sugerido",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ],
+   "nota": {
+    "pt": "Caso sugerido a partir do workshop: ajuste ou cadastre o seu.",
+    "en": "Case suggested from the workshop: adjust it or register your own.",
+    "es": "Caso sugerido a partir del taller: ajústalo o registra el tuyo."
+   }
+  },
+  {
+   "id": "malha-rotas",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Malha, rotas e distribuição",
+    "en": "Network, routes and distribution",
+    "es": "Red, rutas y distribución"
+   },
+   "problema": {
+    "pt": "Entender as rotas de maior volume e custo e o frete de retorno vazio.",
+    "en": "Understanding the highest-volume and highest-cost routes and empty-return freight.",
+    "es": "Entender las rutas de mayor volumen y costo y el flete de retorno vacío."
+   },
+   "proposta": {
+    "pt": "Top rotas, volume por fábrica e CD e participação do retorno vazio.",
+    "en": "Top routes, volume by plant and DC and share of empty returns.",
+    "es": "Top rutas, volumen por fábrica y CD y participación del retorno vacío."
+   },
+   "proximo_passo": {
+    "pt": "Priorizar rotas com mais retorno vazio.",
+    "en": "Prioritize routes with more empty returns.",
+    "es": "Priorizar las rutas con más retorno vacío."
+   },
+   "perguntas": [
+    {
+     "pt": "Quais rotas têm o maior percentual de retorno vazio?",
+     "en": "Which routes have the highest share of empty returns?",
+     "es": "¿Qué rutas tienen el mayor porcentaje de retorno vacío?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "sugerido",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete"
+   ],
+   "nota": {
+    "pt": "Caso sugerido a partir do workshop: ajuste ou cadastre o seu.",
+    "en": "Case suggested from the workshop: adjust it or register your own.",
+    "es": "Caso sugerido a partir del taller: ajústalo o registra el tuyo."
+   }
+  },
+  {
+   "id": "otif",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Nível de serviço (OTIF)",
+    "en": "Service level (OTIF)",
+    "es": "Nivel de servicio (OTIF)"
+   },
+   "problema": {
+    "pt": "Saber quais clientes e regionais recebem fora do prazo e por quê.",
+    "en": "Knowing which customers and regions receive late and why.",
+    "es": "Saber qué clientes y regionales reciben fuera de plazo y por qué."
+   },
+   "proposta": {
+    "pt": "OTIF por regional e cliente, com as causas de atraso.",
+    "en": "OTIF by region and customer, with delay causes.",
+    "es": "OTIF por regional y cliente, con las causas de atraso."
+   },
+   "proximo_passo": {
+    "pt": "Combinar a meta de OTIF por regional.",
+    "en": "Agree on the OTIF goal by region.",
+    "es": "Acordar la meta de OTIF por regional."
+   },
+   "perguntas": [
+    {
+     "pt": "Qual o OTIF por regional e quais as principais causas de atraso?",
+     "en": "What is OTIF by region and what are the main delay causes?",
+     "es": "¿Cuál es el OTIF por regional y cuáles son las principales causas de atraso?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "sugerido",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_otif"
+   ],
+   "nota": {
+    "pt": "Caso sugerido a partir do workshop: ajuste ou cadastre o seu.",
+    "en": "Case suggested from the workshop: adjust it or register your own.",
+    "es": "Caso sugerido a partir del taller: ajústalo o registra el tuyo."
+   }
+  },
+  {
+   "id": "transportadoras-mix",
+   "workshop": "log-2026-09",
+   "area": {
+    "pt": "Logística",
+    "en": "Logistics",
+    "es": "Logística"
+   },
+   "titulo": {
+    "pt": "Transportadoras e mix",
+    "en": "Carriers and mix",
+    "es": "Transportistas y mix"
+   },
+   "problema": {
+    "pt": "Comparar a participação e o desempenho de cada transportadora.",
+    "en": "Comparing each carrier's share and performance.",
+    "es": "Comparar la participación y el desempeño de cada transportista."
+   },
+   "proposta": {
+    "pt": "Participação no volume e no custo e desempenho de prazo por parceiro.",
+    "en": "Share of volume and cost and on-time performance by partner.",
+    "es": "Participación en el volumen y en el costo y desempeño de plazo por socio."
+   },
+   "proximo_passo": {
+    "pt": "Usar no próximo ciclo de negociação com as transportadoras.",
+    "en": "Use it in the next negotiation cycle with carriers.",
+    "es": "Usarlo en el próximo ciclo de negociación con los transportistas."
+   },
+   "perguntas": [
+    {
+     "pt": "Qual a participação de cada transportadora no volume, no custo e no OTIF?",
+     "en": "What is each carrier's share of volume, cost and OTIF?",
+     "es": "¿Cuál es la participación de cada transportista en el volumen, el costo y el OTIF?"
+    }
+   ],
+   "consumo": "baixo",
+   "origem": "sugerido",
+   "fonte": "Logística 24/09/2026",
+   "numeros_a_validar": [],
+   "tabelas": [
+    "process_discovery_catalog.ws_vc_logistica.fato_frete",
+    "process_discovery_catalog.ws_vc_logistica.fato_otif"
+   ],
+   "nota": {
+    "pt": "Caso sugerido a partir do workshop: ajuste ou cadastre o seu.",
+    "en": "Case suggested from the workshop: adjust it or register your own.",
+    "es": "Caso sugerido a partir del taller: ajústalo o registra el tuyo."
+   }
+  }
+ ],
+ "resumo": {
+  "pessoas": 45,
+  "participacoes": 45
+ }
+}

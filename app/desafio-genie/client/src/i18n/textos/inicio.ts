@@ -2,7 +2,7 @@ import { secao } from '../secao';
 
 export const inicio = secao({
   pt: {
-    pontosDe: { registro: 'Registro', missao: 'Missão {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Tarefa agendada', genieDez: 'Genie One em dezembro', genieJan: 'Genie One em janeiro', todasDez: 'Todas as missões de dezembro', todasJan: 'Todas as missões de janeiro', ideia: 'Ideia para o Genie Pitch', destaque: 'Destaque da semana na comunidade', pitch: 'Genie Pitch avaliado', notaPitch: 'Nota do pitch (metade da maior)', lugar: 'Pitch: {{n}}º lugar' },
+    pontosDe: { registro: 'Registro', missao: 'Missão {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Tarefa agendada', genieDez: 'Genie One em dezembro', genieJan: 'Genie One em janeiro', todasDez: 'Todas as missões de dezembro', todasJan: 'Todas as missões de janeiro', ideia: 'Ideia para o Genie Pitch', destaque: 'Destaque da semana na comunidade', pitch: 'Genie Pitch avaliado', notaPitch: 'Nota do pitch (metade da maior)', lugar: 'Pitch: {{n}}º lugar', pesquisaCaso: 'Pesquisa do caso' },
     ola: 'Olá, {{nome}}',
     eyebrow: 'Programa Embaixador Genie · {{empresa}}',
     descricao: '{{area}} · {{pontos}} pontos{{placar}} · {{feitas}} de {{total}} missões',
@@ -98,7 +98,7 @@ export const inicio = secao({
     },
   },
   en: {
-    pontosDe: { registro: 'Registration', missao: 'Mission {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Scheduled task', genieDez: 'Genie One in December', genieJan: 'Genie One in January', todasDez: 'All December missions', todasJan: 'All January missions', ideia: 'Idea for the Genie Pitch', destaque: 'Community highlight of the week', pitch: 'Genie Pitch evaluated', notaPitch: 'Pitch score (half of the highest)', lugar: 'Pitch: #{{n}}' },
+    pontosDe: { registro: 'Registration', missao: 'Mission {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Scheduled task', genieDez: 'Genie One in December', genieJan: 'Genie One in January', todasDez: 'All December missions', todasJan: 'All January missions', ideia: 'Idea for the Genie Pitch', destaque: 'Community highlight of the week', pitch: 'Genie Pitch evaluated', notaPitch: 'Pitch score (half of the highest)', lugar: 'Pitch: #{{n}}', pesquisaCaso: 'Case survey' },
     ola: 'Hi, {{nome}}',
     eyebrow: 'Genie Ambassador Program · {{empresa}}',
     descricao: '{{area}} · {{pontos}} points{{placar}} · {{feitas}} of {{total}} missions',
@@ -194,7 +194,7 @@ export const inicio = secao({
     },
   },
   es: {
-    pontosDe: { registro: 'Registro', missao: 'Misión {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Tarea programada', genieDez: 'Genie One en diciembre', genieJan: 'Genie One en enero', todasDez: 'Todas las misiones de diciembre', todasJan: 'Todas las misiones de enero', ideia: 'Idea para el Genie Pitch', destaque: 'Destacado de la semana en la comunidad', pitch: 'Genie Pitch evaluado', notaPitch: 'Nota del pitch (mitad de la mayor)', lugar: 'Pitch: {{n}}.º lugar' },
+    pontosDe: { registro: 'Registro', missao: 'Misión {{c}}', quiz: 'Quiz {{c}}', tarefa: 'Tarea programada', genieDez: 'Genie One en diciembre', genieJan: 'Genie One en enero', todasDez: 'Todas las misiones de diciembre', todasJan: 'Todas las misiones de enero', ideia: 'Idea para el Genie Pitch', destaque: 'Destacado de la semana en la comunidad', pitch: 'Genie Pitch evaluado', notaPitch: 'Nota del pitch (mitad de la mayor)', lugar: 'Pitch: {{n}}.º lugar', pesquisaCaso: 'Encuesta del caso' },
     ola: 'Hola, {{nome}}',
     eyebrow: 'Programa Embajador Genie · {{empresa}}',
     descricao: '{{area}} · {{pontos}} puntos{{placar}} · {{feitas}} de {{total}} misiones',

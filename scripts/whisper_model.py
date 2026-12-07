@@ -61,6 +61,8 @@ class WhisperSTT(mlflow.pyfunc.PythonModel):
                 beam_size=1,
                 vad_filter=True,
                 condition_on_previous_text=False,
+                # At most two retries when a decode repeats itself: a loop must not cost minutes of a pitch.
+                temperature=[0.0, 0.2, 0.4],
             )
             text = " ".join(s.text.strip() for s in segments).strip()
             out.append({"text": text, "seconds": round(len(samples) / 16000, 2)})

@@ -1,3 +1,5 @@
+import { RankingJornada } from './JornadaPaginas';
+import { useMe } from '../lib/me';
 import { useLocation, useNavigate } from 'react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@databricks/appkit-ui/react';
 import { Medal, Trophy } from 'lucide-react';
@@ -9,6 +11,12 @@ import { ConquistasPage } from './Conquistas';
 
 /** Leaderboard and badges together: where you stand and what you earned. /placar and /conquistas open the right tab. */
 export function RankingPage() {
+  const { me } = useMe();
+  if (me?.jornada === 'dados') return <RankingJornada />;
+  return <RankingMissoes />;
+}
+
+function RankingMissoes() {
   const { t } = useIdioma();
   const { pathname } = useLocation();
   const nav = useNavigate();

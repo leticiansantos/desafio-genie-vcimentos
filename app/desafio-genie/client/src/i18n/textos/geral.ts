@@ -2,7 +2,7 @@ import { secao } from '../secao';
 
 export const geral = secao({
   pt: {
-    nav: { inicio: 'Início', missoes: 'Missões', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidade', aprenda: 'Aprenda', sobre: 'Sobre', faq: 'Perguntas frequentes', embaixadores: 'Embaixadores' },
+    nav: { inicio: 'Início', missoes: 'Missões', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidade', aprenda: 'Aprenda', sobre: 'Sobre', faq: 'Perguntas frequentes', embaixadores: 'Embaixadores', meusDados: 'Meus dados', dados: 'Seus dados' },
     barra: { navegacao: 'Navegação', mais: 'Mais' },
     cabecalho: {
       guiaPagina: 'Guia desta página', passoPendente: 'passo pendente', aguardandoModeracao: 'Publicações aguardando aprovação',
@@ -22,6 +22,7 @@ export const geral = secao({
       voltar: 'Voltar para hoje (data real)',
     },
     rodape: 'Programa Embaixador Genie · iniciativa local Databricks Brasil · os dados do Genie do programa são sintéticos',
+    rodapeJornada: 'Desafio Genie · {{empresa}} + Databricks · cada pessoa vê só os dados que pode ver no lake, com o próprio login',
     naoEncontrada: {
       titulo: 'Página não encontrada', texto: 'O endereço não existe no app Desafio Genie.',
       erroTitulo: 'Algo deu errado nesta página', erroTexto: 'Recarregue a página. Se continuar, avise os embaixadores.',
@@ -29,14 +30,13 @@ export const geral = secao({
     },
     tentarNovamente: 'Tentar de novo',
     fechar: 'Fechar',
-    wizard: { voltar: 'Voltar', proximo: 'Próximo', concluir: 'Concluir', passo: 'Passo {{atual}} de {{total}}' },
     emPreparacao: {
       titulo: 'O Desafio Genie está sendo preparado',
       texto: 'Os embaixadores estão terminando a configuração do programa. Volte em breve: o link continua o mesmo.',
     },
   },
   en: {
-    nav: { inicio: 'Home', missoes: 'Missions', pitch: 'Genie Pitch', ranking: 'Leaderboard', comunidade: 'Community', aprenda: 'Learn', sobre: 'About', faq: 'FAQ', embaixadores: 'Ambassadors' },
+    nav: { inicio: 'Home', missoes: 'Missions', pitch: 'Genie Pitch', ranking: 'Leaderboard', comunidade: 'Community', aprenda: 'Learn', sobre: 'About', faq: 'FAQ', embaixadores: 'Ambassadors', meusDados: 'My data', dados: 'Your data' },
     barra: { navegacao: 'Navigation', mais: 'More' },
     cabecalho: {
       guiaPagina: 'Guide to this page', passoPendente: 'pending step', aguardandoModeracao: 'Posts waiting for approval',
@@ -56,6 +56,7 @@ export const geral = secao({
       voltar: 'Back to today (real date)',
     },
     rodape: 'Genie Ambassador Program · local initiative of Databricks Brasil · the Genie data in this program is synthetic',
+    rodapeJornada: 'Genie Challenge · {{empresa}} + Databricks · each person sees only the data they may see in the lake, with their own login',
     naoEncontrada: {
       titulo: 'Page not found', texto: 'This address does not exist in the Desafio Genie app.',
       erroTitulo: 'Something went wrong on this page', erroTexto: 'Reload the page. If it keeps happening, let the ambassadors know.',
@@ -63,14 +64,13 @@ export const geral = secao({
     },
     tentarNovamente: 'Try again',
     fechar: 'Close',
-    wizard: { voltar: 'Back', proximo: 'Next', concluir: 'Finish', passo: 'Step {{atual}} of {{total}}' },
     emPreparacao: {
       titulo: 'Desafio Genie is being prepared',
       texto: 'The ambassadors are finishing the program setup. Come back soon: the link stays the same.',
     },
   },
   es: {
-    nav: { inicio: 'Inicio', missoes: 'Misiones', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidad', aprenda: 'Aprende', sobre: 'Acerca de', faq: 'Preguntas frecuentes', embaixadores: 'Embajadores' },
+    nav: { inicio: 'Inicio', missoes: 'Misiones', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidad', aprenda: 'Aprende', sobre: 'Acerca de', faq: 'Preguntas frecuentes', embaixadores: 'Embajadores', meusDados: 'Mis datos', dados: 'Tus datos' },
     barra: { navegacao: 'Navegación', mais: 'Más' },
     cabecalho: {
       guiaPagina: 'Guía de esta página', passoPendente: 'paso pendiente', aguardandoModeracao: 'Publicaciones esperando aprobación',
@@ -90,6 +90,7 @@ export const geral = secao({
       voltar: 'Volver a hoy (fecha real)',
     },
     rodape: 'Programa Embajador Genie · iniciativa local de Databricks Brasil · los datos del Genie del programa son sintéticos',
+    rodapeJornada: 'Desafío Genie · {{empresa}} + Databricks · cada persona ve solo los datos que puede ver en el lake, con su propio login',
     naoEncontrada: {
       titulo: 'Página no encontrada', texto: 'Esta dirección no existe en la app Desafio Genie.',
       erroTitulo: 'Algo salió mal en esta página', erroTexto: 'Recarga la página. Si sigue igual, avisa a los embajadores.',
@@ -97,7 +98,6 @@ export const geral = secao({
     },
     tentarNovamente: 'Intentar de nuevo',
     fechar: 'Cerrar',
-    wizard: { voltar: 'Atrás', proximo: 'Siguiente', concluir: 'Terminar', passo: 'Paso {{atual}} de {{total}}' },
     emPreparacao: {
       titulo: 'El Desafio Genie se está preparando',
       texto: 'Los embajadores están terminando la configuración del programa. Vuelve pronto: el enlace sigue siendo el mismo.',

@@ -1,0 +1,179 @@
+{
+ "empresa": "Votorantim Cimentos",
+ "empresa_curta": "VC",
+ "embaixadores": [
+  "Time VC Digital"
+ ],
+ "canal_teams": "VC Data Champions",
+ "seed": 2027,
+ "areas": [
+  {
+   "area": "Logística",
+   "meta": 30,
+   "perguntas": [
+    "Qual o custo de frete por tonelada por rota e onde o frete ficou acima do piso mínimo no último mês?"
+   ]
+  },
+  {
+   "area": "Eficiência Logística e Torre de Controle",
+   "meta": 30,
+   "perguntas": [
+    "Quais empilhadeiras ficaram abaixo de 96% de disponibilidade e qual a multa estimada por locadora?"
+   ]
+  },
+  {
+   "area": "Comercial e Inteligência de Mercado",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "Industrial e Manutenção",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "ESG e Sustentabilidade",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "Suprimentos",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "Pessoas e RH",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "Finanças, Controladoria e Planejamento",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "TI e Business Partners",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "Dados e Analytics (VC Digital)",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "VCNA (América do Norte)",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "VCEA (Europa e Ásia)",
+   "meta": 30,
+   "perguntas": []
+  },
+  {
+   "area": "VCLatam (América Latina)",
+   "meta": 30,
+   "perguntas": []
+  }
+ ],
+ "usina": {
+  "rotulo": "fábrica de cimento fictícia",
+  "descricao": "fábrica integrada de cimento (mineração de calcário, forno de clínquer e moagem)",
+  "linhas": [
+   {
+    "linha": "Mineração de calcário",
+    "produto": "Calcário",
+    "ton_dia": 9000,
+    "rend": 95.0
+   },
+   {
+    "linha": "Moagem de cru",
+    "produto": "Farinha",
+    "ton_dia": 7500,
+    "rend": 97.0
+   },
+   {
+    "linha": "Forno de clínquer",
+    "produto": "Clínquer",
+    "ton_dia": 4500,
+    "rend": 93.5
+   },
+   {
+    "linha": "Moagem de cimento",
+    "produto": "Cimento",
+    "ton_dia": 6000,
+    "rend": 96.5
+   },
+   {
+    "linha": "Ensacadeira",
+    "produto": "Cimento ensacado",
+    "ton_dia": 2500,
+    "rend": 98.0
+   }
+  ],
+  "desvios": [
+   "Resistência abaixo do especificado",
+   "Finura fora de faixa",
+   "Cal livre alta",
+   "Saco rasgado",
+   "Umidade alta"
+  ],
+  "areas_seguranca": [
+   "Mineração",
+   "Forno",
+   "Moagem",
+   "Expedição",
+   "Manutenção"
+  ],
+  "tipos_seguranca": [
+   "Quase acidente",
+   "Condição insegura",
+   "Ato inseguro",
+   "Primeiros socorros"
+  ],
+  "clientes": [
+   {
+    "cliente": "Revenda Alfa",
+    "segmento": "Revenda"
+   },
+   {
+    "cliente": "Concreteira Beta",
+    "segmento": "Concreteira"
+   },
+   {
+    "cliente": "Construtora Gama",
+    "segmento": "Construtora"
+   },
+   {
+    "cliente": "Pré-moldados Delta",
+    "segmento": "Indústria"
+   },
+   {
+    "cliente": "Varejo Épsilon",
+    "segmento": "Varejo"
+   },
+   {
+    "cliente": "Obra Zeta",
+    "segmento": "Infraestrutura"
+   }
+  ],
+  "prazo_segmentos": {
+   "Revenda": 0.9,
+   "Concreteira": 0.86,
+   "Construtora": 0.88,
+   "Indústria": 0.9,
+   "Varejo": 0.87,
+   "Infraestrutura": 0.82
+  },
+  "inicio": "2026-09-01",
+  "fim": "2026-11-30"
+ },
+ "exemplo_pitch": "Na Logística de Laranjeiras, montar o relatório de TMAC levava 2 dias por semana. Com o Genie One, a analista pergunta \"qual o TMAC médio por semana e quantos dias ficaram acima de 2h15?\" e recebe a resposta em 1 minuto. Em novembro isso economizou 16 horas por semana e mostrou o pico das terças, o que mudou o agendamento. O próximo passo é levar o mesmo Genie para Sobral e Santa Helena.",
+ "meta": 300,
+ "uso_demo": {
+  "2026-09": 51,
+  "2026-10": 79,
+  "2026-11": 99
+ }
+}

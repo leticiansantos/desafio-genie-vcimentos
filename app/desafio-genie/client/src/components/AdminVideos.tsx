@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AlertDescription, Button, Card, CardContent, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton } from '@databricks/appkit-ui/react';
-import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { AdminVideosSchema, getJson, post, type AdminVideo } from '../api';
 import { miniatura } from '../lib/youtube';
 import { LoadError, SectionTitle } from './ui';
@@ -25,6 +25,14 @@ export function AdminVideos() {
   if (!lista) return <Skeleton className="h-64 w-full" />;
   const id = idDe(url);
   const agir = async (p: Promise<{ ok: boolean; error?: string }>, ok: string) => { const r = await p; setMsg(r.ok ? { ok: true, t: ok } : { ok: false, t: r.error ?? 'Erro' }); carregar(); return r.ok; };
+  // Move a video one place up or down; the new order is saved right away and is the order of the Aprenda area.
+  const mover = async (i: number, d: -1 | 1) => {
+    const j = i + d; if (j < 0 || j >= lista.length) return;
+    const nova = [...lista]; [nova[i], nova[j]] = [nova[j], nova[i]];
+    setLista(nova);
+    const r = await post('/api/admin/aprenda/ordem', { ids: nova.map((v) => v.id) });
+    if (!r.ok) { setMsg({ ok: false, t: r.error ?? 'Não consegui salvar a ordem.' }); carregar(); }
+  };
   const adicionar = async () => {
     // The form is cleared only when the video was really added.
     if (await agir(post('/api/admin/aprenda/video', { url, titulo, resumo, nivel }), 'Vídeo adicionado: já aparece na área Aprenda.')) { setUrl(''); setTitulo(''); setResumo(''); }
@@ -35,9 +43,14 @@ export function AdminVideos() {
       <div className="space-y-2">
         <SectionTitle>Vídeos na área Aprenda</SectionTitle>
         {msg && <Alert variant={msg.ok ? 'default' : 'destructive'}><AlertDescription>{msg.t}</AlertDescription></Alert>}
-        {lista.map((v) => (
+        <p className="text-xs text-muted-foreground">Use as setas para mudar a ordem: é a ordem em que os vídeos aparecem na área Aprenda.</p>
+        {lista.map((v, i) => (
           <Card key={v.id} className={`shadow-none py-0 gap-0 ${v.oculto ? 'opacity-60' : ''}`}>
             <CardContent className="p-3 flex items-center gap-3">
+              <div className="flex shrink-0 flex-col">
+                <button type="button" disabled={i === 0} onClick={() => void mover(i, -1)} aria-label={`Subir ${v.titulo}`} className="rounded p-0.5 text-muted-foreground hover:bg-muted disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                <button type="button" disabled={i === lista.length - 1} onClick={() => void mover(i, 1)} aria-label={`Descer ${v.titulo}`} className="rounded p-0.5 text-muted-foreground hover:bg-muted disabled:opacity-30"><ArrowDown className="size-4" /></button>
+              </div>
               <img src={miniatura(v.id)} alt="" className="h-14 w-24 shrink-0 rounded-md object-cover bg-muted" loading="lazy" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium truncate">{v.titulo}</div>

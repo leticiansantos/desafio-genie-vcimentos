@@ -8,7 +8,7 @@ export function TrocaIdioma() {
   const { t } = useIdioma();
   const { idioma, trocarIdioma } = useMe();
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button data-tour="idioma" variant="ghost" size="sm" className="gap-1 px-2" aria-label={t('idioma.trocar')} title={t('idioma.trocar')}>
           <Languages className="size-[18px]" aria-hidden />

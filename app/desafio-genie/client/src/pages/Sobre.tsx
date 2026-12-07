@@ -1,3 +1,4 @@
+import { SobreJornada } from './JornadaPaginas';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, Card, CardContent, Collapsible, CollapsibleContent, CollapsibleTrigger, Skeleton } from '@databricks/appkit-ui/react';
@@ -10,6 +11,11 @@ import { useIdioma } from '../i18n';
 
 /** The rules of the program in one page: goal, journey, the Genie Pitch with its prizes, points, ambassadors and rules. */
 export function SobrePage() {
+  const { me } = useMe();
+  return me?.jornada === 'dados' ? <SobreJornada /> : <SobreMissoes />;
+}
+
+function SobreMissoes() {
   const { t, idioma } = useIdioma();
   const { me } = useMe();
   const [d, setD] = useState<Sobre | null>(null);

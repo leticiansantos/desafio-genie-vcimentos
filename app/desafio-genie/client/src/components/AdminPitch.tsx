@@ -9,7 +9,13 @@ import { getJson, PitchSchema, post } from '../api';
 import { useMe } from '../lib/me';
 import { LoadError, PersonMark } from './ui';
 
-const ListaSchema = z.array(PitchSchema.extend({ email: z.string(), nome: z.string(), area: z.string() }));
+const ResumoSchema = z.object({ caso: z.string().default(''), area: z.string().default(''), problema: z.string().default(''), resultado: z.string().default(''),
+  dados: z.array(z.string()).default([]), ferramentas: z.array(z.string()).default([]), valor: z.string().default(''), maturidade: z.string().default('ideia'),
+  oportunidade: z.object({ tipo: z.string().default('treinamento'), tema: z.string().default('') }).default({ tipo: 'treinamento', tema: '' }), proximo_passo: z.string().default('') });
+const ListaSchema = z.array(PitchSchema.extend({ email: z.string(), nome: z.string(), area: z.string(), resumo: ResumoSchema.nullable().catch(null).default(null) }));
+const MATURIDADE: Record<string, string> = { ideia: 'Ideia', prototipo: 'Protótipo com dados', em_uso: 'Em uso' };
+const OPORTUNIDADE: Record<string, string> = { treinamento: 'Treinamento', projeto: 'Projeto', divulgar: 'Caso para divulgar' };
+const OPORTUNIDADE_TITULO: Record<string, string> = { treinamento: 'Treinamentos pedidos nos pitches', projeto: 'Projetos pedidos nos pitches', divulgar: 'Casos para divulgar' };
 type Item = z.infer<typeof ListaSchema>[number];
 const csvCel = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 const nomeCriterio: Record<string, string> = { dor: 'Dor do negócio', caso: 'Caso de uso com o Genie', resultado: 'Resultados alcançados', exemplo: 'Demonstração no Genie One', clareza: 'Clareza e próximo passo' };
@@ -41,10 +47,23 @@ export function AdminPitch() {
 
   if (erro) return <LoadError what={`Não foi possível carregar os pitches: ${erro}`} onRetry={carregar} />;
   if (!lista || !me) return <Skeleton className="h-64 w-full" />;
-  const m7 = me.missoes.find((m) => m.codigo === 'M7');
-  const provisorio = !m7 || me.hoje <= m7.fecha;
+  const fecha = me.datasJornada?.fase2Fim ?? me.missoes.find((m) => m.codigo === 'M7')?.fecha ?? '';
+  const abre = me.datasJornada?.fase2Inicio ?? '';
+  const provisorio = !fecha || me.hoje <= fecha;
+  const br = (d: string) => d.split('-').reverse().join('/');
+  // Opportunities from the summaries: training themes and projects, counted, for next year's plans.
+  const comResumo = ranking.filter((p) => p.resumo);
+  const contar = (tipo: string) => [...comResumo.filter((p) => p.resumo!.oportunidade.tipo === tipo).reduce((m, p) => { const k = p.resumo!.oportunidade.tema || p.resumo!.caso; m.set(k, (m.get(k) ?? 0) + 1); return m; }, new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const faltamResumo = ranking.length - comResumo.length;
+  const gerarResumos = async () => {
+    setMsg(null);
+    const r = await post('/api/admin/pitch/resumos', {});
+    setMsg(r.ok ? { ok: true, t: 'Resumos gerados para os pitches que faltavam.' } : { ok: false, t: r.error ?? 'Erro' });
+    carregar();
+  };
   const treinos = lista.filter((p) => p.modo === 'treino').length;
   const tentativas = lista.filter((p) => p.modo === 'avaliacao').length;
+  const testes = lista.filter((p) => p.modo === 'teste').length;
 
   const anular = async () => {
     if (!aberto) return;
@@ -65,25 +84,41 @@ export function AdminPitch() {
       {msg && <Alert variant={msg.ok ? 'default' : 'destructive'}><AlertDescription>{msg.t}</AlertDescription></Alert>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {ranking.length} {ranking.length === 1 ? 'pessoa avaliada' : 'pessoas avaliadas'} · {tentativas} {tentativas === 1 ? 'avaliação' : 'avaliações'} · {treinos} {treinos === 1 ? 'treino' : 'treinos'}.
-          {provisorio ? ` Ranking provisório até ${(m7?.fecha ?? '').split('-').reverse().join('/')}, quando o top 10 fecha.` : ' Ranking final: o top 10 está fechado.'}
+          {ranking.length} {ranking.length === 1 ? 'pessoa avaliada' : 'pessoas avaliadas'} · {tentativas} {tentativas === 1 ? 'avaliação' : 'avaliações'} · {treinos} {treinos === 1 ? 'treino' : 'treinos'}{testes ? ` · ${testes} ${testes === 1 ? 'pitch de teste' : 'pitches de teste'} (fora do ranking)` : ''}.
+          {provisorio ? ` Ranking provisório até ${br(fecha)}, quando o top 10 fecha.` : ' Ranking final: o top 10 está fechado.'}
         </p>
-        <Button size="sm" variant="outline" onClick={baixar} disabled={ranking.length === 0}><Download className="size-4" />Ranking (CSV)</Button>
+        <div className="flex flex-wrap gap-2">
+          {faltamResumo > 0 && <Button size="sm" variant="outline" onClick={() => void gerarResumos()}>Gerar resumos que faltam ({faltamResumo})</Button>}
+          <Button size="sm" variant="outline" asChild><a href="/api/admin/pitch/resumos.csv"><Download className="size-4" />Resumo dos pitches (CSV)</a></Button>
+          <Button size="sm" variant="outline" onClick={baixar} disabled={ranking.length === 0}><Download className="size-4" />Ranking (CSV)</Button>
+        </div>
       </div>
+      {comResumo.length > 0 && (
+        <div className="grid gap-3 md:grid-cols-3">
+          {(['treinamento', 'projeto', 'divulgar'] as const).map((tipo) => (
+            <Card key={tipo} className="shadow-none py-0"><CardContent className="px-4 py-3 text-sm space-y-1.5">
+              <div className="eyebrow text-muted-foreground">{OPORTUNIDADE_TITULO[tipo]}</div>
+              {contar(tipo).length === 0 ? <p className="text-xs text-muted-foreground">Nenhum ainda.</p>
+                : <ul className="space-y-1">{contar(tipo).map(([k, n]) => <li key={k} className="flex justify-between gap-2"><span className="truncate" title={k}>{k}</span><span className="tnum text-muted-foreground">{n}</span></li>)}</ul>}
+            </CardContent></Card>
+          ))}
+        </div>
+      )}
       <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
         <Table>
-          <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>Pessoa</TableHead><TableHead>Caso</TableHead><TableHead className="text-right">Maior nota</TableHead><TableHead className="pr-4 text-right">Ações</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>Pessoa</TableHead><TableHead>Caso</TableHead><TableHead>Oportunidade</TableHead><TableHead className="text-right">Maior nota</TableHead><TableHead className="pr-4 text-right">Ações</TableHead></TableRow></TableHeader>
           <TableBody>{ranking.map((p, i) => (
             <TableRow key={p.id} className={`${i < 10 ? '' : 'opacity-75'} ${i === 9 && ranking.length > 10 ? 'border-b-2 border-[var(--lava)]' : ''}`}>
               <TableCell className={`pl-4 font-semibold tnum ${i < 10 ? 'text-[var(--lava)]' : 'text-muted-foreground'}`}>{i + 1}º</TableCell>
               <TableCell><div className="flex items-center gap-2.5 min-w-0"><PersonMark name={p.nome} size={28} /><div className="min-w-0"><div className="font-medium truncate">{p.nome}</div><div className="text-xs text-muted-foreground truncate">{p.area}</div></div></div></TableCell>
-              <TableCell className="max-w-80 truncate text-sm">{p.caso}</TableCell>
+              <TableCell className="max-w-80 truncate text-sm">{p.resumo?.caso || p.caso}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{p.resumo ? `${OPORTUNIDADE[p.resumo.oportunidade.tipo] ?? p.resumo.oportunidade.tipo} · ${MATURIDADE[p.resumo.maturidade] ?? p.resumo.maturidade}` : 'resumo pendente'}</TableCell>
               <TableCell className={`text-right font-display text-lg tnum ${faixa(p.nota ?? 0)}`}>{p.nota}</TableCell>
               <TableCell className="pr-4 text-right"><Button size="sm" variant="ghost" onClick={() => setAberto(p)}><Eye className="size-4" />Ver</Button></TableCell>
             </TableRow>
           ))}</TableBody>
         </Table>
-        {ranking.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pitch avaliado ainda. O pitch abre na janela da M6 e da M7.</p>}
+        {ranking.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{abre ? `Nenhum pitch avaliado ainda. O pitch abre em ${br(abre)} e fecha em ${br(fecha)}.` : 'Nenhum pitch avaliado ainda.'}</p>}
       </CardContent></Card>
 
       {lista.some((p) => p.status === 'anulado') && (
@@ -97,6 +132,17 @@ export function AdminPitch() {
               <DialogHeader><DialogTitle className="font-display">{aberto.nome} · nota {aberto.nota}</DialogTitle></DialogHeader>
               <div className="space-y-3 text-sm">
                 <div className="text-muted-foreground">{aberto.caso} · {aberto.area} · {Math.floor(aberto.duracao / 60)}:{String(aberto.duracao % 60).padStart(2, '0')} · {aberto.telas.length} {aberto.telas.length === 1 ? 'tela' : 'telas'}</div>
+                {aberto.resumo && (
+                  <div className="rounded-lg border bg-muted/30 p-3 space-y-1.5">
+                    <div className="eyebrow">Resumo para os próximos passos</div>
+                    <p><span className="font-medium">Problema:</span> {aberto.resumo.problema}</p>
+                    <p><span className="font-medium">Resultado:</span> {aberto.resumo.resultado}</p>
+                    {aberto.resumo.valor && <p><span className="font-medium">Valor:</span> {aberto.resumo.valor}</p>}
+                    <p className="text-muted-foreground">Dados: {aberto.resumo.dados.join(', ') || 'não citados'} · Ferramentas: {aberto.resumo.ferramentas.join(', ') || 'não citadas'}</p>
+                    <p><span className="font-medium">{OPORTUNIDADE[aberto.resumo.oportunidade.tipo] ?? 'Oportunidade'}:</span> {aberto.resumo.oportunidade.tema} · {MATURIDADE[aberto.resumo.maturidade] ?? aberto.resumo.maturidade}</p>
+                    <p><span className="font-medium">Próximo passo:</span> {aberto.resumo.proximo_passo} · contato: {aberto.email}</p>
+                  </div>
+                )}
                 {aberto.avaliacao && (
                   <ul className="grid gap-2 sm:grid-cols-2">{aberto.avaliacao.criterios.map((c) => (
                     <li key={c.id} className="rounded-lg border p-2.5"><div className="flex justify-between"><span className="font-medium">{nomeCriterio[c.id] ?? c.id}</span><span className={`font-semibold tnum ${faixa(c.nota)}`}>{Math.round(c.nota)}</span></div><p className="text-xs text-muted-foreground mt-1">{c.comentario}</p></li>

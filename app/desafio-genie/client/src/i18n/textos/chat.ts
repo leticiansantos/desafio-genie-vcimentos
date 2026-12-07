@@ -51,7 +51,7 @@ export const chat = secao({
       },
       metrica: {
         titulo: 'Métrica, período e recorte',
-        texto: 'Diga o que medir, em que período e por onde quebrar: "toneladas por linha em novembro".',
+        texto: 'Diga o que medir, em que período e por onde quebrar: "toneladas por fábrica em novembro".',
       },
       termos: {
         titulo: 'Use os termos do negócio',
@@ -121,7 +121,7 @@ export const chat = secao({
       },
       metrica: {
         titulo: 'Metric, period and breakdown',
-        texto: 'Say what to measure, over which period and how to split it: "tons per line in November".',
+        texto: 'Say what to measure, over which period and how to split it: "tonnes per plant in November".',
       },
       termos: {
         titulo: 'Use the business terms',
@@ -191,7 +191,7 @@ export const chat = secao({
       },
       metrica: {
         titulo: 'Métrica, periodo y desglose',
-        texto: 'Di qué medir, en qué periodo y por qué dimensión desglosar: "toneladas por línea en noviembre".',
+        texto: 'Di qué medir, en qué periodo y por qué dimensión desglosar: "toneladas por fábrica en noviembre".',
       },
       termos: {
         titulo: 'Usa los términos del negocio',

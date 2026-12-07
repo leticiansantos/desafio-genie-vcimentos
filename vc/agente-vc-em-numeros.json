@@ -1,0 +1,74 @@
+{
+ "title": "VC em números (informações públicas)",
+ "description": "Dados públicos e oficiais da Votorantim Cimentos (RI: resultados do 3T26 e Relatório Integrado 2025) e o glossário das áreas do Desafio Genie.",
+ "serialized_space": {
+  "version": 2,
+  "config": {
+   "sample_questions": [
+    {
+     "id": "02fa0afff49347fd9364ad7f268c237f",
+     "question": [
+      "Como evoluiu a margem EBITDA consolidada trimestre a trimestre desde 2025?"
+     ]
+    },
+    {
+     "id": "208b477e27c3421ba8dc5263eead3d3a",
+     "question": [
+      "O que a minha área faz e onde estão os dados dela?"
+     ]
+    },
+    {
+     "id": "3049a2793f924cb3ac9cc658fc0f57b7",
+     "question": [
+      "Qual a capacidade de cimento e o número de fábricas por região?"
+     ]
+    },
+    {
+     "id": "d5cd3489c84b496db5c25bce3f547bdc",
+     "question": [
+      "Qual foi a receita líquida e o EBITDA ajustado por região no 3T26, comparados com o 3T25?"
+     ]
+    },
+    {
+     "id": "f19b371fc8344eb4923c43247e2f0de9",
+     "question": [
+      "Quanto falta para cada meta de sustentabilidade 2030?"
+     ]
+    }
+   ]
+  },
+  "data_sources": {
+   "tables": [
+    {
+     "identifier": "{FQ}.destaques_estrategicos"
+    },
+    {
+     "identifier": "{FQ}.glossario_areas"
+    },
+    {
+     "identifier": "{FQ}.indicadores_anuais"
+    },
+    {
+     "identifier": "{FQ}.indicadores_trimestrais"
+    },
+    {
+     "identifier": "{FQ}.metas_esg"
+    },
+    {
+     "identifier": "{FQ}.operacoes_por_regiao"
+    }
+   ]
+  },
+  "instructions": {
+   "text_instructions": [
+    {
+     "id": "49377e158c824122825e8e706c870c2e",
+     "content": [
+      "Você é o assistente 'VC em números', com informações PÚBLICAS e oficiais da Votorantim Cimentos publicadas no RI (resultados do 3T26, de 12/11/2026, e Relatório Integrado 2025). Responda em poucas frases, no idioma da pergunta (português, inglês ou espanhol), citando o período, a unidade e a fonte (coluna fonte). Último trimestre publicado = 3T26. Valores financeiros em R$ milhões, salvo indicação na coluna unidade. Use a coluna ordem para a sequência dos períodos. 9M = acumulado de janeiro a setembro. Para filtrar regiões use a coluna sigla (VC = consolidado, VCBR, VCNA, VCEA, VCLatam), nunca o texto de segmento. Os nomes dos indicadores estão em português (Receita líquida, EBITDA ajustado, Margem EBITDA ajustada...), mesmo quando a pergunta vem em inglês ou espanhol. Regiões: VCBR (Brasil), VCNA (América do Norte: Canadá e Estados Unidos), VCEA (Europa e Ásia: Espanha e Turquia), VCLatam (América Latina). Para metas ESG compare resultado_2025 com meta_2030 considerando se o indicador deve cair ou subir (CO2, fator clínquer, material particulado, SOx e NOx devem cair; substituição térmica e energia renovável devem subir). Para perguntas sobre áreas, use glossario_areas. Não invente números que não estejam nas tabelas; se não houver o dado, diga que não está nas fontes públicas."
+     ]
+    }
+   ]
+  }
+ },
+ "_sobre": "Definição do Genie space VC em números (06/12/2026); as tabelas usam o marcador {FQ} (catalogo.schema do vc_geral)."
+}

@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Spinner } from '@databricks/appkit-ui/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useIdioma } from '../i18n';
 
 export interface WizardSlide {
   /** Small uppercase label above the title. */
@@ -21,7 +20,7 @@ export function Wizard({
   slides,
   onClose,
   onFinish,
-  finishLabel,
+  finishLabel = 'Concluir',
   busy = false,
   error,
   inicio = 0,
@@ -36,7 +35,6 @@ export function Wizard({
   /** Slide to start on (0-based). */
   inicio?: number;
 }) {
-  const { t } = useIdioma();
   const [index, setIndex] = useState(Math.max(0, Math.min(inicio, slides.length - 1)));
   const slide = slides[Math.min(index, slides.length - 1)];
   if (!slide) return null;
@@ -61,11 +59,11 @@ export function Wizard({
           <div>
             {index > 0 && (
               <Button variant="ghost" onClick={() => setIndex(index - 1)} disabled={busy}>
-                <ArrowLeft className="size-4" /> {t('geral.wizard.voltar')}
+                <ArrowLeft className="size-4" /> Voltar
               </Button>
             )}
           </div>
-          <div className="flex items-center justify-center gap-1.5" role="status" aria-label={t('geral.wizard.passo', { atual: index + 1, total: slides.length })}>
+          <div className="flex items-center justify-center gap-1.5" role="status" aria-label={`Passo ${index + 1} de ${slides.length}`}>
             {slides.map((s, i) => (
               <span key={s.title} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-[var(--brand)]' : 'w-1.5 bg-[var(--input)]'}`} />
             ))}
@@ -73,15 +71,15 @@ export function Wizard({
           <div className="flex justify-end">
             {!last ? (
               <Button onClick={() => setIndex(index + 1)} disabled={!ready}>
-                {t('geral.wizard.proximo')} <ArrowRight className="size-4" />
+                Próximo <ArrowRight className="size-4" />
               </Button>
             ) : onFinish ? (
               <Button onClick={onFinish} disabled={!ready || busy}>
-                {busy && <Spinner />} {finishLabel ?? t('geral.wizard.concluir')}
+                {busy && <Spinner />} {finishLabel}
               </Button>
             ) : (
               <Button variant="outline" onClick={onClose}>
-                {t('geral.fechar')}
+                Fechar
               </Button>
             )}
           </div>

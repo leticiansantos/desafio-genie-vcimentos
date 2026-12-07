@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Button, Card, CardContent, Skeleton } from '@databricks/appkit-ui/react';
 import { Clock, ExternalLink, GraduationCap, PlayCircle, Users } from 'lucide-react';
 import { AprendaSchema, getJson, hojeParam, post, type Aprenda, type Video } from '../api';
@@ -7,21 +7,23 @@ import { VideoCard, VideoPlayer } from '../components/VideoCard';
 import { LoadError, PageHeader, SectionTitle } from '../components/ui';
 import { ParesPerguntas } from '../components/BoasPerguntas';
 import { praticas } from '../lib/boasPerguntas';
+import { PARES_VC } from '../lib/paresVc';
 import { useMe } from '../lib/me';
 import { useIdioma } from '../i18n';
 
 /** Learn area: short official Databricks videos (watched is declared, worth a badge, no points) and free Academy courses. */
 export function AprendaPage() {
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
   const [d, setD] = useState<Aprenda | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aberto, setAberto] = useState<Video | null>(null);
   const { me } = useMe();
-  const pares = me?.operacao.boasPerguntas ?? [];
+  const navigate = useNavigate();
+  const jornada = me?.jornada === 'dados';
+  const pares = jornada ? PARES_VC[idioma] : (me?.operacao.boasPerguntas ?? []);
   const carregar = useCallback(() => {
     getJson('/api/aprenda', AprendaSchema).then((x) => { setD(x); setErro(null); }).catch((e: Error) => setErro(e.message));
   }, []);
-  const { idioma } = useIdioma();
   // Texts come from the server in the page language: load again when it changes.
   useEffect(() => { carregar(); }, [carregar, idioma]);
   if (erro) return <LoadError what={t('aprenda.erroCarregar', { error: erro })} onRetry={carregar} />;
@@ -45,25 +47,25 @@ export function AprendaPage() {
         <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]"><PlayCircle className="size-5" /></span>
         <div className="flex-1 min-w-48">
           <div className="text-sm font-medium tnum">{t('aprenda.videosAssistidos', { seen: d.vistos, total: d.videos.length })}</div>
-          <div className="mt-1.5 h-1.5 max-w-sm rounded-full bg-muted overflow-hidden"><div className="h-full rounded-full bg-[var(--ok)] transition-[width]" style={{ width: `${Math.min(100, (d.vistos / d.metaBadge) * 100)}%` }} /></div>
+          <div className="mt-1.5 h-1.5 max-w-sm rounded-full bg-muted overflow-hidden"><div className="h-full rounded-full bg-[var(--ok)] transition-[width]" style={{ width: `${Math.min(100, (d.vistos / (jornada ? Math.max(1, d.videos.length) : d.metaBadge)) * 100)}%` }} /></div>
         </div>
-        <span className="text-sm text-muted-foreground">
+        {!jornada && <span className="text-sm text-muted-foreground">
           {ganhou ? <>{t('aprenda.ganhouBadge')} <Link to={'/conquistas' + hojeParam()} className="font-medium text-[var(--ok)] hover:underline">{t('aprenda.badgeAprendiz')}</Link>.</>
             : t('aprenda.faltam', { n: d.metaBadge - d.vistos })}
-        </span>
+        </span>}
       </div>
 
       <section>
         <SectionTitle>{t('aprenda.perguntasValor')}</SectionTitle>
         <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
-          {t('aprenda.textoPerguntas')}
+          {t(jornada ? 'aprenda.textoPerguntasJornada' : 'aprenda.textoPerguntas')}
         </p>
         <ol className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-sm">
           {praticas().map((p, i) => (
             <li key={p.titulo} className="rounded-lg border bg-card p-3"><p className="font-medium">{i + 1}. {p.titulo}</p><p className="text-muted-foreground">{p.texto}</p></li>
           ))}
         </ol>
-        {pares.length > 0 && <ParesPerguntas pares={pares} />}
+        {pares.length > 0 && <ParesPerguntas pares={pares} onUsar={jornada ? (q) => { void navigate(`/?pergunta=${encodeURIComponent(q)}`); } : undefined} />}
       </section>
 
       <section>

@@ -33,6 +33,8 @@ def main():
     p.add_argument("--tamanho", default="medium", choices=sorted(TAMANHOS))
     p.add_argument("--cache", default="/tmp/missoes-stt-model")
     p.add_argument("--version", help="serve a version already registered, without logging the model again")
+    p.add_argument("--sempre-ligado", action="store_true", help="no scale to zero (use during the Genie Pitch window); run again without it to go back")
+    p.add_argument("--workload", default="Small", choices=["Small", "Medium", "Large"], help="endpoint size (Medium serves more pitches at the same time)")
     args = p.parse_args()
 
     os.environ["DATABRICKS_CONFIG_PROFILE"] = args.profile
@@ -41,7 +43,7 @@ def main():
     w = WorkspaceClient(profile=args.profile)
     name = f"{args.catalog}.{args.schema}.missoes_stt"
     if args.version:
-        return serve(w, name, args.version, args.endpoint)
+        return serve(w, name, args.version, args.endpoint, args.workload, args.sempre_ligado)
 
     from huggingface_hub import snapshot_download
 
@@ -58,7 +60,7 @@ def main():
         inputs=Schema([ColSpec("string", "audio"), ColSpec("string", "language"), ColSpec("string", "prompt")]),
         outputs=Schema([ColSpec("string", "text"), ColSpec("double", "seconds")]),
     )
-    example = pd.DataFrame([{"audio": "", "language": "pt", "prompt": "Genie, Genie One, Databricks."}])
+    example = pd.DataFrame([{"audio": "", "language": "pt", "prompt": "Falo do Genie One e do Genie Pitch da Databricks."}])
     with mlflow.start_run(run_name=f"whisper-{args.tamanho}"):
         info = mlflow.pyfunc.log_model(
             name="model",
@@ -71,13 +73,13 @@ def main():
         )
     version = info.registered_model_version
     print(f"modelo {name} versão {version}")
-    serve(w, name, version, args.endpoint)
+    serve(w, name, version, args.endpoint, args.workload, args.sempre_ligado)
 
 
-def serve(w, name, version, endpoint_name):
+def serve(w, name, version, endpoint_name, workload="Small", sempre_ligado=False):
     from databricks.sdk.service.serving import EndpointCoreConfigInput, ServedEntityInput
 
-    entity = ServedEntityInput(entity_name=name, entity_version=str(version), workload_size="Small", scale_to_zero_enabled=True)
+    entity = ServedEntityInput(entity_name=name, entity_version=str(version), workload_size=workload, scale_to_zero_enabled=not sempre_ligado)
     names = [e.name for e in w.serving_endpoints.list()]
     if endpoint_name in names:
         w.serving_endpoints.update_config(name=endpoint_name, served_entities=[entity])

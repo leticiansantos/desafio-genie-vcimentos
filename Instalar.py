@@ -1,52 +1,54 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Desafio Genie · instalação
+# MAGIC # Desafio Genie Votorantim Cimentos · instalação
 # MAGIC
-# MAGIC Instala o app Desafio Genie **neste workspace**, sem nada na sua máquina. Há dois jeitos de rodar este notebook:
+# MAGIC Instala o app **neste workspace**, sem nada na sua máquina. Há dois jeitos de rodar:
 # MAGIC
 # MAGIC | Como o kit chegou | O que fazer |
 # MAGIC |---|---|
-# MAGIC | **Git folder** | Abra o `databricks.yml`, clique em **Deploy** e rode o job **Desafio Genie · instalar** (ícone ▶ em *Bundle resources*). |
+# MAGIC | **Git folder** | Abra o `databricks.yml`, clique em **Deploy** e rode o job **Desafio Genie VC · instalar** (▶ em *Bundle resources*). |
 # MAGIC | **Zip importado** (Workspace → Import) | Preencha os campos no topo deste notebook e clique em **Run all**. |
 # MAGIC
-# MAGIC Os campos vazios usam o arquivo `install/<cliente>-cliente.env` do kit e, se ele também não definir, um padrão automático
-# MAGIC (warehouse serverless, modelos disponíveis, você como embaixador). Pode rodar de novo quando quiser: a instalação é idempotente
-# MAGIC e os dados das pessoas, que ficam no Lakebase, não mudam.
+# MAGIC Campos vazios usam `install/vc-cliente.env`. Pode rodar de novo quando quiser: a instalação atualiza o que existe e não
+# MAGIC apaga os dados das pessoas (ficam no Lakebase).
 # MAGIC
-# MAGIC **Quem roda** precisa poder criar schema no catálogo, criar app, criar projeto Lakebase e dar permissões no warehouse
-# MAGIC (normalmente um admin do workspace). No workspace, a autorização de usuário nos apps precisa estar ligada, com o escopo `genie`.
+# MAGIC **Quem roda** precisa criar schema no catálogo, criar app, projeto Lakebase e endpoint de Model Serving, e dar
+# MAGIC permissões no warehouse (normalmente um admin do workspace). O que pede outro admin aparece no fim, com o comando exato.
+# MAGIC Detalhes: `docs/01-instalacao.md`, `docs/02-dados-e-acessos.md` e `docs/04-componentes-databricks.md`.
 
 # COMMAND ----------
 
 CAMPOS = [
     ("CATALOG", "Catálogo (precisa existir)"),
     ("SCHEMA", "Schema do programa"),
-    ("WAREHOUSE_ID", "ID do SQL warehouse (vazio: primeiro serverless)"),
+    ("WAREHOUSE_ID", "ID do SQL warehouse serverless"),
     ("APP_NAME", "Nome do app"),
+    ("APP_SPACE", "App Space do micro app (- = app normal)"),
     ("LAKEBASE_PROJECT", "Projeto Lakebase"),
     ("PARTICIPANTES_GROUP", "Grupo de participantes (users = todos)"),
     ("EMBAIXADORES", "E-mails dos embaixadores (vírgula)"),
-    ("DESTINO_ALERTA", "Alerta: e-mail ou dest:<id> (opcional)"),
-    ("APP_SPACE", "App Space do micro app (vazio: app normal)"),
+    ("DESTINO_ALERTA", "Alerta de prazos: dest:<id> do Teams (opcional)"),
+    ("GENIE_GERAL_SPACE_ID", "Agente VC em números (vazio = cria)"),
 ]
 for nome, rotulo in CAMPOS:
     dbutils.widgets.text(nome, "", rotulo)
 
 # COMMAND ----------
 
-import glob, json, os, shutil, subprocess, sys, tempfile, time
+import glob, json, os, re, shutil, subprocess, sys, tempfile, time
 from databricks.sdk import WorkspaceClient
 
 w = WorkspaceClient()
 NB = dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebookPath().get()
 ROOT = "/Workspace" + os.path.dirname(NB)
 sys.path.insert(0, f"{ROOT}/scripts")
-import importlib, instalador_comum as ic
+import importlib, instalador_vc as ic
 importlib.reload(ic)
 
 EU = w.current_user.me().user_name
 HOST = w.config.host.rstrip("/")
-envs = sorted(e for e in glob.glob(f"{ROOT}/install/*-cliente.env") if not e.endswith("/exemplo-cliente.env"))
+WORKSPACE_ID = str(w.get_workspace_id())
+envs = sorted(glob.glob(f"{ROOT}/install/*-cliente.env"))
 ENV = ic.ler_env(envs[0]) if envs else {}
 
 def cfg(nome, padrao=""):
@@ -60,7 +62,7 @@ def existe(caminho):
     try:
         return api("GET", caminho)
     except Exception as e:
-        if "does not exist" in str(e).lower() or "not found" in str(e).lower() or "404" in str(e):
+        if any(s in str(e).lower() for s in ("does not exist", "not found", "404")):
             return None
         raise
 
@@ -74,70 +76,45 @@ def esperar(f, ok, falha=lambda r: False, minutos=20, rotulo=""):
             raise RuntimeError(f"{rotulo}: {json.dumps(r)[:1500]}")
         time.sleep(10)
 
-CATALOG = cfg("CATALOG")
-assert CATALOG, "Informe o catálogo (campo CATALOG)."
+ler = lambda rel: open(f"{ROOT}/{rel}", encoding="utf-8").read()
+CATALOG = cfg("CATALOG", ic.CATALOGO_VC)
 SCHEMA = cfg("SCHEMA", "desafio_genie")
-FQ = f"{CATALOG}.{SCHEMA}"
-APP_NAME = cfg("APP_NAME", "desafio-genie")
+FQ, FQS = f"{CATALOG}.{SCHEMA}", f"{CATALOG}.{SCHEMA}_sistema"
+APP_NAME = cfg("APP_NAME", "desafio-genie-vcimentos")
+# "-" (or "nenhum") in the field overrides the kit's App Space: normal app with its own compute (plan B).
+APP_SPACE = "" if cfg("APP_SPACE").lower() in ("-", "nenhum", "none") else cfg("APP_SPACE")
 LAKEBASE_PROJECT = cfg("LAKEBASE_PROJECT", APP_NAME)
-PG_SCHEMA = ENV.get("PG_SCHEMA") or "missoes"
+PG_SCHEMA = ENV.get("PG_SCHEMA") or "desafio"
 GRUPO = cfg("PARTICIPANTES_GROUP", "users")
 EMBAIXADORES = cfg("EMBAIXADORES", EU)
 DESTINO_ALERTA = cfg("DESTINO_ALERTA")
-# Serverless micro app (Beta): the app is created inside this App Space, uses the space's compute (scales to zero)
-# and cannot move to another space later. Empty: a regular app with its own compute.
-APP_SPACE = cfg("APP_SPACE")
-# Customer kit: dados/<conta>.json. Generic package (no company file): template install, the company is set in the app's wizard.
-CONTAS = sorted(glob.glob(f"{ROOT}/dados/*.json"))
-WIZARD = ENV.get("SETUP_MODO") == "wizard" or not (ENV.get("EMPRESA_JSON") or CONTAS)
-EMPRESA_JSON = f"{ROOT}/dados/setores/acos-planos.json" if WIZARD else f"{ROOT}/{ENV.get('EMPRESA_JSON') or os.path.relpath(CONTAS[0], ROOT)}"
-EMPRESA = json.load(open(EMPRESA_JSON, encoding="utf-8"))
+EMPRESA_JSON = f"{ROOT}/{ENV.get('EMPRESA_JSON') or 'dados/vc.json'}"
+AREAS = json.loads(ic.trocar_catalogo(ler(ENV.get("AREAS_JSON") or "vc/areas.json"), CATALOG))
+VC_GERAL = AREAS["catalogo_geral"]
 
 WAREHOUSE_ID = cfg("WAREHOUSE_ID")
 if not WAREHOUSE_ID:
-    whs = api("GET", "/api/2.0/sql/warehouses").get("warehouses", [])
-    whs = sorted(whs, key=lambda x: (not x.get("enable_serverless_compute"), x.get("name", "")))
+    whs = sorted(api("GET", "/api/2.0/sql/warehouses").get("warehouses", []), key=lambda x: (not x.get("enable_serverless_compute"), x.get("name", "")))
     assert whs, "Nenhum SQL warehouse neste workspace: crie um serverless pequeno e informe o ID."
     WAREHOUSE_ID = whs[0]["id"]
 
-# Pitch models: keep the kit's choice when the endpoint exists here, otherwise detect (same order as instalar.sh).
-EPS = {e["name"] for e in api("GET", "/api/2.0/serving-endpoints").get("endpoints", [])}
-primeiro = lambda *ns: next((n for n in ns if n in EPS), "")
+# Models without ADI (docs/04): only models hosted by Databricks and the Whisper of this workspace.
+EPS = {e["name"]: e for e in api("GET", "/api/2.0/serving-endpoints").get("endpoints", [])}
+primeiro = lambda *ns: next((n for n in ns if n and n in EPS), "")
 MODELOS = {
-    "default": ENV.get("MODEL_DEFAULT") if ENV.get("MODEL_DEFAULT") in EPS else primeiro("databricks-claude-sonnet-5-5", "databricks-claude-sonnet-4-5", "databricks-claude-3-7-sonnet"),
-    "fast": ENV.get("MODEL_FAST") if ENV.get("MODEL_FAST") in EPS else primeiro("databricks-claude-haiku-5-5", "databricks-claude-haiku-4-5"),
-    "stt": ENV.get("MODEL_STT") if ENV.get("MODEL_STT") in EPS else primeiro("databricks-gemini-3-5-flash", "databricks-gemini-2-5-flash", "missoes-stt"),
-    "tts": ENV.get("MODEL_TTS") if ENV.get("MODEL_TTS") in EPS else primeiro("pd-tts", "missoes-tts"),
+    "default": primeiro(ENV.get("MODEL_DEFAULT"), "databricks-gpt-oss-120b"),
+    "fast": primeiro(ENV.get("MODEL_FAST"), "databricks-llama-4-maverick"),
+    "stt": ENV.get("MODEL_STT") or "vc-stt",
+    "tts": primeiro(ENV.get("MODEL_TTS")),
 }
+for k in ("default", "fast"):
+    if not MODELOS[k]:
+        print(f"Aviso: modelo {ENV.get('MODEL_' + k.upper())} não existe neste workspace; a banca do Genie Pitch fica sem ele (docs/04).")
 
-# Pitch transcription without Gemini (Azure without ADI): the Whisper large v3 that Databricks publishes in system.ai,
-# served in this workspace on a small GPU that scales to zero. Created here, without waiting for it to be ready.
-STT_ENDPOINT, WHISPER_UC = "missoes-stt", "system.ai.whisper_large_v3"
-
-def tipo_whisper(nome):
-    ep = existe(f"/api/2.0/serving-endpoints/{nome}") or {}
-    ents = ep.get("config", {}).get("served_entities", []) + ep.get("pending_config", {}).get("served_entities", [])
-    return "whisper-system" if any(e.get("entity_name") == WHISPER_UC for e in ents) else "whisper"
-
-if not MODELOS["stt"]:
-    versoes = (existe(f"/api/2.1/unity-catalog/models/{WHISPER_UC}/versions") or {}).get("model_versions", [])
-    prontas = sorted((int(v["version"]) for v in versoes if v.get("status") == "READY"), reverse=True)
-    if prontas:
-        try:
-            api("POST", "/api/2.0/serving-endpoints", {"name": STT_ENDPOINT, "config": {"served_entities": [{
-                "entity_name": WHISPER_UC, "entity_version": str(prontas[0]), "workload_type": "GPU_SMALL",
-                "workload_size": "Small", "scale_to_zero_enabled": True}]}})
-            MODELOS["stt"] = STT_ENDPOINT
-            print(f"Transcrição: endpoint {STT_ENDPOINT} criado a partir de {WHISPER_UC} v{prontas[0]} (GPU pequena, desliga sozinha).")
-        except Exception as e:
-            print(f"Aviso: não foi possível criar o endpoint de transcrição {STT_ENDPOINT}: {str(e)[:300]}")
-STT_TIPO = tipo_whisper(MODELOS["stt"]) if MODELOS["stt"] and "gemini" not in MODELOS["stt"] else ""
-
-print(f"Empresa: {'configurada no app (wizard do primeiro acesso)' if WIZARD else EMPRESA['empresa']}\nWorkspace: {HOST}\nDestino: {FQ} · app {APP_NAME} · Lakebase {LAKEBASE_PROJECT} · warehouse {WAREHOUSE_ID}")
-print(f"Grupo: {GRUPO} · embaixadores: {EMBAIXADORES}" + (f" · micro app no App Space {APP_SPACE}" if APP_SPACE else ""))
+print(f"Workspace: {HOST} (id {WORKSPACE_ID})\nDestino: {FQ} · app {APP_NAME} · Lakebase {LAKEBASE_PROJECT} · warehouse {WAREHOUSE_ID}")
+print(f"Implantação: {'micro app no App Space ' + APP_SPACE if APP_SPACE else 'app normal (compute próprio)'}")
+print(f"Grupo: {GRUPO} · embaixadores: {EMBAIXADORES}")
 print("Modelos: " + ", ".join(f"{k}={v or '—'}" for k, v in MODELOS.items()))
-if not MODELOS["stt"]:
-    print("Aviso: sem modelo de transcrição, o Genie Pitch fica bloqueado (ver docs/05-modelos-e-ia.md).")
 
 # COMMAND ----------
 
@@ -169,38 +146,64 @@ def estado_set(item, valor):
                                              "warehouse_id": WAREHOUSE_ID, "wait_timeout": "50s",
                                              "parameters": [{"name": "item", "value": item}, {"name": "valor", "value": valor}]})
 
+PENDENTE = []
+
 # COMMAND ----------
 
-print("== 1. Dados sintéticos do programa")
+print("== 1. Schema do programa e dados do VC em números")
 OUT = tempfile.mkdtemp()
+# Only missoes.json is used (the app's program texts): the VC install has no synthetic plant.
 subprocess.run([sys.executable, "-I", f"{ROOT}/dados/gerar_dados.py", EMPRESA_JSON, OUT, FQ], check=True, capture_output=True, text=True)
-sql([f"CREATE SCHEMA IF NOT EXISTS {FQ} COMMENT 'SINTÉTICO. Programa Embaixador Genie (dados de demonstração)'",
-     f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao_estado (item STRING, valor STRING) COMMENT 'Desafio Genie: ids da instalação (Genie, alerta)'"], "Schema")
-if WIZARD:
-    # Template install: the industry tables are created by the app (its service principal owns them) when the wizard ends.
-    sql([f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao (item STRING, valor STRING) COMMENT 'Desafio Genie: instalação pelo template, configuração no app'",
-         f"INSERT INTO {FQ}.instalacao SELECT 'situacao', 'aguardando a configuração no app' WHERE NOT EXISTS (SELECT 1 FROM {FQ}.instalacao)"], "Instalação")
-else:
-    sql(ic.dividir_sql(open(f"{OUT}/tabelas.sql", encoding="utf-8").read()), "Tabelas")
+sql([f"CREATE SCHEMA IF NOT EXISTS {FQ} COMMENT 'Desafio Genie: tabelas do programa'",
+     f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao (item STRING, valor STRING) COMMENT 'Desafio Genie Votorantim Cimentos'",
+     f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao_estado (item STRING, valor STRING) COMMENT 'Desafio Genie: ids da instalação (agente, alerta)'"], "Schema")
+# Public investor relations data of VC (3Q26 results and 2025 Integrated Report): 6 tables in <catalog>.vc_geral.
+sql(ic.dividir_sql(ic.trocar_catalogo(ler("vc/vc-geral/vc-geral.sql"), CATALOG)), "VC em números")
 
 # COMMAND ----------
 
-print("== 2. Genie do programa")
-voc = json.load(open(f"{OUT}/vocabulario.json", encoding="utf-8"))
-usina = EMPRESA.get("usina", {})
-space, titulo, desc = ic.montar_genie(FQ, EMPRESA["empresa_curta"], voc, WIZARD, usina.get("descricao", "usina siderúrgica"), usina.get("rotulo", "usina fictícia"))
-SPACE_ID = estado_get("space_id")
+print("== 2. Agente VC em números (Genie do programa)")
+espaco, titulo, desc = ic.montar_agente(json.loads(ler("vc/agente-vc-em-numeros.json")), VC_GERAL)
+SPACE_ID = cfg("GENIE_GERAL_SPACE_ID") or estado_get("space_id")
 if SPACE_ID and existe(f"/api/2.0/genie/spaces/{SPACE_ID}"):
-    # The title is not sent on update (renaming the space file fails when another space has the same title in the folder).
-    api("PATCH", f"/api/2.0/genie/spaces/{SPACE_ID}", {"serialized_space": space, "description": desc})
+    # The title is not sent on update (renaming fails when another space has the same title in the folder).
+    api("PATCH", f"/api/2.0/genie/spaces/{SPACE_ID}", {"serialized_space": espaco, "description": desc})
 else:
-    SPACE_ID = api("POST", "/api/2.0/genie/spaces", {"warehouse_id": WAREHOUSE_ID, "serialized_space": space, "title": titulo, "description": desc})["space_id"]
-    estado_set("space_id", SPACE_ID)
-print(f"space_id={SPACE_ID}")
+    SPACE_ID = api("POST", "/api/2.0/genie/spaces", {"warehouse_id": WAREHOUSE_ID, "serialized_space": espaco, "title": titulo, "description": desc})["space_id"]
+estado_set("space_id", SPACE_ID)
+print(f"space_id={SPACE_ID} ({titulo})")
 
 # COMMAND ----------
 
-print("== 3. Lakebase")
+print("== 3. Acessos dos participantes no Unity Catalog")
+UC_GRUPO = ic.grupo_uc(GRUPO)
+agora, por_area = ic.sql_acessos(UC_GRUPO, AREAS)
+if not sql(agora, f"VC em números e planilhas ({UC_GRUPO})", tolerante=True):
+    PENDENTE.append("Dono do catálogo (VC em números e planilhas):\n  " + ";\n  ".join(agora) + ";")
+if por_area:
+    PENDENTE.append("Time de dados (dados de cada área para o grupo da área no Entra ID, docs/02):\n  " + ";\n  ".join(por_area) + ";")
+PENDENTE.append(f"Admin do workspace, na tela do Unity Gateway (docs/04): liberar ao grupo {GRUPO} o uso de system.ai.genie_one_mcp, "
+                f"{ENV.get('MODELO_SUGESTOES') or 'system.ai.llama-4-maverick'} e system.ai.microsoft_365; consentimento do Microsoft 365 no Entra ID (docs/03).")
+
+# COMMAND ----------
+
+print("== 4. Transcrição do Genie Pitch (Whisper em CPU)")
+STT_TIPO = ENV.get("MODEL_STT_TIPO") or "whisper"
+if MODELOS["stt"] not in EPS:
+    try:
+        r = json.loads(dbutils.notebook.run("./Whisper", 3600, {"CATALOG": CATALOG, "SCHEMA": SCHEMA, "ENDPOINT": MODELOS["stt"]}))
+        print(f"Endpoint {r['endpoint']} criado ({r['modelo']} v{r['versao']}); fica pronto em 10 a 30 minutos, em segundo plano.")
+    except Exception as e:
+        print(f"Aviso: não foi possível criar o endpoint {MODELOS['stt']}: {str(e)[:400]}")
+        PENDENTE.append(f"Quem instala: rodar o notebook Whisper (CATALOG={CATALOG}, SCHEMA={SCHEMA}) e depois este de novo; até lá o Genie Pitch fica bloqueado.")
+        MODELOS["stt"] = ""
+else:
+    st = EPS[MODELOS["stt"]].get("state", {})
+    print(f"Endpoint {MODELOS['stt']}: {st.get('ready')} ({st.get('config_update')})")
+
+# COMMAND ----------
+
+print("== 5. Lakebase")
 proj = existe(f"/api/2.0/postgres/projects/{LAKEBASE_PROJECT}")
 if proj and proj.get("delete_time"):
     raise RuntimeError(f"O projeto Lakebase {LAKEBASE_PROJECT} foi apagado e ainda está na lixeira (7 dias). Recupere-o ou use outro LAKEBASE_PROJECT.")
@@ -214,12 +217,12 @@ if ENV.get("LAKEBASE_DATABASE"):
 elif len(dbs) == 1:
     DATABASE = dbs[0]["name"]
 else:
-    raise RuntimeError(f"O branch {BRANCH} tem {len(dbs)} bancos: informe LAKEBASE_DATABASE no install/*-cliente.env.")
+    raise RuntimeError(f"O branch {BRANCH} tem {len(dbs)} bancos: informe LAKEBASE_DATABASE no install/vc-cliente.env.")
 print(f"{BRANCH} · {DATABASE}")
 LAKEBASE_APP = None
 if APP_SPACE:
     # Micro app: postgres is not allowed as an app resource in an App Space, so the app gets the endpoint, host and
-    # database as plain values and the installer creates its Postgres role (step 4).
+    # database as plain values and the installer creates its Postgres role (step 6).
     eps = [e for e in api("GET", f"/api/2.0/postgres/{BRANCH}/endpoints").get("endpoints", [])
            if (e.get("status") or {}).get("endpoint_type", "ENDPOINT_TYPE_READ_WRITE") == "ENDPOINT_TYPE_READ_WRITE"]
     assert eps, f"O branch {BRANCH} não tem endpoint de leitura e escrita."
@@ -228,33 +231,54 @@ if APP_SPACE:
 
 # COMMAND ----------
 
-print("== 4. App")
+print("== 6. App")
 APP_SRC = f"{ROOT}/app/desafio-genie"
-assert os.path.exists(f"{APP_SRC}/client/dist/index.html"), "O kit não tem o app compilado (client/dist): gere o kit de novo com scripts/empacotar.sh."
+assert os.path.exists(f"{APP_SRC}/client/dist/index.html"), "O kit não tem o app compilado (client/dist): gere o kit de novo com scripts/empacotar-vc.sh."
 STAGE = f"/Workspace/Users/{EU}/.desafio-genie/{APP_NAME}/app"
 shutil.copytree(APP_SRC, STAGE, ignore=shutil.ignore_patterns("node_modules", ".databricks", ".env", "databricks.yml"), dirs_exist_ok=True)
 shutil.rmtree(f"{STAGE}/dist", ignore_errors=True)  # server build output, rebuilt by the platform
 shutil.copy(f"{OUT}/missoes.json", f"{STAGE}/config/missoes.json")
+# VC configuration that travels with the app (same files as install.sh): areas, workshop cases, brand, program picture, prize.
+open(f"{STAGE}/config/areas.json", "w", encoding="utf-8").write(json.dumps(AREAS, ensure_ascii=False, indent=1))
+casos = json.loads(ic.trocar_catalogo(ler(ENV.get("CASOS_JSON") or "vc/casos.json"), CATALOG))
+assert casos.get("casos") and casos.get("workshops"), "casos.json sem casos ou workshops"
+open(f"{STAGE}/config/casos.json", "w", encoding="utf-8").write(json.dumps(casos, ensure_ascii=False, indent=1))
+for chave, padrao, destino in (("MARCA_LOGO", "vc/marca.png", "marca-logo.png"), ("PROGRAMA_IMAGEM", "vc/vcdigital-logo.png", "programa.png"),
+                               ("PREMIO_CAMISETA", "vc/premio-camiseta.jpg", "premio-camiseta.jpg")):
+    shutil.copy(f"{ROOT}/{ENV.get(chave) or padrao}", f"{STAGE}/config/{destino}")
+print(f"Config: {len(AREAS['areas'])} áreas, {len(casos['casos'])} casos, marca, imagem do programa e prêmio")
 
 app = existe(f"/api/2.0/apps/{APP_NAME}")
 c = {"app": APP_NAME, "host": HOST, "branch": BRANCH, "database": DATABASE, "space": SPACE_ID, "pg": PG_SCHEMA, "emb": EMBAIXADORES,
-     "warehouse_id": WAREHOUSE_ID, "uc_schema": FQ, "app_url": (app or {}).get("url", ""), "grupo": GRUPO,
-     "uso_workspaces": ENV.get("GENIE_USO_WORKSPACES", ""), "stt_tipo": STT_TIPO, "modelos": MODELOS,
-     "setup_modo": "wizard" if WIZARD else "", "lakebase": LAKEBASE_APP}
-corpo = {"name": APP_NAME, "description": "Desafio Genie: registro, check-points e placar do Programa Embaixador Genie",
+     "grupo": GRUPO, "warehouse_id": WAREHOUSE_ID, "uc_schema": FQ, "uc_schema_sistema": FQS, "app_url": (app or {}).get("url", ""),
+     "modelos": MODELOS, "stt_tipo": STT_TIPO if MODELOS["stt"] else "", "lakebase": LAKEBASE_APP,
+     "jornada": ENV.get("JORNADA") or "dados", "dados_abas": ENV.get("DADOS_ABAS") or "casos,chat", "marca_cor": ENV.get("MARCA_COR") or "#14224A",
+     "genie_geral_space_id": SPACE_ID, "modelo_sugestoes": ENV.get("MODELO_SUGESTOES") or "system.ai.llama-4-maverick",
+     "genie_one_workspace_id": WORKSPACE_ID, "uso_workspaces": ENV.get("GENIE_USO_WORKSPACES") or WORKSPACE_ID}
+ESCOPOS = ["genie", "ai-gateway", "sql", "files"]
+corpo = {"name": APP_NAME, "description": "Desafio Genie Votorantim Cimentos: jornada Seus dados e Genie Pitch",
          "resources": ic.preparar_app(STAGE, c)}
 if APP_SPACE:
     # In an App Space the user authorization scopes belong to the space (the app may set only name, description,
-    # space and resources): the space must allow "genie", or questions to Genie fail for everyone.
-    escopos = (existe(f"/api/2.0/app-spaces/{APP_SPACE}") or {}).get("user_api_scopes", [])
-    if "genie" not in escopos:
-        print(f"Aviso: o App Space {APP_SPACE} não permite o escopo genie (permitidos: {', '.join(escopos) or 'nenhum'}). Inclua genie em User authorization do space.")
+    # space and resources).
+    permitidos = (existe(f"/api/2.0/app-spaces/{APP_SPACE}") or {}).get("user_api_scopes", [])
+    faltam = [s for s in ESCOPOS if s not in permitidos and not (s == "sql" and "sql:restricted-query" in permitidos)]
+    if faltam:
+        print(f"Aviso: o App Space {APP_SPACE} não permite {', '.join(faltam)} (permitidos: {', '.join(permitidos) or 'nenhum'}). "
+              "Sem genie o VC em números falha; sem ai-gateway, o Genie One e o SharePoint; sem files e sql, as planilhas.")
 else:
-    corpo["user_api_scopes"] = ["genie"]
+    corpo["user_api_scopes"] = ESCOPOS
 if app:
     if APP_SPACE and app.get("space") not in (None, APP_SPACE):
         print(f"Aviso: o app {APP_NAME} já existe no App Space {app.get('space')} e não muda de space; para usar {APP_SPACE}, use outro APP_NAME.")
-    api("PATCH", f"/api/2.0/apps/{APP_NAME}", corpo)
+    if app.get("space"):
+        # Apps in a space take changes only through an app update (the legacy PATCH is refused), and only these fields.
+        api("POST", f"/api/2.0/apps/{APP_NAME}/update", {"update_mask": "description,resources",
+                                                        "app": {"description": corpo["description"], "resources": corpo["resources"]}})
+        esperar(lambda: api("GET", f"/api/2.0/apps/{APP_NAME}/update"), ok=lambda r: r.get("status", {}).get("state") == "SUCCEEDED",
+                falha=lambda r: r.get("status", {}).get("state") == "FAILED", minutos=10, rotulo="Atualização do app no space")
+    else:
+        api("PATCH", f"/api/2.0/apps/{APP_NAME}", corpo)
 else:
     # In an App Space the app takes the space's compute: no compute size is sent.
     api("POST", "/api/2.0/apps", {**corpo, "space": APP_SPACE} if APP_SPACE else corpo)
@@ -265,23 +289,23 @@ app = esperar(estado_app, ok=lambda r: r.get("compute_status", {}).get("state") 
 if app["compute_status"]["state"] == "STOPPED" and not APP_SPACE:
     api("POST", f"/api/2.0/apps/{APP_NAME}/start")
     app = esperar(estado_app, ok=lambda r: r.get("compute_status", {}).get("state") == "ACTIVE", rotulo="Início do app")
+SP = app.get("service_principal_client_id", "")
 if APP_SPACE:
     # The Postgres role the postgres resource would create: the app's service principal, with Lakebase OAuth.
     # Superuser of this database only, because the app creates and migrates its own schema (dedicated project).
-    sp_app = app.get("service_principal_client_id", "")
-    role_id = f"dbrx-apps-{sp_app}"
+    role_id = f"dbrx-apps-{SP}"
     if not existe(f"/api/2.0/postgres/{BRANCH}/roles/{role_id}"):
-        api("POST", f"/api/2.0/postgres/{BRANCH}/roles", {"spec": {"identity_type": "SERVICE_PRINCIPAL", "postgres_role": sp_app,
+        api("POST", f"/api/2.0/postgres/{BRANCH}/roles", {"spec": {"identity_type": "SERVICE_PRINCIPAL", "postgres_role": SP,
             "auth_method": "LAKEBASE_OAUTH_V1", "membership_roles": ["DATABRICKS_SUPERUSER"]}}, query={"role_id": role_id})
         esperar(lambda: existe(f"/api/2.0/postgres/{BRANCH}/roles/{role_id}"), ok=bool, minutos=5, rotulo="Role do app no Lakebase")
     print(f"Lakebase: role {role_id} do app pronta")
     # The app reads the warehouse with its own identity (no sql_warehouse resource in a space): CAN_USE before it starts.
-    api("PATCH", f"/api/2.0/permissions/warehouses/{WAREHOUSE_ID}", {"access_control_list": [{"service_principal_name": sp_app, "permission_level": "CAN_USE"}]})
+    api("PATCH", f"/api/2.0/permissions/warehouses/{WAREHOUSE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_USE"}]})
 if not c["app_url"]:  # first install: the URL exists only after the app is created
     c["app_url"] = app.get("url", "")
     ic.preparar_app(STAGE, c)
 # Files just written through /Workspace take a moment to show up in the workspace API, which the deployment reads.
-visivel = lambda: all(existe(f"/api/2.0/workspace/get-status?path={STAGE[len('/Workspace'):]}/{f}") for f in ("app.yaml", "package.json", "client/dist/index.html"))
+visivel = lambda: all(existe(f"/api/2.0/workspace/get-status?path={STAGE[len('/Workspace'):]}/{f}") for f in ("app.yaml", "package.json", "client/dist/index.html", "config/casos.json"))
 esperar(visivel, ok=bool, minutos=3, rotulo="Arquivos do app ainda não visíveis no workspace")
 for tentativa in (1, 2):
     dep = api("POST", f"/api/2.0/apps/{APP_NAME}/deployments", {"source_code_path": STAGE, "mode": "SNAPSHOT"})
@@ -297,51 +321,54 @@ print(f"App: {APP_URL}")
 
 # COMMAND ----------
 
-print("== 5. Permissões")
-SP = app.get("service_principal_client_id", "")
+print("== 7. Permissões")
 q = lambda nome: f"`{nome}`"
-if WIZARD:
-    # The wizard creates and replaces the industry tables and updates the program Genie.
-    sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT ALL PRIVILEGES ON SCHEMA {FQ} TO {q(SP)}"], "App no schema (wizard)")
-    api("PATCH", f"/api/2.0/permissions/genie/{SPACE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_MANAGE"}]})
-else:
-    sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT USE SCHEMA ON SCHEMA {FQ} TO {q(SP)}",
-         f"GRANT SELECT, MODIFY ON TABLE {FQ}.calendario_missoes TO {q(SP)}"], "App no calendário", tolerante=True)
+sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT USE SCHEMA ON SCHEMA {FQ} TO {q(SP)}",
+     f"GRANT USE SCHEMA, SELECT ON SCHEMA {VC_GERAL} TO {q(SP)}"], "App no schema do programa e no VC em números", tolerante=True)
+# The VC em números agent is the program Genie: the app reads it and updates nothing, so CAN_RUN is enough for the app.
+api("PATCH", f"/api/2.0/permissions/genie/{SPACE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_RUN"}]})
 # "Esta pergunta" card: the app reads the Genie queries each person runs on the warehouse (Query History API needs CAN MONITOR).
 try:
     api("PATCH", f"/api/2.0/permissions/warehouses/{WAREHOUSE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_MONITOR"}]})
     print("App: vê as consultas do Genie no warehouse (CAN MONITOR), para o custo de cada pergunta")
 except Exception as e:
-    print(f"Aviso: não foi possível dar CAN MONITOR no warehouse ao app; o custo de cada pergunta fica indisponível: {str(e)[:200]}")
+    print(f"Aviso: sem CAN MONITOR no warehouse para o app; o custo de cada pergunta fica indisponível: {str(e)[:200]}")
 SISTEMA = [f"GRANT USE CATALOG ON CATALOG system TO {q(SP)}"] + [f"GRANT USE SCHEMA ON SCHEMA system.{s} TO {q(SP)}" for s in ("billing", "access", "query")] + \
           [f"GRANT SELECT ON TABLE system.{t} TO {q(SP)}" for t in ("billing.usage", "billing.list_prices", "access.audit", "query.history")]
-PENDENTE = []
 if not sql(SISTEMA, "Tabelas de sistema", tolerante=True):
     PENDENTE.append("Admin do metastore (abas Uso do Genie e Perfis e custo):\n  " + ";\n  ".join(SISTEMA) + ";")
+# Least privilege: the app reads two filtered views (Genie question events; query metrics without the SQL text) in a schema
+# apart from the participants' one, and the direct SELECT on audit and query history is revoked.
+if sql(ic.sql_views_sistema(FQ, FQS, SP), "Views filtradas do sistema", tolerante=True):
+    REVOKE = [f"REVOKE SELECT ON TABLE system.access.audit FROM {q(SP)}", f"REVOKE SELECT ON TABLE system.query.history FROM {q(SP)}"]
+    if sql(REVOKE, "Sem acesso direto à auditoria", tolerante=True):
+        print(f"App: lê só as views {FQS}.sys_genie_audit e sys_query_metricas")
+    else:
+        PENDENTE.append("Admin da conta ou do metastore (o app já lê só as views filtradas):\n  " + ";\n  ".join(REVOKE) + ";")
 
 def acl(objeto, principal, nivel):
     api("PATCH", f"/api/2.0/permissions/{objeto}", {"access_control_list": [{**principal, "permission_level": nivel}]})
 
 if GRUPO:
-    UC = ic.grupo_uc(GRUPO)
-    sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(UC)}", f"GRANT USE SCHEMA, SELECT ON SCHEMA {FQ} TO {q(UC)}"], "Grupo no schema")
+    sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(UC_GRUPO)}", f"GRANT USE SCHEMA, SELECT ON SCHEMA {FQ} TO {q(UC_GRUPO)}"], "Grupo no schema do programa")
     for objeto, nivel in ((f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE"), (f"apps/{APP_NAME}", "CAN_USE")):
         acl(objeto, {"group_name": GRUPO}, nivel)
-    print(f"Grupo {GRUPO}: app (CAN USE), Genie (CAN RUN), warehouse (CAN USE); {UC}: SELECT no schema")
+    print(f"Grupo {GRUPO}: app (CAN USE), VC em números (CAN RUN), warehouse (CAN USE); {UC_GRUPO}: SELECT no schema do programa")
 for e in [x.strip() for x in EMBAIXADORES.split(",") if x.strip()]:
     try:
         for objeto, nivel in ((f"apps/{APP_NAME}", "CAN_USE"), (f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE")):
             acl(objeto, {"user_name": e}, nivel)
-        print(f"Embaixador {e}: app, Genie e warehouse")
+        print(f"Embaixador {e}: app, VC em números e warehouse")
     except Exception as ex:
         print(f"Aviso: não foi possível dar acesso a {e} (o usuário existe no workspace?): {str(ex)[:200]}")
 
 # COMMAND ----------
 
-print("== 6. Lembrete")
+print("== 8. Alerta de prazos")
 ALERTA = estado_get("alert_id")
 if DESTINO_ALERTA and not ALERTA:
-    ALERTA = api("POST", "/api/2.0/alerts", ic.montar_alerta(WAREHOUSE_ID, FQ, APP_URL, DESTINO_ALERTA)).get("id", "")
+    datas = [ENV.get(k) or p for k, p in (("FASE1_FIM", "2026-12-24"), ("FASE2_INICIO", "2027-01-05"), ("FASE2_FIM", "2027-01-27"))]
+    ALERTA = api("POST", "/api/2.0/alerts", ic.montar_alerta_jornada(WAREHOUSE_ID, APP_URL, DESTINO_ALERTA, *datas)).get("id", "")
     estado_set("alert_id", ALERTA)
 print(f"Alerta: {ALERTA or 'não configurado'}")
 
@@ -349,6 +376,6 @@ print(f"Alerta: {ALERTA or 'não configurado'}")
 
 resumo = f"Pronto. App: {APP_URL}"
 if PENDENTE:
-    resumo += "\n\nPeça a outros admins:\n" + "\n".join(PENDENTE)
+    resumo += "\n\nPeça a outros admins:\n- " + "\n- ".join(PENDENTE)
 print(resumo)
 dbutils.notebook.exit(json.dumps({"app_url": APP_URL, "space_id": SPACE_ID, "pendente": PENDENTE}, ensure_ascii=False))

@@ -28,6 +28,6 @@ passo "app $APP_NAME" db apps delete "$APP_NAME"
 [ -n "$SPACE_ID" ] && passo "Genie space $SPACE_ID" db genie trash-space "$SPACE_ID"
 [ -n "$ALERT_ID" ] && passo "alerta $ALERT_ID" db alerts delete "$ALERT_ID"
 passo "Lakebase $LAKEBASE_PROJECT" db postgres delete-project "projects/$LAKEBASE_PROJECT"
-SQL="$(mktemp -d)/drop.sql"; printf 'DROP SCHEMA IF EXISTS %s.%s CASCADE;\n' "$CATALOG" "$SCHEMA" > "$SQL"
+SQL="$(mktemp -d)/drop.sql"; printf 'DROP SCHEMA IF EXISTS %s.%s CASCADE;\nDROP SCHEMA IF EXISTS %s.%s_sistema CASCADE;\n' "$CATALOG" "$SCHEMA" "$CATALOG" "$SCHEMA" > "$SQL"
 passo "schema $CATALOG.$SCHEMA" python3 -I "$ROOT/scripts/run_sql.py" "$PROFILE" "$WAREHOUSE_ID" "$SQL"
 if [ "$falhas" -eq 0 ]; then rm -f "$STATE"; echo "Pronto: instalação removida."; else echo "$falhas item(ns) com falha; o estado foi mantido em $STATE."; exit 1; fi

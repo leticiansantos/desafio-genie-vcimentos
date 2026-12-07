@@ -29,7 +29,7 @@ CATALOG="$(perguntar "Catálogo do Unity Catalog onde você pode criar schema" "
 SCHEMA="$(perguntar "Schema do programa" "desafio_genie")"
 APP_NAME="$(perguntar "Nome do app (minúsculas e hífen, até 30 caracteres)" "desafio-genie")"
 LAKEBASE_PROJECT="$(perguntar "Projeto Lakebase (criado se não existir)" "$APP_NAME")"
-PARTICIPANTES_GROUP="$(perguntar "Grupo de participantes no workspace (users = todos do workspace; vazio para compartilhar depois)" "users")"
+PARTICIPANTES_GROUP="$(perguntar "Grupo de participantes no workspace (vazio para compartilhar depois)" "")"
 EMBAIXADORES="$(perguntar "E-mail do primeiro embaixador (configura o programa no app)" "$EU")"
 
 echo

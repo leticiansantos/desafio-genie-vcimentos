@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
+import { celCsv } from '../shared/csv';
+import { join } from 'node:path';
 import { z } from 'zod';
 import type { Application, Request, Response } from 'express';
 import { chat, descreverTela, despertarStt, despertarVoz, sintetizar, temModelo, transcrever } from './modelos';
 import { idiomaDe, type Idioma } from './textos';
+import { MODO_TESTE } from './jornada';
 
 /**
  * Genie Pitch in the app: a spoken pitch of up to 5 minutes, scored by an AI panel (evaluation) or commented on (practice).
@@ -56,6 +60,13 @@ const NOME_IDIOMA: Record<Idioma, string> = { pt: 'português do Brasil', en: 'i
 // Example of a ~90 pitch; each company can bring its own (exemplo_pitch in the company file).
 export let EXEMPLO_BOM = 'Na Qualidade, a análise de desvios por bobina levava 2 dias por relatório. Com o Genie da Qualidade, o analista pergunta "quais desvios de espessura subiram nesta semana na Laminação a Frio?" e recebe a resposta em 1 minuto. Em dezembro isso reduziu 30 horas por mês e antecipou duas paradas de manutenção. O próximo passo é levar o mesmo Genie para a Galvanização.';
 
+// Installs with the workshop case catalog (Seus casos): the challenge is the area's case, so the panel looks for an implementable next step.
+const TEMA_CASO = process.env.JORNADA === 'dados'
+  ? 'Tema deste desafio: um caso da área da pessoa com os SEUS PRÓPRIOS DADOS (os dados da área no lake ou a planilha que ela subiu), mostrado na tela do Genie One: o problema, o que os dados mostraram e um próximo passo concreto. Pitch sobre dados genéricos ou de exemplo vale menos no critério "exemplo".\n\n'
+  : existsSync(join(process.cwd(), 'config', 'casos.json')) && process.env.CHAT_DADOS === '1'
+  ? 'Tema deste desafio: o caso de uso da área da pessoa (dos workshops ou cadastrado no app), com o antes e depois e um próximo passo implementável em poucas semanas. No critério "clareza", valorize um próximo passo concreto e implementável (quem faz, com quais dados, em quanto tempo).\n\n'
+  : '';
+
 const idiomaPitch = (v: unknown): Idioma => (v === 'en' || v === 'es' ? v : 'pt');
 /** The default example pitch, shown in English and Spanish when the company has none of its own. */
 const EXEMPLO_PADRAO: Record<Exclude<Idioma, 'pt'>, string> = {
@@ -99,8 +110,13 @@ export const PITCH_DDL = (S: string) => [
      iniciado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), concluido_em TIMESTAMPTZ, duracao_s INT, caso TEXT, transcricao TEXT,
      telas JSONB NOT NULL DEFAULT '[]'::jsonb, avaliacao JSONB, nota INT, motivo TEXT)`,
   `CREATE INDEX IF NOT EXISTS pitch_email_ix ON ${S}.pitch (email, iniciado_em)`,
+  // The ranking reads only the evaluated official pitches, best score first.
+  `CREATE INDEX IF NOT EXISTS pitch_ranking_ix ON ${S}.pitch (email, nota DESC, concluido_em) WHERE modo = 'avaliacao' AND status = 'avaliado' AND nota IS NOT NULL`,
   // v4: language of the pitch (pt, en, es): transcription and panel comments in that language.
   `ALTER TABLE ${S}.pitch ADD COLUMN IF NOT EXISTS idioma TEXT`,
+  // Structured summary of an evaluated pitch, for the follow-up with the person, training plans and project opportunities.
+  `ALTER TABLE ${S}.pitch ADD COLUMN IF NOT EXISTS resumo JSONB`,
+  `ALTER TABLE ${S}.pitch ADD COLUMN IF NOT EXISTS avaliando_em TIMESTAMPTZ`,
   `CREATE TABLE IF NOT EXISTS ${S}.pitch_trecho (pitch_id BIGINT NOT NULL, ordem INT NOT NULL, texto TEXT NOT NULL, segundos REAL NOT NULL,
      PRIMARY KEY (pitch_id, ordem))`,
 ];
@@ -135,7 +151,7 @@ ${RUBRICA.map((c) => `- ${c.id} · ${c.nome} (peso ${c.peso}%): ${c.procura} Reg
 
 Exemplo de pitch que merece cerca de 90: "${EXEMPLO_BOM}"
 
-${modo === 'treino' ? 'Este é um TREINO: o foco é o feedback. Seja concreto e construtivo: em "faltou" diga exatamente o que acrescentar, e em "melhorias" dê 3 ações práticas para a próxima tentativa, com exemplo de frase quando ajudar.' : 'Esta é uma AVALIAÇÃO que vale para o ranking.'}
+${TEMA_CASO}${modo === 'treino' ? 'Este é um TREINO: o foco é o feedback. Seja concreto e construtivo: em "faltou" diga exatamente o que acrescentar, e em "melhorias" dê 3 ações práticas para a próxima tentativa, com exemplo de frase quando ajudar.' : 'Esta é uma AVALIAÇÃO que vale para o ranking.'}
 
 A pessoa fez o pitch em ${NOME_IDIOMA[idioma]}. Escreva "caso", "faltou", "comentario", "pontos_fortes" e "melhorias" em ${NOME_IDIOMA[idioma]}; em "evidencia" copie o trecho exatamente como está na transcrição.
 
@@ -147,22 +163,50 @@ function palavras(t: string): Set<string> {
   return new Set(t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3));
 }
 
-async function avaliar(transcricao: string, telas: string[], segundos: number, modo: string, idioma: Idioma = 'pt'): Promise<AvaliacaoIA> {
+export const ResumoPitch = z.object({
+  caso: z.string().default(''), area: z.string().default(''), problema: z.string().default(''), resultado: z.string().default(''),
+  dados: z.array(z.string()).default([]), ferramentas: z.array(z.string()).default([]), valor: z.string().default(''),
+  maturidade: z.enum(['ideia', 'prototipo', 'em_uso']).catch('ideia'),
+  oportunidade: z.object({ tipo: z.enum(['treinamento', 'projeto', 'divulgar']).catch('treinamento'), tema: z.string().default('') }),
+  proximo_passo: z.string().default(''),
+});
+export type ResumoPitch = z.infer<typeof ResumoPitch>;
+/**
+ * Summary of an evaluated pitch for the ambassadors (follow-up, training plans, project opportunities), from what the person
+ * already said and showed and from the panel comments. No new call to Genie; one call to the same model as the panel.
+ */
+export async function resumirPitch(transcricao: string, avaliacao: unknown, inscricao: { tema?: string; problema?: string; fonte?: string } | null): Promise<ResumoPitch> {
+  const sistema = `Você resume pitches de um programa interno de dados e IA para os embaixadores do programa. Responda SÓ com um JSON:
+{"caso": "título curto do caso", "area": "área de negócio", "problema": "o problema do dia a dia, 1 frase", "resultado": "o que a pessoa mostrou, com números se houver, 1 a 2 frases",
+ "dados": ["tabelas, planilhas ou arquivos usados"], "ferramentas": ["Genie One", "agente", "painel"...], "valor": "valor de negócio em 1 frase, com a estimativa se a pessoa falou",
+ "maturidade": "ideia" | "prototipo" | "em_uso", "oportunidade": {"tipo": "treinamento" | "projeto" | "divulgar", "tema": "qual treinamento ou qual projeto, curto"},
+ "proximo_passo": "próximo passo concreto, 1 frase"}
+Use só o que está na fala, nas telas e na avaliação. Não invente números. Escreva em português do Brasil, sem travessões.`;
+  const conteudo = `Inscrição: ${JSON.stringify(inscricao ?? {})}\n\n<transcricao>\n${transcricao.slice(0, 20_000)}\n</transcricao>\n\n<avaliacao>\n${JSON.stringify(avaliacao).slice(0, 8000)}\n</avaliacao>`;
+  const raw = await chat('default', [{ role: 'system', content: sistema }, { role: 'user', content: conteudo }], 4000);
+  return ResumoPitch.parse(JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)));
+}
+
+export async function avaliar(transcricao: string, telas: string[], segundos: number, modo: string, idioma: Idioma = 'pt'): Promise<AvaliacaoIA> {
   const limpa = (t: string) => t.replace(/<\/?(transcricao|telas)>/gi, '');
   const conteudo = `Duração da fala: ${Math.round(segundos)} segundos.\n\n<transcricao>\n${limpa(transcricao.slice(0, 30_000))}\n</transcricao>\n\n<telas>\n${telas.length ? telas.map((t, i) => `${i + 1}. ${limpa(t)}`).join('\n') : '(nenhuma tela compartilhada)'}\n</telas>`;
   let erro: unknown = null;
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
-      const raw = await chat('default', [{ role: 'system', content: PROMPT(modo, idioma) }, { role: 'user', content: conteudo }], 2500);
+      if (tentativa > 0) await new Promise((ok) => setTimeout(ok, 2000)); // a busy endpoint (429) gets a moment before the retry
+      const raw = await chat('default', [{ role: 'system', content: PROMPT(modo, idioma) }, { role: 'user', content: conteudo }], 8000);
       const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
       const a = Avaliacao.parse(JSON.parse(json));
+      // A criterion left out would count as 0 without anyone noticing: an incomplete panel answer is asked again.
+      const faltam = RUBRICA.filter((c) => !a.criterios.some((x) => x.id === c.id)).map((c) => c.id);
+      if (faltam.length) throw new Error(`avaliação sem os critérios ${faltam.join(', ')}`);
       // The caps are applied again here, and the criteria shown carry the capped value, so the screen and the score agree.
       // An evidence the panel cites must really be in what the person said or showed; otherwise that criterion is capped.
       const base = palavras(`${transcricao} ${telas.join(' ')}`);
       const confere = (ev: string) => { const w = [...palavras(ev)]; return w.length === 0 || w.filter((p) => base.has(p)).length / w.length >= 0.7; };
       const criterios = a.criterios.map((c0) => (confere(c0.evidencia) ? c0 : { ...c0, evidencia: '', nota: Math.min(c0.nota, 40) })).map((c) => ({ ...c, nota: Math.round(c.id === 'clareza' && segundos < 120 ? Math.min(c.nota, 60) : c.id === 'exemplo' && telas.length === 0 ? Math.min(c.nota, 20) : c.nota) }));
       return { ...a, criterios, nota: notaFinal(criterios, segundos, telas.length) };
-    } catch (e) { erro = e; }
+    } catch (e) { erro = e; console.log('[pitch] avaliação: tentativa', tentativa + 1, 'falhou:', (e as Error).message.slice(0, 200)); }
   }
   throw erro instanceof Error ? erro : new Error('Avaliação inválida');
 }
@@ -179,6 +223,12 @@ function corpoBruto(req: Request, max: number): Promise<Buffer> {
 
 export function rotasPitch(app: Application, ctx: Ctx): void {
   const { kit, S, userOf, hoje, janela, guard, wrap } = ctx;
+  const gerarResumo = async (id: number) => {
+    const { rows } = await q(`SELECT p.transcricao, p.avaliacao, i.tema, i.problema, i.fonte_dados FROM ${S}.pitch p LEFT JOIN ${S}.inscricao_pitch i USING (email) WHERE p.id = $1`, [id]);
+    const r = rows[0]; if (!r || !r.transcricao) return;
+    const resumo = await resumirPitch(s(r.transcricao), r.avaliacao, { tema: s(r.tema), problema: s(r.problema), fonte: s(r.fonte_dados) });
+    await q(`UPDATE ${S}.pitch SET resumo = $2::jsonb WHERE id = $1`, [id, JSON.stringify(resumo)]);
+  };
   const q = kit.lakebase.query.bind(kit.lakebase);
   const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
   const s = (v: unknown): string => (typeof v === 'string' ? v : v === null || v === undefined ? '' : typeof v === 'number' || typeof v === 'bigint' ? String(v) : v instanceof Date ? v.toISOString() : JSON.stringify(v));
@@ -196,7 +246,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     despertarStt();
     res.json({
       rubrica: rubricaDe(l), duracaoMax: DURACAO_MAX, ...falasDe(l), exemplo: ctx.exemplo(req) || (l === 'pt' ? EXEMPLO_BOM : EXEMPLO_PADRAO[l]),
-      janela: j, aberto: d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts') && l === 'pt',
+      janela: j, aberto: d >= j.abre && d <= j.fecha, treinoAberto: process.env.JORNADA === 'dados' ? d <= j.fecha : d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts') && l === 'pt',
     });
   });
 
@@ -206,9 +256,16 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     if (!b.success) { res.status(400).json({ error: 'Modo inválido' }); return; }
     if (!temModelo('stt') || !temModelo('default')) { res.status(400).json({ error: 'Esta instalação ainda não tem o modelo de fala configurado' }); return; }
     const j = janela(); const d = hoje(req);
-    if (d < j.abre || d > j.fecha) { res.status(400).json({ error: `O pitch abre de ${j.abre.split('-').reverse().slice(0, 2).join('/')} a ${j.fecha.split('-').reverse().slice(0, 2).join('/')}` }); return; }
+    // "Seus dados" journey: practice is open from now until the end (no score); the evaluation only inside the window.
+    const treinoLivre = process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d <= j.fecha;
+    if (!treinoLivre && (d < j.abre || d > j.fecha)) { res.status(400).json({ error: `O pitch abre de ${j.abre.split('-').reverse().slice(0, 2).join('/')} a ${j.fecha.split('-').reverse().slice(0, 2).join('/')}` }); return; }
     const reg = await q(`SELECT 1 FROM ${S}.participante WHERE email = $1 AND registrado_em IS NOT NULL`, [email]);
     if (!reg.rows.length) { res.status(403).json({ error: 'Conclua o registro com uma pergunta ao Genie antes do pitch' }); return; }
+    // "Seus dados" journey: the pitch is for people signed up (theme, data and T-shirt), so the panel and the prizes have the context.
+    if (process.env.JORNADA === 'dados') {
+      const ins = await q(`SELECT 1 FROM ${S}.inscricao_pitch WHERE email = $1`, [email]).catch(() => ({ rows: [] as unknown[] }));
+      if (!ins.rows.length) { res.status(403).json({ error: 'Inscreva-se no Genie Pitch antes de gravar (tema, dados e camiseta).' }); return; }
+    }
     const dia = await q(`SELECT COUNT(*) AS n FROM ${S}.pitch WHERE email = $1 AND iniciado_em > NOW() - INTERVAL '1 day' AND status NOT IN ('cancelado', 'abandonado')`, [email]);
     if (n(dia.rows[0]?.n) >= LIMITE_DIA) { res.status(429).json({ error: `Limite de ${LIMITE_DIA} pitches por dia atingido. Volte amanhã.` }); return; }
     // An earlier pitch left open (page closed mid-way) is closed as abandoned.
@@ -254,7 +311,9 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
   app.post('/api/pitch/:id/fim', wrap(async (req, res) => {
     const p = await dono(req, res); if (!p) return;
     // Claims the pitch in one statement: two clicks (or two tabs) never evaluate it twice.
-    const tomado = await q(`UPDATE ${S}.pitch SET status = 'avaliando' WHERE id = $1 AND status IN ('em_andamento', 'erro') RETURNING id`, [p.id]);
+    // An evaluation left half-way (the app restarted) is freed after 5 minutes, so the person can ask again.
+    const tomado = await q(`UPDATE ${S}.pitch SET status = 'avaliando', avaliando_em = NOW() WHERE id = $1 AND (status IN ('em_andamento', 'erro')
+      OR (status = 'avaliando' AND (avaliando_em IS NULL OR avaliando_em < NOW() - INTERVAL '5 minutes'))) RETURNING id`, [p.id]);
     if (!tomado.rows.length) { res.status(400).json({ error: 'Pitch já encerrado' }); return; }
     const trechos = (await q(`SELECT texto, segundos FROM ${S}.pitch_trecho WHERE pitch_id = $1 ORDER BY ordem`, [p.id])).rows;
     const transcricao = trechos.map((t) => s(t.texto)).filter(Boolean).join(' ').trim();
@@ -273,8 +332,11 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     }
     // Practice keeps the comments but no score counts for the ranking.
     const nota = p.modo === 'avaliacao' ? a.nota : null;
-    await q(`UPDATE ${S}.pitch SET status = 'avaliado', concluido_em = NOW(), duracao_s = $2, transcricao = $3, caso = $4, avaliacao = $5::jsonb, nota = $6 WHERE id = $1`,
-      [p.id, total, transcricao, a.caso.slice(0, 200), JSON.stringify(a), nota]);
+    // Test mode (Calendário tab): an official pitch gets its score and summary but is saved as 'teste', outside every ranking.
+    const modoFinal = p.modo === 'avaliacao' && MODO_TESTE.ativo ? 'teste' : s(p.modo);
+    await q(`UPDATE ${S}.pitch SET status = 'avaliado', concluido_em = NOW(), duracao_s = $2, transcricao = $3, caso = $4, avaliacao = $5::jsonb, nota = $6, modo = $7 WHERE id = $1`,
+      [p.id, total, transcricao, a.caso.slice(0, 200), JSON.stringify(a), nota, modoFinal]);
+    if (p.modo === 'avaliacao') void gerarResumo(Number(p.id)).catch((e: Error) => console.error('[pitch] resumo', e.message));
     // The score is saved: a failure in completing the missions must not hide it from the person.
     try { await ctx.aoConcluir(s(p.email), s(p.modo), total, req); } catch (e) { console.error('[pitch] missões', (e as Error).message); }
     res.json({ ok: true, status: 'avaliado' });
@@ -320,7 +382,31 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     if (!guard(req, res)) return;
     const { rows } = await q(`SELECT p.*, pa.nome, pa.area FROM ${S}.pitch p LEFT JOIN ${S}.participante pa USING (email)
       WHERE p.status IN ('avaliado', 'anulado', 'sem_fala') ORDER BY p.nota DESC NULLS LAST, p.concluido_em LIMIT 500`);
-    res.json(rows.map((r) => ({ ...vista(r), email: s(r.email), nome: r.nome ? s(r.nome) : s(r.email), area: r.area ? s(r.area) : '' })));
+    res.json(rows.map((r) => ({ ...vista(r), email: s(r.email), nome: r.nome ? s(r.nome) : s(r.email), area: r.area ? s(r.area) : '', resumo: r.resumo ?? null })));
+  }));
+  // Summaries still missing (official pitches evaluated before this feature or whose summary failed): up to 15 per click.
+  app.post('/api/admin/pitch/resumos', wrap(async (req, res) => {
+    if (!guard(req, res)) return;
+    const { rows } = await q(`SELECT id FROM ${S}.pitch WHERE modo IN ('avaliacao', 'teste') AND status = 'avaliado' AND resumo IS NULL ORDER BY concluido_em LIMIT 15`);
+    let feitos = 0;
+    for (const r of rows) { try { await gerarResumo(Number(r.id)); feitos += 1; } catch (e) { console.error('[pitch] resumo', (e as Error).message); } }
+    const faltam = Number((await q(`SELECT COUNT(*) AS n FROM ${S}.pitch WHERE modo = 'avaliacao' AND status = 'avaliado' AND resumo IS NULL`)).rows[0]?.n ?? 0);
+    res.json({ feitos, faltam });
+  }));
+  // One line per person (her best official pitch) with the summary: for the follow-up and the next year's plans.
+  app.get('/api/admin/pitch/resumos.csv', wrap(async (req, res) => {
+    if (!guard(req, res)) return;
+    const { rows } = await q(`SELECT DISTINCT ON (p.email) p.id, p.email, p.nota, p.resumo, pa.nome, pa.area FROM ${S}.pitch p LEFT JOIN ${S}.participante pa USING (email)
+      WHERE p.modo = 'avaliacao' AND p.status = 'avaliado' ORDER BY p.email, p.nota DESC NULLS LAST, p.concluido_em`);
+    const c = celCsv;
+    const cab = ['nome', 'email', 'area', 'nota', 'caso', 'problema', 'resultado', 'dados', 'ferramentas', 'valor', 'maturidade', 'oportunidade', 'tema_oportunidade', 'proximo_passo'];
+    const linhas = rows.sort((a, b) => n(b.nota) - n(a.nota)).map((r) => {
+      const x = ResumoPitch.safeParse(r.resumo ?? {}); const z0 = x.success ? x.data : null;
+      return [r.nome ?? r.email, r.email, r.area, r.nota, z0?.caso, z0?.problema, z0?.resultado, z0?.dados.join('; '), z0?.ferramentas.join('; '), z0?.valor, z0?.maturidade, z0?.oportunidade.tipo, z0?.oportunidade.tema, z0?.proximo_passo].map(c).join(',');
+    });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="resumo-pitches.csv"');
+    res.send('\ufeff' + [cab.join(','), ...linhas].join('\n') + '\n');
   }));
 
   app.post('/api/admin/pitch/:id/anular', wrap(async (req, res) => {

@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+.databricks/
+__pycache__/
+install/.estado/
+install/vc.env
+install/fevm.env

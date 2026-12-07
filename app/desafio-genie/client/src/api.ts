@@ -18,8 +18,10 @@ export const MeSchema = z.object({
     .default({ rotulo: 'usina fictícia', linhaExemplo: 'Laminação a Quente', perguntaExemplo: 'Qual linha produziu mais toneladas em novembro?', ilustracao: 'com a maior tonelagem', boasPerguntas: [] }),
   email: z.string(), hoje: z.string(), empresa: z.string(), empresaCurta: z.string(), embaixadores: z.array(z.string()), areas: z.array(z.string()),
   embaixador: z.boolean(), genieOneUrl: z.string(), logo: z.string().nullable(), corDestaque: z.string().nullable(), boasVindas: z.string(), tourVisto: z.boolean(), idioma: z.enum(['pt', 'en', 'es']).nullable().default(null), perguntas: z.object({ custoVisivel: z.boolean(), moeda: z.enum(['USD', 'BRL']), cambio: z.number(), dicas: z.boolean() })
-    .default({ custoVisivel: true, moeda: 'USD', cambio: 5.5, dicas: true }), setupPendente: z.boolean().default(false),
-  regras: z.object({ registro: z.number(), genieOneMes: z.number(), tarefa: z.number(), sequencia: z.number(), ideia: z.number(), hackdayPart: z.number(), notaMaxPontos: z.number().optional(), destaque: z.number().default(20),
+    .default({ custoVisivel: true, moeda: 'USD', cambio: 5.5, dicas: true }), setupPendente: z.boolean().default(false), jornada: z.enum(['missoes', 'dados']).default('missoes'), datasJornada: z.object({ fase1Fim: z.string(), fase2Inicio: z.string(), fase2Fim: z.string() }).nullable().default(null), textosMarca: z.record(z.string(), z.record(z.string(), z.string())).nullable().default(null),
+  programa: z.object({ nome: z.string(), resumo: z.string(), chamada: z.string(), link: z.string().nullable(), fonte: z.string().nullable(), imagem: z.string().nullable(), logo: z.boolean().default(false),
+    itens: z.array(z.object({ titulo: z.string(), texto: z.string() })), numeros: z.array(z.object({ valor: z.string(), rotulo: z.string() })) }).nullable().default(null), genieGeral: z.boolean().default(false), genieGeralUrl: z.string().nullable().default(null), perguntasAgente: z.array(z.string()).default([]), fotoCamiseta: z.boolean().default(false), fotoCamisetaUrl: z.string().nullable().default(null), chatDados: z.boolean().default(false), casos: z.boolean().default(false), dadosAbas: z.array(z.string()).default(['casos', 'chat', 'ontologia', 'mapa']),
+  regras: z.object({ pesquisaCaso: z.number().default(30), registro: z.number(), genieOneMes: z.number(), tarefa: z.number(), sequencia: z.number(), ideia: z.number(), hackdayPart: z.number(), notaMaxPontos: z.number().optional(), destaque: z.number().default(20),
     hackdayPos: z.record(z.string(), z.number()), hackdayPosDemais: z.number() }),
   participante: z.object({ nome: z.string(), area: z.string(), registrado: z.boolean(), pontos: z.number(),
     detalhes: z.record(z.string(), z.number()), posicao: z.number().nullable() }).nullable(),
@@ -89,7 +91,7 @@ export type AdminVideo = z.infer<typeof AdminVideosSchema>[number];
 const CriterioSchema = z.object({ id: z.string(), nome: z.string(), peso: z.number(), procura: z.string(), regra: z.string() });
 export const PitchConfigSchema = z.object({
   rubrica: z.array(CriterioSchema), duracaoMax: z.number(), abertura: z.string(), encerramento: z.string(), exemplo: z.string(),
-  janela: z.object({ abre: z.string(), fecha: z.string() }), aberto: z.boolean(), hoje: z.string(), temFala: z.boolean(), temVoz: z.boolean(),
+  janela: z.object({ abre: z.string(), fecha: z.string() }), aberto: z.boolean(), treinoAberto: z.boolean().optional(), hoje: z.string(), temFala: z.boolean(), temVoz: z.boolean(),
 });
 export type PitchConfig = z.infer<typeof PitchConfigSchema>;
 export const AvaliacaoSchema = z.object({
@@ -120,8 +122,12 @@ export async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> 
 const RespSchema = z.object({ error: z.string().optional(), correta: z.boolean().optional(), registrouAgora: z.boolean().optional() });
 export type Resp = z.infer<typeof RespSchema> & { ok: boolean };
 
+/** Message for a request that never reached the server (network down, VPN, expired session redirect). */
+export const ERRO_REDE = 'Sem conexão com o app agora. Confira a internet e tente de novo.';
 export async function post(url: string, body: unknown, method: 'POST' | 'DELETE' = 'POST'): Promise<Resp> {
-  const r = await fetch(url + hojeParam(), { method, headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) });
+  let r: Response;
+  try { r = await fetch(url + hojeParam(), { method, headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) }); }
+  catch { return { ok: false, error: ERRO_REDE }; }
   const j: unknown = await r.json().catch(() => ({}));
   const d = RespSchema.safeParse(j).data ?? {};
   if (!r.ok) return { ok: false, error: d.error ?? r.statusText };
@@ -130,7 +136,9 @@ export async function post(url: string, body: unknown, method: 'POST' | 'DELETE'
 
 /** POST that also returns the parsed body (for screens that redraw from the server answer). */
 export async function postJson<T>(url: string, body: unknown, schema: z.ZodType<T>): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-  const r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) });
+  let r: Response;
+  try { r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) }); }
+  catch { return { ok: false, error: ERRO_REDE }; }
   const j: unknown = await r.json().catch(() => ({}));
   if (!r.ok) return { ok: false, error: RespSchema.safeParse(j).data?.error ?? r.statusText };
   const p = schema.safeParse(j);

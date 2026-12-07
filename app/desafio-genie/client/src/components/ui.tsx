@@ -49,7 +49,9 @@ export function Kpi({ label, value, unit, note, progress, accent = false }: { la
 }
 
 /** Customer mark for co-branding: uploaded logo, or initials when there is none. */
-export function ClientMark({ name, logo, size = 32 }: { name: string; logo?: string | null; size?: number }) {
+export function ClientMark({ name, logo, size = 32, largo = false }: { name: string; logo?: string | null; size?: number; largo?: boolean }) {
+  // Wide company logos (word marks) keep their proportion instead of being squeezed into a square.
+  if (logo && largo) return <img src={logo} alt={name} className="shrink-0 object-contain" style={{ height: size * 0.85, width: 'auto', maxWidth: size * 4.5 }} />;
   if (logo) {
     return <img src={logo} alt={name} className="rounded-md object-contain bg-white border border-border shrink-0" style={{ width: size, height: size, padding: Math.round(size / 10) }} />;
   }

@@ -44,11 +44,20 @@ export function aplicarIdioma(l: Idioma): boolean {
 }
 
 /** Text by dotted key ("idioma.trocar"), with {{name}} placeholders; falls back to Portuguese, then to the key. */
+/**
+ * Company words of this install ({{empresa}}, {{agente}}, {{fonte}}, {{fonteCurta}}, {{temasAgente}}), per language, from
+ * /api/me: the same texts serve every company version of the app.
+ */
+let GLOBAIS: Record<Idioma, Record<string, string>> = { pt: {}, en: {}, es: {} };
+export function definirGlobais(g: Record<Idioma, Record<string, string>>): void { GLOBAIS = g; ouvintes.forEach((f) => f()); }
+
+/** Text by dotted key ("idioma.trocar"), with {{name}} placeholders; falls back to Portuguese, then to the key. */
 export function t(chave: string, vars?: Record<string, string | number>): string {
   const achar = (d: Textos): unknown => chave.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), d);
   const v = achar(DICIONARIOS[atual]) ?? achar(pt);
   const s = typeof v === 'string' ? v : chave;
-  return vars ? s.replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(vars[k] ?? '')) : s;
+  const g = GLOBAIS[atual];
+  return s.replace(/\{\{(\w+)\}\}/g, (m, k: string) => (vars && k in vars ? String(vars[k]) : k in g ? g[k] : vars ? '' : m));
 }
 
 const assinar = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; };

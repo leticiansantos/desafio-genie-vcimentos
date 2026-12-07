@@ -11,12 +11,29 @@ import { useMe, useTourAuto } from '../lib/me';
 import { ProximoPasso } from '../components/ProximoPasso';
 import { irPara, jaViu, proximoPasso } from '../lib/jornada';
 import { useIdioma, t } from '../i18n';
-import { Megaphone } from 'lucide-react';
+import { Megaphone, Sparkles } from 'lucide-react';
+import { InicioJornada } from './InicioJornada';
 
 /** Points breakdown labels come from the server in Portuguese (the same text as the rules): shown in the page language. */
 const FIXOS: Record<string, string> = { Registro: 'registro', 'Tarefa agendada': 'tarefa', 'Genie One em dezembro': 'genieDez', 'Genie One em janeiro': 'genieJan',
   'Todas as missões de dezembro': 'todasDez', 'Todas as missões de janeiro': 'todasJan', 'Ideia para o Genie Pitch': 'ideia',
-  'Destaque da semana na comunidade': 'destaque', 'Genie Pitch avaliado': 'pitch', 'Nota do pitch (metade da maior)': 'notaPitch' };
+  'Destaque da semana na comunidade': 'destaque', 'Genie Pitch avaliado': 'pitch', 'Nota do pitch (metade da maior)': 'notaPitch', 'Pesquisa do caso': 'pesquisaCaso' };
+/** "Seus casos" installs: the December extra challenge (revisit the workshop case, ask the data, answer the survey). */
+function DesafioCaso({ feito, pontos }: { feito: boolean; pontos: number }) {
+  const { t: tt } = useIdioma();
+  return (
+    <Card className="border-[var(--brand)]/40 bg-[var(--brand-soft)]/40"><CardContent className="flex flex-wrap items-center gap-3 py-4">
+      <Sparkles className="size-5 shrink-0 text-[var(--brand)]" />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--brand)]">{tt('dados.casos.desafio.selo')}</div>
+        <div className="font-medium">{tt('dados.casos.desafio.titulo')}</div>
+        <p className="text-sm text-muted-foreground">{feito ? tt('dados.casos.desafio.feito') : tt('dados.casos.desafio.texto', { n: pontos })}</p>
+      </div>
+      <Button size="sm" asChild><Link to={'/dados?aba=casos'}>{tt('dados.casos.desafio.botao')}</Link></Button>
+    </CardContent></Card>
+  );
+}
+
 function rotuloPonto(k: string): string {
   if (FIXOS[k]) return t(`inicio.pontosDe.${FIXOS[k]}`);
   const m = /^(Missão|Quiz) (M\d)$/.exec(k);
@@ -25,7 +42,7 @@ function rotuloPonto(k: string): string {
   return l ? t('inicio.pontosDe.lugar', { n: l[1] }) : k;
 }
 
-export function Inicio() {
+function InicioMissoes() {
   const { t } = useIdioma();
   const { me, erro, recarregar: carregar } = useMe();
   const [aviso, setAviso] = useState<string | null>(null);
@@ -79,6 +96,7 @@ export function Inicio() {
         </>}
       />
       <ProximoPasso me={me} />
+      {me.casos && <DesafioCaso feito={Boolean(p.detalhes['Pesquisa do caso'])} pontos={me.regras.pesquisaCaso} />}
 
       {atual && (
         <div data-tour="missao-da-vez"><MissaoCard me={me} m={atual} onMudou={carregar} /></div>
@@ -209,4 +227,10 @@ function MissaoCard({ me, m, onMudou }: { me: Me; m: MissaoView; onMudou: () => 
       </CardContent>
     </Card>
   );
+}
+
+/** Home: the "Seus dados" journey (JORNADA=dados) or the M1 to M7 missions. */
+export function Inicio() {
+  const { me } = useMe();
+  return me?.jornada === 'dados' ? <InicioJornada /> : <InicioMissoes />;
 }
