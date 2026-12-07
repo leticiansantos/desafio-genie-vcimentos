@@ -19,7 +19,7 @@ Com uma conta que pode consentir em nome da organização (por exemplo **Cloud A
 
 ## 2. Administrador Azure Databricks
 
-- Confirme que as políticas do Unity Gateway deixam o grupo de participantes usar `system.ai.microsoft_365` (privilégio **MANAGE** no MCP controla quem pode chamar e quais ferramentas ficam disponíveis).
+- Dê ao grupo de participantes **EXECUTE** em `system.ai.microsoft_365` (Unity Gateway → MCPs → Permissions → Grant) e **USE CATALOG**/**USE SCHEMA** em `system` e `system.ai`; para `users`, o grupo no Unity Catalog é `account users`. Antes, o admin do metastore dá a si mesmo **MANAGE** no schema `system.ai`. Quem tem **MANAGE** no MCP escolhe as ferramentas e as políticas. Passo a passo: `docs/liberar-microsoft-365-sharepoint.pdf`.
 - Se a política interna pedir, habilite só as ferramentas necessárias. O app usa: `sharepoint_search`, `sharepoint_folder_search` e `read_resource` (o Genie One pode usar as demais).
 - Os outros conectores que o app mostra (Google Drive, Gmail, Google Calendar, Slack) são opcionais: se não forem liberados, simplesmente não aparecem.
 

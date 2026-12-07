@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desafio Genie · Votorantim Cimentos · Liberar o Microsoft 365 (SharePoint) no Genie One</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1b3139; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #14224A; }
+  h2 { font-size: 13.5pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #ff3621; page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 6px; page-break-after: avoid; }
+  .sub { color: #5a6f77; font-size: 10.5pt; margin-bottom: 14px; }
+  .capa { border-left: 6px solid #14224A; padding: 10px 14px; background: #f4f6fa; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; page-break-inside: avoid; }
+  th, td { border: 1px solid #d9dee0; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef1f2; font-weight: 600; }
+  ol, ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin: 3px 0; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9pt; background: #f1f3f4; padding: 1px 4px; border-radius: 3px; }
+  .quem { display: inline-block; font-size: 8.5pt; font-weight: 700; color: #fff; background: #1b3139; border-radius: 3px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
+  .quem.admin { background: #ff3621; }
+  .quem.meta { background: #7b3fa0; }
+  .quem.entra { background: #b8860b; }
+  .quem.rede { background: #0b6bcb; }
+  .quem.pessoa { background: #00875a; }
+  .alerta { border: 1px solid #f5c26b; background: #fff8e8; padding: 8px 10px; border-radius: 4px; margin: 8px 0; page-break-inside: avoid; }
+  .ok { border: 1px solid #9fd4b8; background: #effaf4; padding: 8px 10px; border-radius: 4px; margin: 8px 0; page-break-inside: avoid; }
+  .check { list-style: none; margin-left: 0; }
+  .check li::before { content: "☐  "; font-size: 11pt; }
+  .fluxo { display: flex; gap: 6px; margin: 10px 0 4px; page-break-inside: avoid; }
+  .fluxo div { flex: 1; border: 1px solid #d9dee0; border-radius: 4px; padding: 7px 8px; font-size: 9.5pt; background: #fafbfc; }
+  .fluxo b { display: block; margin-bottom: 3px; }
+  .tempo { color: #5a6f77; font-size: 9.5pt; }
+  .rodape { margin-top: 24px; color: #8a9aa0; font-size: 8.5pt; border-top: 1px solid #d9dee0; padding-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Liberar o Microsoft 365 (SharePoint) no Genie One</h1>
+<div class="sub">Desafio Genie · Votorantim Cimentos · passo a passo para os administradores do Microsoft 365 e do Azure Databricks</div>
+
+<div class="capa">
+  <b>O que se libera:</b> o conector <b>Microsoft 365</b> que a Databricks fornece (<code>system.ai.microsoft_365</code>). Com ele, cada pessoa
+  pergunta ao Genie One (e ao app do Desafio Genie) sobre os arquivos do SharePoint e do OneDrive. Não é preciso hospedar servidor MCP nem
+  registrar aplicativo OAuth próprio: a Databricks gerencia as credenciais.<br>
+  <b>Segurança:</b> cada pessoa conecta a própria conta. O conector só vê o que a pessoa já vê no Microsoft 365, e os tokens não são compartilhados
+  entre pessoas.<br>
+  <span class="tempo">Tempo: cerca de 20 minutos com os dois administradores juntos, mais 1 minuto por pessoa na primeira conexão.</span>
+</div>
+
+<div class="fluxo">
+  <div><b>1 · Rede <span class="quem rede">REDE</span></b>Só se o serverless tem saída restrita: liberar o domínio do conector</div>
+  <div><b>2 · Consentimento <span class="quem entra">ENTRA ID</span></b>Aprovar as permissões do Microsoft Graph para toda a organização (uma vez)</div>
+  <div><b>3 · Acesso <span class="quem meta">METASTORE</span></b>Dar EXECUTE no conector ao grupo dos participantes</div>
+  <div><b>4 · Conexão <span class="quem pessoa">PESSOA</span></b>Cada pessoa entra com a conta da VC no Genie One ou no app</div>
+</div>
+
+<h2>0. Antes de começar</h2>
+<ul class="check">
+  <li>O workspace está numa região em que o <b>Unity Gateway</b> está disponível (os conectores externos só funcionam nessas regiões).</li>
+  <li>O <b>Genie One</b> está ligado no workspace e abre para um usuário de teste.</li>
+  <li>Há na sessão uma pessoa com papel <b>Cloud Application Administrator</b> ou <b>Application Administrator</b> no Microsoft Entra ID da VC (pode dar consentimento em nome da organização).</li>
+  <li>Há na sessão um <b>admin do metastore</b> do Unity Catalog (ou alguém com <code>MANAGE</code> no conector).</li>
+  <li>A segurança da informação da VC revisou as permissões da seção 2 e o uso do conector (os dados vão do Microsoft 365 para o modelo que o Genie usa, com o login da pessoa).</li>
+</ul>
+
+<h2>1. Rede: saída do serverless <span class="quem rede">REDE</span></h2>
+<p>O conector chama o Microsoft 365 a partir da computação serverless do workspace. Só há o que fazer se o workspace usa <b>serverless egress control</b> com <b>Restricted access</b>:</p>
+<ol>
+  <li>No <b>Account console</b> → <i>Security</i> → <i>Network policies</i>, abra a política do workspace.</li>
+  <li>Em <b>Allowed domains</b>, inclua o domínio do conector. Para achá-lo: Catalog Explorer → <code>system</code> → <code>ai</code> → <code>microsoft_365</code>, e veja o host da conexão.</li>
+  <li>Se algo ficar bloqueado, a consulta abaixo mostra o destino recusado:<br><code>SELECT * FROM system.access.outbound_network ORDER BY event_time DESC LIMIT 50</code></li>
+</ol>
+<p class="tempo">Com <b>Full access</b> (o padrão), nada a fazer, a não ser que o domínio esteja na lista de bloqueados.</p>
+
+<h2>2. O que o conector pede ao Microsoft 365</h2>
+<p>O conector pede todas as permissões do Microsoft Graph num único consentimento. Algumas (por exemplo <code>ChannelMessage.Read.All</code> e <code>OnlineMeetingTranscript.Read.All</code>) exigem consentimento de administrador: até ele acontecer, as pessoas veem <b>Need admin approval</b> e não conseguem entrar. A lista exata aparece na tela de consentimento e pode mudar quando a Databricks evoluir o conector.</p>
+<table>
+  <tr><th style="width:22%">Conteúdo</th><th>Permissões (representativas)</th></tr>
+  <tr><td>SharePoint e OneDrive</td><td><code>Sites.Read.All</code>, <code>Sites.ReadWrite.All</code>, <code>Files.Read.All</code></td></tr>
+  <tr><td>Teams</td><td><code>Chat.Read</code>, <code>Channel.ReadBasic.All</code>, <code>ChannelMessage.Read.All</code>, <code>ChatMessage.Send</code>, <code>ChannelMessage.Send</code>, <code>Team.ReadBasic.All</code></td></tr>
+  <tr><td>Outlook</td><td><code>Mail.Read</code>, <code>Mail.Read.Shared</code>, <code>Mail.ReadWrite</code>, <code>Mail.Send</code></td></tr>
+  <tr><td>Calendário e reuniões</td><td><code>Calendars.Read</code>, <code>Calendars.Read.Shared</code>, <code>Calendars.ReadWrite</code>, <code>OnlineMeetingTranscript.Read.All</code>, <code>OnlineMeetingAiInsight.Read.All</code>, <code>OnlineMeetingArtifact.Read.All</code>, <code>OnlineMeetingRecording.Read.All</code></td></tr>
+  <tr><td>Identidade</td><td><code>User.Read</code>, <code>User.ReadBasic.All</code>, <code>offline_access</code>, <code>openid</code>, <code>profile</code>, <code>email</code></td></tr>
+</table>
+<div class="alerta"><b>Importante para a revisão de segurança:</b> as permissões definem o <i>máximo</i> que o conector pode tentar em nome da pessoa. O que cada pessoa acessa continua limitado às permissões dela no Microsoft 365. Para o Desafio Genie bastam as ferramentas de leitura do SharePoint; as ferramentas de escrita podem ser retiradas no passo 4.3 (isso não muda a tela de consentimento).</div>
+
+<h2>3. Consentimento da organização <span class="quem entra">ENTRA ID</span></h2>
+<p>Feito uma vez, pelo administrador do Entra ID, <b>dentro do workspace Databricks</b> (ele precisa conseguir entrar no workspace):</p>
+<ol>
+  <li>No workspace Azure Databricks, abra <b>Unity Gateway</b> e selecione <b>MCPs</b>.</li>
+  <li>Abra <code>system.ai.microsoft_365</code>.</li>
+  <li>Clique em <b>Login</b> e entre com a conta de administrador do Entra ID.</li>
+  <li>Na tela da Microsoft, revise as permissões, marque <b>Consent on behalf of your organization</b> e clique em <b>Accept</b>.</li>
+</ol>
+<div class="ok">Depois disso, as outras pessoas entram sem a tela de consentimento. Se a Databricks acrescentar permissões ao conector, o consentimento precisa ser refeito.</div>
+<p class="tempo">Se a política do tenant exigir o fluxo pelo portal da Microsoft, a referência é "Grant tenant-wide admin consent to an application" (link na seção 8). As políticas de acesso condicional da VC continuam valendo no login de cada pessoa.</p>
+
+<h2>4. Acesso ao conector no Databricks <span class="quem meta">METASTORE</span></h2>
+<p>Quem usa o conector precisa de <b>EXECUTE</b> no MCP, de <b>USE CATALOG</b> e <b>USE SCHEMA</b> nos pais (<code>system</code> e <code>system.ai</code>) e de estar no workspace. Não é preciso <code>USE CONNECTION</code> (reserve para administradores).</p>
+<h3>4.1 Dar a si mesmo o controle do schema system.ai (uma vez)</h3>
+<ol>
+  <li>Como admin do metastore, em <b>Catalog Explorer</b> → <code>system</code> → <code>ai</code> → <b>Permissions</b>, conceda a si mesmo <b>MANAGE</b> no schema <code>system.ai</code>.</li>
+  <li>Confira na mesma aba se já existe um <code>EXECUTE</code> amplo herdado no <code>system.ai</code>: os conectores da Databricks podem vir com esse padrão. Se a VC quiser restringir, revise esse grant antes do passo 4.2.</li>
+</ol>
+<h3>4.2 Liberar ao grupo dos participantes</h3>
+<ol>
+  <li>Abra <b>Unity Gateway</b> → <b>MCPs</b> → <code>system.ai.microsoft_365</code> → aba <b>Permissions</b>.</li>
+  <li>Clique em <b>Grant</b>, selecione o grupo <code>account users</code> (todos do Desafio Genie; é o equivalente de <code>users</code> no Unity Catalog) ou um grupo do Entra ID sincronizado com a conta, marque <b>EXECUTE</b> e clique em <b>Grant</b>.</li>
+  <li>Em <b>Catalog Explorer</b>, garanta ao mesmo grupo <b>USE CATALOG</b> no catálogo <code>system</code> e <b>USE SCHEMA</b> no schema <code>system.ai</code>.</li>
+</ol>
+<h3>4.3 Opcional: só as ferramentas necessárias</h3>
+<ol>
+  <li>Em <code>system.ai.microsoft_365</code> → <b>Overview</b> → <b>Edit tools</b>.</li>
+  <li>Mantenha pelo menos as que o app usa: <code>sharepoint_search</code>, <code>sharepoint_folder_search</code> e <code>read_resource</code>. Retire as de escrita (envio de mensagens e e-mails), se a VC preferir. Clique em <b>Save changes</b>.</li>
+  <li>Opcional: em <b>Overview</b> → <b>Rate limits</b>, um limite de chamadas por minuto; em <b>Policies</b>, políticas de dados sensíveis (Beta, exige a prévia <i>Unity Gateway Service Policies</i>).</li>
+</ol>
+<p class="tempo">No mesmo lugar, libere também ao grupo o <code>system.ai.genie_one_mcp</code> (chat do Genie One no app) e o modelo <code>system.ai.llama-4-maverick</code> (sugestões de perguntas), se ainda não estiverem liberados.</p>
+
+<h2>5. Conexão de cada pessoa <span class="quem pessoa">PESSOA</span></h2>
+<table>
+  <tr><th style="width:22%">Onde</th><th>Como</th></tr>
+  <tr><td>No Genie One</td><td>Na página inicial do Genie One, clique no <b>+</b> no canto inferior esquerdo da barra de pergunta → <b>Connectors</b> → <b>Microsoft 365</b> → <b>Sign in</b>, e entre com a conta da VC</td></tr>
+  <tr><td>No app do Desafio Genie</td><td>Início → coluna <b>Conectores</b> (ou Meus dados → SharePoint) → <b>Conectar</b> no Microsoft 365. Abre a janela oficial de login da Databricks; o app fecha a janela sozinho quando a conexão fica ativa. Se o navegador bloquear a janela, permita pop-ups do site e clique em Conectar de novo</td></tr>
+  <tr><td>Reconectar (permissões novas)</td><td>Genie One → <b>+</b> → <b>Connectors</b> → <b>Browse connectors</b> → Microsoft 365 → seta ao lado de <b>Connected</b> → <b>Revoke credentials</b> → <b>Use connector</b> e entrar de novo</td></tr>
+</table>
+<p class="tempo">Dica para a comunicação: se o Genie One não usar o SharePoint sozinho, peça explicitamente, por exemplo "use o SharePoint e resuma o arquivo …". Perguntas que buscam no SharePoint levam de 30 s a 2 min.</p>
+
+<h2>6. Conferência</h2>
+<ul class="check">
+  <li>O admin do Entra ID concluiu o consentimento em <code>system.ai.microsoft_365</code> (passo 3).</li>
+  <li>A aba <b>Permissions</b> do conector mostra o grupo dos participantes com <b>EXECUTE</b> (passo 4.2).</li>
+  <li>Um usuário de teste, que não é admin, abre um arquivo direto no SharePoint e depois conecta pelo Genie One, sem ver <b>Need admin approval</b>.</li>
+  <li>No Genie One, "use o SharePoint e liste os arquivos sobre &lt;assunto&gt;" traz arquivos que essa pessoa pode ver.</li>
+  <li>No app: o cartão do Microsoft 365 mostra "credencial ativa"; Meus dados → SharePoint mostra o OneDrive; "Analisar com o Genie One" devolve o resumo de um arquivo Word ou Excel.</li>
+  <li>Opcional: o uso aparece em <code>system.ai_gateway.usage</code> (<code>service_type = 'MCP_SERVICE'</code>) e as chamadas (<code>mcpCall</code>) em <code>system.access.audit</code>.</li>
+</ul>
+
+<h2>7. Se algo der errado</h2>
+<table>
+  <tr><th style="width:32%">Sintoma</th><th>Causa provável</th><th style="width:34%">O que fazer</th></tr>
+  <tr><td><b>Need admin approval</b> no login da Microsoft</td><td>Falta o consentimento da organização</td><td>Passo 3, com Cloud Application Administrator ou Application Administrator</td></tr>
+  <tr><td>Microsoft 365 não aparece em Connectors, ou "O Genie One recusou o acesso" no app</td><td>A pessoa não tem EXECUTE no conector (ou USE CATALOG/USE SCHEMA nos pais)</td><td>Passo 4.2</td></tr>
+  <tr><td>Login funciona, mas as buscas falham</td><td>Saída do serverless bloqueada para o domínio do conector</td><td>Passo 1; consultar <code>system.access.outbound_network</code></td></tr>
+  <tr><td>Login bloqueado por política da VC</td><td>Acesso condicional ou bloqueio de apps de terceiros no tenant</td><td>Admin do Entra ID libera o app do conector para os participantes</td></tr>
+  <tr><td>Depois de uma mudança de permissões, uma ferramenta parou</td><td>A conexão da pessoa ainda tem as permissões antigas</td><td>Reconectar (seção 5)</td></tr>
+  <tr><td>"Tool not allowed by MCP service configuration"</td><td>A ferramenta foi retirada em Edit tools</td><td>Passo 4.3: incluir a ferramenta de novo</td></tr>
+  <tr><td>O arquivo não é lido</td><td>PDF, imagem ou outro binário (não suportados), ou arquivo grande</td><td>Usar Word, Excel, PowerPoint ou texto; no teste do app, a leitura parou em 10 MB (o limite da busca é 25 MB)</td></tr>
+  <tr><td>Desconectou no Genie One e o app ainda mostra "credencial ativa"</td><td>Desconectar só esconde o conector na tela do Genie One</td><td>Usar <b>Revoke credentials</b> (seção 5)</td></tr>
+</table>
+
+<h2>8. Referências (documentação oficial)</h2>
+<ul>
+  <li>Conectar o Genie One a aplicativos externos: <code>learn.microsoft.com/azure/databricks/genie-one/external-sources</code></li>
+  <li>Configurar aplicativos conectados (consentimento do Microsoft 365): <code>learn.microsoft.com/azure/databricks/agents/mcp-tools/connected-app-setup</code></li>
+  <li>Permissões do Microsoft 365: <code>learn.microsoft.com/azure/databricks/agents/mcp-tools/managed-oauth</code></li>
+  <li>Governar um MCP no Unity Gateway (EXECUTE, ferramentas, políticas): <code>learn.microsoft.com/azure/databricks/ai-gateway/govern-mcp-service</code></li>
+  <li>Rede dos MCPs: <code>learn.microsoft.com/azure/databricks/agents/mcp-tools/networking</code></li>
+  <li>Consentimento de administrador na Microsoft: <code>learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent</code></li>
+</ul>
+
+<div class="rodape">Desafio Genie Votorantim Cimentos · conferido com a documentação do Azure Databricks de novembro de 2026. Telas e permissões podem mudar; as políticas de segurança, consentimento e acesso do tenant da VC continuam prevalecendo.</div>
+</body>
+</html>

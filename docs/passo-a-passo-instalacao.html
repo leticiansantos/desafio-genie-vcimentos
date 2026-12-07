@@ -133,7 +133,7 @@
   <tr><th style="width:26%">Quem</th><th>O quê</th></tr>
   <tr><td><span class="quem dados">DADOS</span></td><td>Os <code>GRANT … TO &lt;grupo da área …&gt;</code> impressos: troque pelo grupo do Entra ID de cada área e rode no <b>SQL Editor</b>. Sem isso, a pessoa vê o caso da área, mas o Genie One não acha os dados</td></tr>
   <tr><td><span class="quem admin">ADMIN</span></td><td>Na tela do <b>Unity Gateway</b>, liberar ao grupo <code>account users</code> (o equivalente de <code>users</code> no Unity Catalog) o uso de <code>system.ai.genie_one_mcp</code>, <code>system.ai.llama-4-maverick</code> e <code>system.ai.microsoft_365</code> (detalhes em <code>docs/04-componentes-databricks.md</code>)</td></tr>
-  <tr><td><span class="quem entra">ENTRA ID</span></td><td>Consentimento organizacional do conector Microsoft 365 (<code>docs/03-conectores-mcp-e-sharepoint.md</code>)</td></tr>
+  <tr><td><span class="quem entra">ENTRA ID</span></td><td>Consentimento organizacional do conector Microsoft 365: passo a passo em <code>docs/liberar-microsoft-365-sharepoint.pdf</code></td></tr>
   <tr><td><span class="quem meta">METASTORE</span></td><td>Os <code>GRANT</code> das tabelas de sistema e, depois, os dois <code>REVOKE</code> (o app passa a ler só as views filtradas). Sem isso o app funciona, mas as abas de uso e custo ficam vazias</td></tr>
 </table>
 
