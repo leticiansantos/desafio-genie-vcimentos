@@ -1,5 +1,9 @@
 import { createApp, genie, lakebase, server } from '@databricks/appkit';
+
 import { setupMissoes } from './missoes';
+
+// A failed query no route waited for must not take the whole app down for everyone: log it and keep serving.
+process.on('unhandledRejection', (e) => console.error('[app] erro sem tratamento:', e instanceof Error ? e.message : e));
 
 createApp({
   plugins: [

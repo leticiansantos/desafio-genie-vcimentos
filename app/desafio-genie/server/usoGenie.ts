@@ -126,6 +126,9 @@ async function calcularUso(mes: string, ctx: Ctx, diaHoje: string): Promise<Uso>
   const hoje = diaHoje.slice(0, 7);
   const hist = mesesAte(mes > hoje ? mes : hoje); // the whole history up to today, whatever month is open
   const tolerar = <T,>(p: Promise<T[]>): Promise<T[]> => (ctx.demo ? p.catch(() => [] as T[]) : p);
+  // Resolved before the queries start: an await inside the Promise.all list leaves the queries already started without a
+  // handler, and a failure there (no access to the system tables yet) took the whole server down.
+  const audit = await sysAudit();
   const [uso, perg, parts, nomes, histRows] = await Promise.all([
     tolerar(sqlSp(`SELECT lower(identity_metadata.run_as) AS email, CAST(usage_date AS STRING) AS dia, usage_metadata.genie.surface AS superficie,
         coalesce(usage_metadata.genie.channel, '') AS canal, CAST(SUM(usage_quantity) AS DOUBLE) AS dbu
@@ -134,7 +137,7 @@ async function calcularUso(mes: string, ctx: Ctx, diaHoje: string): Promise<Uso>
         AND usage_date BETWEEN CAST(:ini AS DATE) AND CAST(:fim AS DATE) AND identity_metadata.run_as LIKE '%@%' AND usage_quantity > 0${ws}
       GROUP BY ALL`, [{ name: 'ini', value: ja.ini }, { name: 'fim', value: jm.fim }])),
     tolerar(sqlSp(`SELECT lower(user_identity.email) AS email, COUNT(*) AS n
-      FROM ${await sysAudit()}
+      FROM ${audit}
       WHERE event_date BETWEEN CAST(:ini AS DATE) AND CAST(:fim AS DATE) AND action_name IN (${ACOES_PERGUNTA.map((a) => `'${a}'`).join(', ')})
         AND response.status_code = 200 AND user_identity.email LIKE '%@%'${ws}
       GROUP BY ALL`, [{ name: 'ini', value: jm.ini }, { name: 'fim', value: jm.fim }])),
