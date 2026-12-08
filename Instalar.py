@@ -99,8 +99,13 @@ if not WAREHOUSE_ID:
     WAREHOUSE_ID = whs[0]["id"]
 
 # Models without ADI (docs/04): only models hosted by Databricks and the Whisper of this workspace.
-EPS = {e["name"]: e for e in api("GET", "/api/2.0/serving-endpoints").get("endpoints", [])}
-primeiro = lambda *ns: next((n for n in ns if n and n in EPS), "")
+# Each endpoint is checked by name: the endpoint list may leave out the models hosted by Databricks.
+EPS = {}
+def endpoint(nome):
+    if nome and nome not in EPS:
+        EPS[nome] = existe(f"/api/2.0/serving-endpoints/{nome}")
+    return EPS.get(nome) if nome else None
+primeiro = lambda *ns: next((n for n in ns if endpoint(n)), "")
 MODELOS = {
     "default": primeiro(ENV.get("MODEL_DEFAULT"), "databricks-gpt-oss-120b"),
     "fast": primeiro(ENV.get("MODEL_FAST"), "databricks-llama-4-maverick"),
@@ -189,7 +194,7 @@ PENDENTE.append(f"Admin do workspace, na tela do Unity Gateway (docs/04): libera
 
 print("== 4. Transcrição do Genie Pitch (Whisper em CPU)")
 STT_TIPO = ENV.get("MODEL_STT_TIPO") or "whisper"
-if MODELOS["stt"] not in EPS:
+if not endpoint(MODELOS["stt"]):
     try:
         r = json.loads(dbutils.notebook.run("./Whisper", 3600, {"CATALOG": CATALOG, "SCHEMA": SCHEMA, "ENDPOINT": MODELOS["stt"]}))
         print(f"Endpoint {r['endpoint']} criado ({r['modelo']} v{r['versao']}); fica pronto em 10 a 30 minutos, em segundo plano.")
@@ -198,7 +203,7 @@ if MODELOS["stt"] not in EPS:
         PENDENTE.append(f"Quem instala: rodar o notebook Whisper (CATALOG={CATALOG}, SCHEMA={SCHEMA}) e depois este de novo; até lá o Genie Pitch fica bloqueado.")
         MODELOS["stt"] = ""
 else:
-    st = EPS[MODELOS["stt"]].get("state", {})
+    st = endpoint(MODELOS["stt"]).get("state", {})
     print(f"Endpoint {MODELOS['stt']}: {st.get('ready')} ({st.get('config_update')})")
 
 # COMMAND ----------
