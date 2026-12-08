@@ -21,6 +21,8 @@ export function ConviteWorkshop({ participou, respondeu, onMudou }: { participou
   const [ws, setWs] = useState<{ id: string; data: string; nome: string }[] | null>(null);
   const [nCasos, setNCasos] = useState(0);
   const [oculto, setOculto] = useState(adiado);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   useEffect(() => { getJson('/api/dados/casos', WsSchema).then((x) => { setWs(x.ativo ? x.workshops : []); setNCasos(x.casos.length); }).catch(() => setWs([])); }, []);
   if (!ws || ws.length === 0) return null;
   // After "not now", the X or a told result: a small fixed entry stays on the home page, so the showcase is never lost.
@@ -37,15 +39,20 @@ export function ConviteWorkshop({ participou, respondeu, onMudou }: { participou
   }
   const depois = () => { try { localStorage.setItem(CHAVE, String(Date.now() + 7 * 86_400_000)); } catch { /* private mode */ } setOculto(true); };
   const fechar = <button type="button" aria-label={t('jornada.convite.depois')} onClick={depois} className="absolute right-3 top-3 rounded p-1 text-muted-foreground hover:bg-muted"><X className="size-4" /></button>;
-  const escolher = (id: string) => { void post('/api/jornada/workshop', { workshop: id }).then(onMudou); };
+  const escolher = (id: string) => {
+    if (enviando) return;
+    setEnviando(true); setErro(null);
+    void post('/api/jornada/workshop', { workshop: id }).then((r) => { if (r.ok) onMudou(); else setErro(r.error ?? ''); }).finally(() => setEnviando(false));
+  };
   if (!participou) return (
     <Card className="relative py-0 gap-0 border-[var(--brand)]/50"><CardContent className="px-5 py-4 space-y-3">
       {fechar}
       <div className="flex items-center gap-2 font-medium pr-8"><Presentation className="size-4 text-[var(--brand)]" />{t('jornada.convite.pergunta')}</div>
       <div className="flex flex-wrap gap-2">
-        {ws.map((w) => <Button key={w.id} size="sm" variant="outline" onClick={() => escolher(w.id)}>{w.nome} · {new Date(`${w.data}T12:00:00Z`).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' })}</Button>)}
-        <Button size="sm" variant="ghost" onClick={() => escolher('nenhum')}>{t('jornada.convite.nenhum')}</Button>
+        {ws.map((w) => <Button key={w.id} size="sm" variant="outline" disabled={enviando} onClick={() => escolher(w.id)}>{w.nome} · {new Date(`${w.data}T12:00:00Z`).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' })}</Button>)}
+        <Button size="sm" variant="ghost" disabled={enviando} onClick={() => escolher('nenhum')}>{t('jornada.convite.nenhum')}</Button>
       </div>
+      {erro && <p role="alert" className="text-xs text-[var(--bad)]">{erro}</p>}
     </CardContent></Card>
   );
   if (participou === 'nenhum') return (

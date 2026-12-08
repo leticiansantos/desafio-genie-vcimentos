@@ -192,6 +192,8 @@ export function ChatGeral({ sugestoes, pergunta, onRespondida }: { sugestoes: st
   const [texto, setTexto] = useState('');
   const [feitas, setFeitas] = useState<Set<string>>(new Set());
   const enviados = useRef(new Set<string>());
+  const esperas = useRef(new Set<number>());
+  useEffect(() => { const e = esperas.current; return () => { e.forEach((x) => window.clearTimeout(x)); e.clear(); }; }, []);
   const ultima = useRef<string | null>(null);
   const [inicioChat, setInicioChat] = useState<number | null>(null);
   const segChat = useSegundos(inicioChat, chat.status === 'streaming');
@@ -215,8 +217,8 @@ export function ChatGeral({ sugestoes, pergunta, onRespondida }: { sugestoes: st
   // A question sent from outside (the no-data notice or a step of phase 1) is asked right away, in Chat mode.
   useEffect(() => {
     if (!pergunta || pergunta === ultima.current || chat.status === 'streaming') return;
-    ultima.current = pergunta;
-    const id = setTimeout(() => { setModo('chat'); enviar(pergunta, 'chat'); }, 0);
+    // Marked when it is actually sent: a re-render before the timeout cancels it and the next run must try again.
+    const id = setTimeout(() => { ultima.current = pergunta; setModo('chat'); enviar(pergunta, 'chat'); }, 0);
     return () => clearTimeout(id);
   }, [pergunta, chat.status, enviar]);
   useEffect(() => {
@@ -224,7 +226,18 @@ export function ChatGeral({ sugestoes, pergunta, onRespondida }: { sugestoes: st
       if (m.role !== 'assistant' || m.status !== 'COMPLETED' || enviados.current.has(m.id) || !chat.conversationId) return;
       enviados.current.add(m.id);
       const q = [...chat.messages.slice(0, i)].reverse().find((x) => x.role === 'user')?.content ?? '';
-      void post('/api/jornada/pergunta-geral', { messageId: m.id, conversationId: chat.conversationId, pergunta: q || '(pergunta)', resposta: (m.content ?? '').slice(0, 20000) }).then(() => { onRespondida(); carregarHist(); });
+      const corpo = { messageId: m.id, conversationId: chat.conversationId, pergunta: q || '(pergunta)', resposta: (m.content ?? '').slice(0, 20000) };
+      // The server checks the message with Genie (409 while it is not COMPLETED, 503 if Genie is down): credit only on ok,
+      // retry after 3, 6 and 12 s, then free the id so the next change of messages tries once more.
+      const registrar = (tentativa: number): void => {
+        void post('/api/jornada/pergunta-geral', corpo).then((r) => {
+          if (r.ok) { onRespondida(); carregarHist(); return; }
+          if (tentativa >= 3) { enviados.current.delete(m.id); return; }
+          const espera = window.setTimeout(() => { esperas.current.delete(espera); registrar(tentativa + 1); }, 3000 * 2 ** tentativa);
+          esperas.current.add(espera);
+        });
+      };
+      registrar(0);
     });
   }, [chat.messages, chat.conversationId, onRespondida]);
   const lista = modo === 'agente' && (me?.perguntasAgente.length ?? 0) > 0 ? me!.perguntasAgente : sugestoes;

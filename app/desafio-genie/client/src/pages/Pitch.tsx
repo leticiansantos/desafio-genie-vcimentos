@@ -121,10 +121,11 @@ export function PitchPage() {
   // "Seus dados" journey: the pitch is for people signed up; the theme comes from the sign-up.
   const [insc, setInsc] = useState<{ carregado: boolean; i: Inscricao | null; area: string | null }>({ carregado: false, i: null, area: null });
   const [editarInsc, setEditarInsc] = useState(false);
+  const [erroInsc, setErroInsc] = useState<string | null>(null);
   const carregarInsc = useCallback(() => {
     getJson('/api/jornada' + hojeParam(), z.object({ inscricao: z.object({ tema: z.string(), casoId: z.string().nullable(), fonte: z.string(), problema: z.string(), camiseta: z.string(), unidade: z.string() }).nullable(),
       area: z.object({ nome: z.string() }).nullable() }))
-      .then((x) => setInsc({ carregado: true, i: x.inscricao, area: x.area?.nome ?? null })).catch(() => setInsc({ carregado: true, i: null, area: null }));
+      .then((x) => { setErroInsc(null); setInsc({ carregado: true, i: x.inscricao, area: x.area?.nome ?? null }); }).catch((e: Error) => setErroInsc(e.message));
   }, []);
   useEffect(() => { if (me?.jornada === 'dados') carregarInsc(); }, [me?.jornada, carregarInsc]);
   const semInscricao = me?.jornada === 'dados' && insc.carregado && !insc.i;
@@ -147,6 +148,7 @@ export function PitchPage() {
   const encerrar = useRef<() => void>(() => {});
   const bancaFalou = useRef(false);
   const faseRef = useRef<Fase>('preparar');
+  const montado = useRef(true);
   const comecarRef = useRef<() => void>(() => {});
 
   const carregarHistorico = useCallback(() => {
@@ -158,9 +160,17 @@ export function PitchPage() {
   }, [carregarHistorico, idioma]); // rubric, panel lines and example come in the page language
 
   // Leaving the page mid-pitch closes the microphone and the screen share.
-  useEffect(() => () => {
-    window.clearInterval(timer.current); grav.current?.fechar(); tela.current?.fechar(); speaker.current?.stop();
-    if (id.current && faseRef.current !== 'resultado' && faseRef.current !== 'preparar') navigator.sendBeacon(`/api/pitch/${id.current}/cancelar`);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+      window.clearInterval(timer.current); grav.current?.fechar(); tela.current?.fechar();
+      const emCurso = Boolean(id.current) && faseRef.current !== 'resultado' && faseRef.current !== 'preparar';
+      // Out of the room before the speaker stops: stopping the opening must not start the clock.
+      faseRef.current = 'preparar';
+      speaker.current?.stop();
+      if (emCurso) navigator.sendBeacon(`/api/pitch/${id.current}/cancelar`);
+    };
   }, []);
 
   const enviarTela = useCallback(() => {
@@ -238,12 +248,19 @@ export function PitchPage() {
         envios.current.push(envio);
       },
     });
-    try { await g.abrir(); } catch { setErro(t('pitch.erroMic')); return; }
+    try { await g.abrir(); } catch { g.fechar(); if (montado.current) setErro(t('pitch.erroMic')); return; }
+    // Left the page while the browser asked for the microphone: close it, nobody is listening.
+    if (!montado.current) { g.fechar(); return; }
     grav.current = g;
     let res: Response;
     try { res = await fetch('/api/pitch' + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify({ modo }) }); }
-    catch { g.fechar(); grav.current = null; setErro(t('pitch.erroIniciar')); return; }
+    catch { g.fechar(); grav.current = null; if (montado.current) setErro(t('pitch.erroIniciar')); return; }
     const j = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+    if (!montado.current) {
+      g.fechar(); grav.current = null;
+      if (res.ok && j.id) navigator.sendBeacon(`/api/pitch/${j.id}/cancelar`);
+      return;
+    }
     if (!res.ok || !j.id) { g.fechar(); grav.current = null; setErro(j.error ?? t('pitch.erroIniciar')); return; }
     id.current = j.id;
     bancaFalou.current = false;
@@ -284,9 +301,11 @@ export function PitchPage() {
   const cancelar = () => {
     if (!window.confirm(t('pitch.sairConfirmar'))) return;
     window.clearInterval(timer.current);
+    // Phase first: stopping the speaker during the opening would otherwise start the clock and the recording.
+    faseRef.current = 'preparar';
     speaker.current?.stop(); grav.current?.fechar(); pararTela();
     if (id.current) void post(`/api/pitch/${id.current}/cancelar`, {});
-    id.current = null; faseRef.current = 'preparar';
+    id.current = null;
     setFase('preparar'); setRestante(cfg?.duracaoMax ?? 300); setLegenda([]);
   };
 
@@ -307,7 +326,7 @@ export function PitchPage() {
   if (!cfg) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-96" /><Skeleton className="h-96" /></div></div>;
 
   const emCurso = fase === 'abertura' || fase === 'falando' || fase === 'enviando' || fase === 'avaliando';
-  const bloqueado = !(modo === 'treino' ? (cfg.treinoAberto ?? cfg.aberto) : cfg.aberto) || !cfg.temFala || semInscricao;
+  const bloqueado = !(modo === 'treino' ? (cfg.treinoAberto ?? cfg.aberto) : cfg.aberto) || !cfg.temFala || semInscricao || Boolean(erroInsc);
   const alerta = fase === 'falando' ? (restante <= 30 ? 'vermelho' : restante <= 60 ? 'amarelo' : null) : null;
   const progresso = ((cfg.duracaoMax - restante) / cfg.duracaoMax) * 100;
 
@@ -331,6 +350,7 @@ export function PitchPage() {
         </AlertDescription></Alert>
       )}
 
+      {me?.jornada === 'dados' && erroInsc && !emCurso && <LoadError what={erroInsc} onRetry={carregarInsc} />}
       {me?.jornada === 'dados' && insc.carregado && !emCurso && (semInscricao || editarInsc ? (
         <Card className="py-0 gap-0 border-[var(--brand)]"><CardContent className="px-5 py-4 space-y-1">
           <div className="font-medium">{t('jornada.pitchInsc.titulo')}</div>

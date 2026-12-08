@@ -59,3 +59,22 @@ describe('relatórios em Excel', () => {
     expect(blocosDaAba([['so um titulo'], [null], ['a', 'b'], ['1', '2']])).toEqual([]);
   });
 });
+
+describe('numbers in columns', () => {
+  it('B3: keeps dot decimals from xlsx numeric cells when numerosBR is off', () => {
+    expect(normalizarColuna(['0.125', '0.5', '1.5', '2'], false)).toEqual(['0.125', '0.5', '1.5', '2']);
+    const n = normalizarCsv(enc('a,b\n0.125,31/12/2026\n1.5,01/01/2027\n'), { numerosBR: false });
+    expect(n.csv).toBe('"a","b"\n"0.125","2026-12-31"\n"1.5","2027-01-01"\n');
+  });
+  it('B3: leaves a column with an unambiguous US number unchanged', () => {
+    expect(normalizarColuna(['1,234.56', '2,5'])).toEqual(['1,234.56', '2,5']);
+    expect(normalizarColuna(['1.234,56', '2,5'])).toEqual(['1234.56', '2.5']);
+  });
+});
+
+describe('unique column names', () => {
+  it('B11: never repeats a name when a suffixed one already exists', () => {
+    expect(nomesColunas(['a', 'a', 'a_2'])).toEqual(['a', 'a_2', 'a_2_2']);
+    expect(nomesColunas(['a', 'a', 'a'])).toEqual(['a', 'a_2', 'a_3']);
+  });
+});

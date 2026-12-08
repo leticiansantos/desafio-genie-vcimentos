@@ -73,14 +73,20 @@ export class Gravador {
   async abrir(): Promise<void> {
     if (this.ctx) return;
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => this.eventos.onPerdido?.()));
-    this.ctx = new AudioContext();
-    await this.ctx.resume();
-    this.source = this.ctx.createMediaStreamSource(this.stream);
-    this.node = this.ctx.createScriptProcessor(4096, 1, 1);
-    this.node.onaudioprocess = (e) => this.quadro(new Float32Array(e.inputBuffer.getChannelData(0)));
-    this.source.connect(this.node);
-    this.node.connect(this.ctx.destination);
+    try {
+      this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => this.eventos.onPerdido?.()));
+      this.ctx = new AudioContext();
+      await this.ctx.resume();
+      this.source = this.ctx.createMediaStreamSource(this.stream);
+      this.node = this.ctx.createScriptProcessor(4096, 1, 1);
+      this.node.onaudioprocess = (e) => this.quadro(new Float32Array(e.inputBuffer.getChannelData(0)));
+      this.source.connect(this.node);
+      this.node.connect(this.ctx.destination);
+    } catch (e) {
+      // The microphone is already open: do not leave its indicator on when the audio chain fails.
+      this.fechar();
+      throw e;
+    }
   }
 
   iniciar(): void { this.frames = []; this.segundos = 0; this.ordem = 0; this.ativo = true; }

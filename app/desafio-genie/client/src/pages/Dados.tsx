@@ -217,8 +217,8 @@ export function Chat({ texto, setTexto, caso, area = null, sugestoes = [], evita
   const ultimoPedido = useRef(0);
   useEffect(() => {
     if (!pedido || pedido.n === ultimoPedido.current || ocupado) return;
-    ultimoPedido.current = pedido.n;
-    const id = setTimeout(() => { void perguntarRef.current(pedido.q); }, 0);
+    // Marked when it is actually sent: a re-render before the timeout cancels it and the next run must try again.
+    const id = setTimeout(() => { ultimoPedido.current = pedido.n; void perguntarRef.current(pedido.q); }, 0);
     return () => clearTimeout(id);
   }, [pedido, ocupado]);
   const novaConversa = () => { setTurnos([]); setConversa(undefined); };
@@ -332,13 +332,20 @@ function MapaDados({ ativa, onPerguntar }: { ativa: boolean; onPerguntar: (texto
   const [erro, setErro] = useState<string | null>(null);
   const [sel, setSel] = useState<No | null>(null);
   const [colunas, setColunas] = useState<z.infer<typeof ColunasSchema>['colunas'] | null>(null);
+  // Only the newest request counts: a slow answer for a schema or table already left must not replace the current one.
+  const pedidoMapa = useRef(0);
+  const pedidoTabela = useRef(0);
   const carregar = useCallback((v: string) => {
     const [c, s] = v.split('.');
     if (!c || !s) return;
     try { localStorage.setItem(CHAVE_SCHEMA, v); } catch { /* private mode */ }
+    const n = ++pedidoMapa.current;
+    pedidoTabela.current++;
     setCarregando(true); setSel(null); setColunas(null); setErro(null);
     getJson(`/api/dados/mapa?catalogo=${encodeURIComponent(c)}&schema=${encodeURIComponent(s)}`, MapaSchema)
-      .then(setMapa).catch((e: Error) => setErro(e.message)).finally(() => setCarregando(false));
+      .then((x) => { if (n === pedidoMapa.current) setMapa(x); })
+      .catch((e: Error) => { if (n === pedidoMapa.current) setErro(e.message); })
+      .finally(() => { if (n === pedidoMapa.current) setCarregando(false); });
   }, []);
   // First visit to the tab: list the schemas the person can see and reopen the last map chosen on this computer.
   const iniciado = useRef(false);
@@ -348,11 +355,12 @@ function MapaDados({ ativa, onPerguntar }: { ativa: boolean; onPerguntar: (texto
     getJson('/api/dados/schemas', SchemasSchema).then((x) => {
       setSchemas(x.schemas);
       if (escolhido && x.schemas.some((s) => `${s.catalogo}.${s.schema}` === escolhido)) carregar(escolhido);
-    }).catch((e: Error) => setErro(e.message));
+    }).catch((e: Error) => { iniciado.current = false; setErro(e.message); }); // the next visit to the tab tries again
   }, [ativa, escolhido, carregar]);
   const escolher = (n: No) => {
     setSel(n); setColunas(null);
-    if (n.id.split('.').length === 3) getJson(`/api/dados/tabela?fq=${encodeURIComponent(n.id)}`, ColunasSchema).then((x) => setColunas(x.colunas)).catch(() => setColunas([]));
+    const p = ++pedidoTabela.current;
+    if (n.id.split('.').length === 3) getJson(`/api/dados/tabela?fq=${encodeURIComponent(n.id)}`, ColunasSchema).then((x) => { if (p === pedidoTabela.current) setColunas(x.colunas); }).catch(() => { if (p === pedidoTabela.current) setColunas([]); });
   };
   const det = sel ? lerDetalhe(sel) : null;
   const grafo: Grafo | null = mapa?.grafo ?? null;
@@ -418,7 +426,11 @@ export function DadosPage() {
   const abas = jornada ? ['casos', 'planilha', 'sharepoint'] : (me?.dadosAbas ?? ['casos', 'chat', 'ontologia', 'mapa']);
   const casosAtivo = Boolean(me?.casos) && abas.includes('casos');
   const tem = (a: string) => abas.includes(a);
-  const [aba, setAba] = useState(() => { const q = new URLSearchParams(window.location.search).get('aba'); const a = window.location.hash === '#sharepoint' ? 'sharepoint' : q; return a && abas.includes(a) ? a : casosAtivo ? 'casos' : jornada ? 'planilha' : 'chat'; });
+  // The tab asked for (?aba=, hash or click); the one shown is worked out on every render, because /api/me (journey, tabs)
+  // can arrive after the first render and a tab that does not exist in this journey would leave the page empty.
+  const [abaPedida, setAba] = useState<string | null>(() => { const q = new URLSearchParams(window.location.search).get('aba'); return window.location.hash === '#sharepoint' ? 'sharepoint' : q; });
+  const visiveis = abas.filter((a) => a !== 'casos' || casosAtivo);
+  const aba = abaPedida && visiveis.includes(abaPedida) ? abaPedida : casosAtivo ? 'casos' : jornada ? 'planilha' : (visiveis[0] ?? 'chat');
   const perguntarNoInicio = (q: string, caso?: string) => { void navigate(`/?pergunta=${encodeURIComponent(q)}${caso ? `&caso=${encodeURIComponent(caso)}` : ''}`); };
   const con = useConectores();
   const [texto, setTexto] = useState('');

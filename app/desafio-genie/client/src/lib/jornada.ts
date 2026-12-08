@@ -106,8 +106,10 @@ function gravar(k: string, v: unknown) {
   try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: no memory, the app still works */ }
 }
 
-export const jaViu = (email: string, tour: string) => Boolean(ler<boolean>(chave(email, `tour:${tour}`)));
-export const marcarVisto = (email: string, tour: string) => gravar(chave(email, `tour:${tour}`), true);
+// Without browser storage (private mode, blocked) a closed tour would open again on the next render: remember in memory too.
+const vistosNaSessao = new Set<string>();
+export const jaViu = (email: string, tour: string) => vistosNaSessao.has(chave(email, `tour:${tour}`)) || Boolean(ler<boolean>(chave(email, `tour:${tour}`)));
+export const marcarVisto = (email: string, tour: string) => { vistosNaSessao.add(chave(email, `tour:${tour}`)); gravar(chave(email, `tour:${tour}`), true); };
 
 interface Retrato { pontos: number; posicao: number | null; abertas: string[] }
 /** Simulated dates keep their own snapshot so an ambassador testing does not change the real one. */
@@ -120,7 +122,7 @@ export interface Novidade { chave: string; vars: Record<string, string | number>
 export function novidades(me: Me): Novidade[] {
   const p = me.participante;
   const antes = ler<Retrato>(chaveRetrato(me.email));
-  if (!antes || !p?.registrado) return [];
+  if (!antes || !Array.isArray(antes.abertas) || !p?.registrado) return [];
   const out: Novidade[] = [];
   const novas = me.missoes.filter((m) => m.estado === 'aberta' && !antes.abertas.includes(m.codigo));
   const primeira = novas[0];

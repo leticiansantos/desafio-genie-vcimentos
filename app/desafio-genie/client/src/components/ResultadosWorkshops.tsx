@@ -7,6 +7,7 @@ import { getJson, post } from '../api';
 import { localeAtual, useIdioma } from '../i18n';
 import { useMe } from '../lib/me';
 import { CadastroCaso, UsoConsciente } from './SeusCasos';
+import { LoadError } from './ui';
 
 const CasoSchema = z.object({
   id: z.string(), workshop: z.string(), area: z.string(), titulo: z.string(), problema: z.string(), proposta: z.string(), proximoPasso: z.string(),
@@ -114,14 +115,20 @@ function InteresseDialog({ aberto, onFechar }: { aberto: boolean; onFechar: () =
   const { t } = useIdioma();
   const { me } = useMe();
   const [area, setArea] = useState(me?.participante?.area ?? ''); const [caso, setCaso] = useState(''); const [dados, setDados] = useState(''); const [periodo, setPeriodo] = useState('');
-  const [erro, setErro] = useState<string | null>(null); const [ok, setOk] = useState(false);
-  const enviar = async () => { const r = await post('/api/dados/interesse', { area, caso, dados, periodo }); if (r.ok) setOk(true); else setErro(r.error ?? t('jornada.interesse.erro')); };
+  const [erro, setErro] = useState<string | null>(null); const [ok, setOk] = useState(false); const [enviando, setEnviando] = useState(false);
+  const enviar = async () => {
+    if (enviando) return;
+    setEnviando(true); setErro(null);
+    const r = await post('/api/dados/interesse', { area, caso, dados, periodo });
+    setEnviando(false);
+    if (r.ok) setOk(true); else setErro(r.error || t('jornada.interesse.erro'));
+  };
   const per = ['p1', 'p2', 'p3', 'p4'].map((k) => t(`jornada.interesse.${k}`));
   return (
     <Dialog open={aberto} onOpenChange={(o) => { if (!o) { onFechar(); setOk(false); } }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{t('jornada.interesse.titulo')}</DialogTitle><DialogDescription>{t('jornada.interesse.texto')}</DialogDescription></DialogHeader>
-        {ok ? <div className="flex flex-col items-center gap-3 py-6 text-center"><Rocket className="size-10 text-[var(--brand)]" /><p className="font-medium">{t('jornada.interesse.obrigado')}</p><Button onClick={onFechar}>OK</Button></div> : (
+        {ok ? <div className="flex flex-col items-center gap-3 py-6 text-center"><Rocket className="size-10 text-[var(--brand)]" /><p className="font-medium">{t('jornada.interesse.obrigado')}</p><Button onClick={() => { onFechar(); setOk(false); }}>OK</Button></div> : (
           <div className="space-y-3 text-sm">
             <div className="space-y-1"><label htmlFor="interesse-area" className="text-xs font-medium text-muted-foreground">{t('jornada.interesse.area')}</label><Input id="interesse-area" value={area} maxLength={80} onChange={(e) => setArea(e.target.value)} /></div>
             <div className="space-y-1"><label htmlFor="interesse-caso" className="text-xs font-medium text-muted-foreground">{t('jornada.interesse.caso')}</label><Textarea id="interesse-caso" rows={3} value={caso} maxLength={600} onChange={(e) => setCaso(e.target.value)} /></div>
@@ -130,7 +137,7 @@ function InteresseDialog({ aberto, onFechar }: { aberto: boolean; onFechar: () =
               <div className="flex flex-wrap gap-1.5">{per.map((p) => <Button key={p} size="sm" variant={periodo === p ? 'default' : 'outline'} onClick={() => setPeriodo(p)}>{p}</Button>)}</div></div>
             {erro && <Alert variant="destructive"><AlertDescription>{erro}</AlertDescription></Alert>}
             {(area.trim().length < 2 || caso.trim().length < 5) && <p role="status" className="text-xs text-muted-foreground">{t('jornada.interesse.falta')}</p>}
-            <Button disabled={area.trim().length < 2 || caso.trim().length < 5} onClick={() => void enviar()}>{t('jornada.interesse.enviar')}</Button>
+            <Button disabled={enviando || area.trim().length < 2 || caso.trim().length < 5} onClick={() => void enviar()}>{t('jornada.interesse.enviar')}</Button>
           </div>
         )}
       </DialogContent>
@@ -202,7 +209,7 @@ export function ResultadosWorkshops({ ativa, onPerguntar }: { ativa: boolean; on
   useEffect(() => { if (ativa) carregar(); }, [ativa, carregar, idioma]);
   const wsMap = useMemo(() => new Map((d?.workshops ?? []).map((w) => [w.id, w])), [d]);
   const resMap = useMemo(() => new Map((res?.workshops ?? []).map((w) => [w.id, w])), [res]);
-  if (erro) return <Alert variant="destructive"><AlertDescription>{t('dados.erro', { error: erro })}</AlertDescription></Alert>;
+  if (erro && !d) return <LoadError what={t('dados.erro', { error: erro })} onRetry={carregar} />;
   if (!d) return <Skeleton className="h-96 w-full" />;
   const respondidas = new Set(d.respondidas);
   const pessoas = d.resumo?.pessoas ?? d.workshops.reduce((n, w) => n + (w.participantes ?? 0), 0);
@@ -291,7 +298,7 @@ export function ResultadosWorkshops({ ativa, onPerguntar }: { ativa: boolean; on
         </div>
       </div>
       {banner && <Alert className="border-[var(--brand)]/40"><AlertDescription>{t('jornada.vitrine.contarBanner')}</AlertDescription></Alert>}
-      {cadastro && <CadastroCaso base={cadastro === 'novo' ? null : { ...cadastro, origem: 'sugerido' }} onCancelar={() => setCadastro(null)} onFeito={() => { setCadastro(null); carregar(); }} />}
+      {cadastro && <CadastroCaso key={cadastro === 'novo' ? 'novo' : cadastro.id} base={cadastro === 'novo' ? null : { ...cadastro, origem: 'sugerido' }} onCancelar={() => setCadastro(null)} onFeito={() => { setCadastro(null); carregar(); }} />}
 
       {/* Cases */}
       {lista.length === 0 ? <p className="text-sm text-muted-foreground">{t('jornada.vitrine.semCasos')}</p> : (

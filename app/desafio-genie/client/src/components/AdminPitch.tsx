@@ -7,6 +7,7 @@ import {
 import { Ban, Download, Eye } from 'lucide-react';
 import { getJson, PitchSchema, post } from '../api';
 import { useMe } from '../lib/me';
+import { celCsv } from '../../../shared/csv';
 import { LoadError, PersonMark } from './ui';
 
 const ResumoSchema = z.object({ caso: z.string().default(''), area: z.string().default(''), problema: z.string().default(''), resultado: z.string().default(''),
@@ -17,7 +18,6 @@ const MATURIDADE: Record<string, string> = { ideia: 'Ideia', prototipo: 'Protót
 const OPORTUNIDADE: Record<string, string> = { treinamento: 'Treinamento', projeto: 'Projeto', divulgar: 'Caso para divulgar' };
 const OPORTUNIDADE_TITULO: Record<string, string> = { treinamento: 'Treinamentos pedidos nos pitches', projeto: 'Projetos pedidos nos pitches', divulgar: 'Casos para divulgar' };
 type Item = z.infer<typeof ListaSchema>[number];
-const csvCel = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 const nomeCriterio: Record<string, string> = { dor: 'Dor do negócio', caso: 'Caso de uso com o Genie', resultado: 'Resultados alcançados', exemplo: 'Demonstração no Genie One', clareza: 'Clareza e próximo passo' };
 const faixa = (n: number) => (n >= 80 ? 'text-[var(--ok)]' : n >= 60 ? 'text-[var(--warn)]' : 'text-[var(--bad)]');
 
@@ -75,7 +75,7 @@ export function AdminPitch() {
   const baixar = () => {
     const linhas = [['posicao', 'nome', 'email', 'area', 'nota', 'caso', 'data'], ...ranking.map((p, i) => [i + 1, p.nome, p.email, p.area, p.nota ?? '', p.caso, p.iniciadoEm.slice(0, 10)])];
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map((l) => l.map(csvCel).join(';')).join('\n')], { type: 'text/csv' }));
+    a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map((l) => l.map(celCsv).join(';')).join('\n')], { type: 'text/csv' }));
     a.download = 'ranking-pitch.csv'; a.click();
   };
 

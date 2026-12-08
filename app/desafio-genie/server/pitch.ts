@@ -3,7 +3,7 @@ import { celCsv } from '../shared/csv';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Application, Request, Response } from 'express';
-import { chat, descreverTela, despertarStt, despertarVoz, sintetizar, temModelo, transcrever } from './modelos';
+import { chat, descreverTela, despertarStt, despertarVoz, FilaCheia, sintetizar, temModelo, transcrever } from './modelos';
 import { idiomaDe, type Idioma } from './textos';
 import { MODO_TESTE } from './jornada';
 
@@ -119,7 +119,29 @@ export const PITCH_DDL = (S: string) => [
   `ALTER TABLE ${S}.pitch ADD COLUMN IF NOT EXISTS avaliando_em TIMESTAMPTZ`,
   `CREATE TABLE IF NOT EXISTS ${S}.pitch_trecho (pitch_id BIGINT NOT NULL, ordem INT NOT NULL, texto TEXT NOT NULL, segundos REAL NOT NULL,
      PRIMARY KEY (pitch_id, ordem))`,
+  // A chunk whose transcription failed is stored empty with this flag, so /fim can tell a failure from silence.
+  `ALTER TABLE ${S}.pitch_trecho ADD COLUMN IF NOT EXISTS falhou BOOLEAN NOT NULL DEFAULT FALSE`,
 ];
+
+/** Chunk number: the client cuts one every 60 s from 0, plus a last partial one when the pitch ends at DURACAO_MAX. */
+export const ordemValida = (o: number): boolean => Number.isInteger(o) && o >= 0 && o <= Math.ceil(DURACAO_MAX / 60);
+
+/**
+ * Seconds of audio in a chunk, or null when it is not the WAV the client records (16 kHz mono 16-bit: 32000 bytes/s).
+ * The duration comes from the audio itself, never from the browser, and the byte rate in the header is not trusted.
+ */
+export function wavValido(audio: Buffer): number | null {
+  if (audio.length < 1000 || audio.subarray(0, 4).toString() !== 'RIFF' || audio.subarray(8, 12).toString() !== 'WAVE') return null;
+  if (audio.readUInt32LE(28) !== 32000) return null;
+  const segundos = Math.min(90, (audio.length - 44) / 32000);
+  return segundos > 0 ? segundos : null;
+}
+
+/** Status of a pitch with (almost) no transcript: silence is final, but a transcript short because a chunk failed is retryable. */
+export function statusSemTexto(palavras: number, algumFalhou: boolean): 'sem_fala' | 'erro' | null {
+  if (palavras >= 15) return null;
+  return algumFalhou ? 'erro' : 'sem_fala';
+}
 
 /** Weighted score from the criteria, with the hard caps applied again on the server (the model may forget them). */
 export function notaFinal(criterios: { id: string; nota: number }[], segundosFala: number, telas: number): number {
@@ -279,21 +301,25 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const p = await dono(req, res); if (!p) return;
     if (p.status !== 'em_andamento') { res.status(400).json({ error: 'Pitch já encerrado' }); return; }
     const ordem = Number(req.query.ordem);
-    if (!Number.isInteger(ordem) || ordem < 0 || ordem > 10) { res.status(400).json({ error: 'Trecho inválido' }); return; }
+    if (!ordemValida(ordem)) { res.status(400).json({ error: 'Trecho inválido' }); return; }
     if (Number(req.header('content-length') ?? 0) > TRECHO_MAX_BYTES) { res.status(413).json({ error: 'Trecho de áudio grande demais' }); return; }
     let audio: Buffer;
     try { audio = await corpoBruto(req, TRECHO_MAX_BYTES); } catch { res.status(413).json({ error: 'Trecho de áudio grande demais' }); return; }
-    if (audio.length < 1000 || audio.subarray(0, 4).toString() !== 'RIFF' || audio.subarray(8, 12).toString() !== 'WAVE') { res.status(400).json({ error: 'Áudio inválido' }); return; }
-    // The duration comes from the audio itself (bytes per second in the WAV header), never from the browser.
-    const bytesPorSegundo = audio.readUInt32LE(28);
-    const segundos = bytesPorSegundo > 0 ? Math.min(90, (audio.length - 44) / bytesPorSegundo) : 0;
-    if (!(segundos > 0)) { res.status(400).json({ error: 'Áudio inválido' }); return; }
-    const texto = await transcrever(audio, idiomaPitch(p.idioma)); // the audio is not kept anywhere
+    const segundos = wavValido(audio);
+    if (segundos === null) { res.status(400).json({ error: 'Áudio inválido' }); return; }
+    let texto = ''; let falha: unknown = null;
+    try { texto = await transcrever(audio, idiomaPitch(p.idioma)); } catch (e) { falha = e; console.error('[pitch] transcrição', (e as Error).message); } // the audio is not kept anywhere
     // Only while the pitch is still open: a chunk that arrives after the end is ignored.
-    const ok = await q(`INSERT INTO ${S}.pitch_trecho (pitch_id, ordem, texto, segundos)
-      SELECT $1, $2, $3, $4 WHERE EXISTS (SELECT 1 FROM ${S}.pitch WHERE id = $1 AND status = 'em_andamento')
-      ON CONFLICT (pitch_id, ordem) DO UPDATE SET texto = EXCLUDED.texto, segundos = EXCLUDED.segundos RETURNING ordem`, [p.id, ordem, texto, segundos]);
+    // A failed chunk is stored empty and flagged, so /fim does not mistake it for silence; a retry of the same ordem clears the flag.
+    const ok = await q(`INSERT INTO ${S}.pitch_trecho (pitch_id, ordem, texto, segundos, falhou)
+      SELECT $1, $2, $3, $4, $5 WHERE EXISTS (SELECT 1 FROM ${S}.pitch WHERE id = $1 AND status = 'em_andamento')
+      ON CONFLICT (pitch_id, ordem) DO UPDATE SET texto = EXCLUDED.texto, segundos = EXCLUDED.segundos, falhou = EXCLUDED.falhou RETURNING ordem`, [p.id, ordem, texto, segundos, falha !== null]);
     if (!ok.rows.length) { res.status(409).json({ error: 'Pitch já encerrado' }); return; }
+    if (falha !== null) {
+      if (falha instanceof FilaCheia) res.status(503).json({ error: 'A banca está ocupada agora. Tente de novo em instantes.' });
+      else res.status(502).json({ error: 'Não consegui transcrever este trecho agora. Tente de novo em instantes.' });
+      return;
+    }
     res.json({ ok: true, texto });
   }));
 
@@ -303,7 +329,8 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     if (!b.success || p.status !== 'em_andamento') { res.status(400).json({ error: 'Imagem inválida' }); return; }
     const telas = z.array(z.string()).catch([]).parse(p.telas);
     if (telas.length >= TELAS_MAX) { res.json({ ok: true, ignorada: true }); return; }
-    const descricao = await descreverTela(b.data.imagem); // the image is dropped here
+    const descricao = (await descreverTela(b.data.imagem)).trim(); // the image is dropped here
+    if (!descricao) { res.status(502).json({ error: 'Não consegui ler esta tela agora. Tente de novo.' }); return; }
     await q(`UPDATE ${S}.pitch SET telas = telas || $2::jsonb WHERE id = $1`, [p.id, JSON.stringify([descricao])]);
     res.json({ ok: true });
   }));
@@ -315,11 +342,17 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const tomado = await q(`UPDATE ${S}.pitch SET status = 'avaliando', avaliando_em = NOW() WHERE id = $1 AND (status IN ('em_andamento', 'erro')
       OR (status = 'avaliando' AND (avaliando_em IS NULL OR avaliando_em < NOW() - INTERVAL '5 minutes'))) RETURNING id`, [p.id]);
     if (!tomado.rows.length) { res.status(400).json({ error: 'Pitch já encerrado' }); return; }
-    const trechos = (await q(`SELECT texto, segundos FROM ${S}.pitch_trecho WHERE pitch_id = $1 ORDER BY ordem`, [p.id])).rows;
+    const trechos = (await q(`SELECT texto, segundos, falhou FROM ${S}.pitch_trecho WHERE pitch_id = $1 ORDER BY ordem`, [p.id])).rows;
     const transcricao = trechos.map((t) => s(t.texto)).filter(Boolean).join(' ').trim();
-    const segundos = trechos.reduce((a, t) => a + (s(t.texto).trim() ? n(t.segundos) : 0), 0);
+    const segundos = Math.min(DURACAO_MAX, trechos.reduce((a, t) => a + (s(t.texto).trim() ? n(t.segundos) : 0), 0));
     const total = Math.min(DURACAO_MAX, Math.round(trechos.reduce((a, t) => a + n(t.segundos), 0)));
-    if (transcricao.split(/\s+/).length < 15) {
+    const semTexto = statusSemTexto(transcricao.split(/\s+/).length, trechos.some((t) => t.falhou === true));
+    if (semTexto === 'erro') {
+      // A chunk failed to transcribe: not silence. 'erro' is retryable by /fim (the person can also start a new attempt).
+      await q(`UPDATE ${S}.pitch SET status = 'erro', concluido_em = NOW(), duracao_s = $2, transcricao = $3 WHERE id = $1`, [p.id, total, transcricao]);
+      res.status(502).json({ error: 'Não consegui transcrever parte da sua fala agora. Tente de novo em instantes.' }); return;
+    }
+    if (semTexto === 'sem_fala') {
       await q(`UPDATE ${S}.pitch SET status = 'sem_fala', concluido_em = NOW(), duracao_s = $2, transcricao = $3 WHERE id = $1`, [p.id, total, transcricao]);
       res.json({ ok: true, status: 'sem_fala' }); return;
     }

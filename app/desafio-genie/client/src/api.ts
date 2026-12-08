@@ -113,10 +113,14 @@ export function hojeParam(): string {
 }
 
 export async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
-  const r = await fetch(url, { headers: { Accept: 'application/json', 'X-Idioma': idiomaAtual() } });
+  let r: Response;
+  try { r = await fetch(url, { headers: { Accept: 'application/json', 'X-Idioma': idiomaAtual() } }); }
+  catch { throw new Error(ERRO_REDE); }
   const j: unknown = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(RespSchema.safeParse(j).data?.error ?? r.statusText);
-  return schema.parse(j);
+  if (!r.ok) throw new Error(RespSchema.safeParse(j).data?.error || `HTTP ${r.status}`);
+  const p = schema.safeParse(j);
+  if (!p.success) throw new Error('Resposta inesperada do servidor');
+  return p.data;
 }
 
 const RespSchema = z.object({ error: z.string().optional(), correta: z.boolean().optional(), registrouAgora: z.boolean().optional() });
@@ -130,7 +134,7 @@ export async function post(url: string, body: unknown, method: 'POST' | 'DELETE'
   catch { return { ok: false, error: ERRO_REDE }; }
   const j: unknown = await r.json().catch(() => ({}));
   const d = RespSchema.safeParse(j).data ?? {};
-  if (!r.ok) return { ok: false, error: d.error ?? r.statusText };
+  if (!r.ok) return { ok: false, error: d.error || `HTTP ${r.status}` };
   return { ...d, ok: true };
 }
 
@@ -140,7 +144,7 @@ export async function postJson<T>(url: string, body: unknown, schema: z.ZodType<
   try { r = await fetch(url + hojeParam(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaAtual() }, body: JSON.stringify(body) }); }
   catch { return { ok: false, error: ERRO_REDE }; }
   const j: unknown = await r.json().catch(() => ({}));
-  if (!r.ok) return { ok: false, error: RespSchema.safeParse(j).data?.error ?? r.statusText };
+  if (!r.ok) return { ok: false, error: RespSchema.safeParse(j).data?.error || `HTTP ${r.status}` };
   const p = schema.safeParse(j);
   return p.success ? { ok: true, data: p.data } : { ok: false, error: 'Resposta inesperada do servidor' };
 }

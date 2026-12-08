@@ -61,27 +61,31 @@ export function detectarCabecalho(linhas: (string | null)[][]): { linha: number;
 const ascii = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '');
 /** Column names Delta accepts and Genie reads well: snake_case ASCII, unique, never empty or starting with a digit. */
 export function nomesColunas(cab: (string | null)[]): string[] {
-  const usados = new Map<string, number>();
+  const usados = new Set<string>();
   return cab.map((c, i) => {
     let n = ascii(String(c ?? '')).toLowerCase().replace(/%/g, ' pct ').replace(/r\$/g, ' brl ').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
     if (!n || /^_c\d+$/.test(String(c ?? ''))) n = `coluna_${i + 1}`;
     if (/^\d/.test(n)) n = `c_${n}`;
-    const k = usados.get(n) ?? 0; usados.set(n, k + 1);
-    return k ? `${n}_${k + 1}` : n;
+    // Suffix until the name is free, so ['a', 'a', 'a_2'] never repeats a_2.
+    let u = n; for (let k = 2; usados.has(u); k++) u = `${n}_${k}`;
+    usados.add(u);
+    return u;
   });
 }
 
 const NUM_BR = /^-?\s*(R\$\s*)?\d{1,3}(\.\d{3})+(,\d+)?\s*%?$|^-?\s*(R\$\s*)?\d+,\d+\s*%?$/i;
 const NUM_QUALQUER = /^-?\s*(R\$\s*)?[\d.,]+\s*%?$/i;
+const NUM_US = /^-?\d{1,3}(,\d{3})+\.\d+$/;
 const DATA_BR = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 /** Brazilian numbers (1.234,56 / R$ 10,5 / 12,5%) and dates (31/12/2026) of a column, only when the whole column follows the pattern. */
-export function normalizarColuna(valores: string[]): string[] {
+export function normalizarColuna(valores: string[], numerosBR = true): string[] {
   const cheios = valores.filter((v) => !vazio(v)).map((v) => v.trim());
   if (cheios.length === 0) return valores;
   if (cheios.every((v) => DATA_BR.test(v))) {
     return valores.map((v) => { const m = DATA_BR.exec(v.trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v; });
   }
-  if (cheios.some((v) => NUM_BR.test(v)) && cheios.every((v) => NUM_QUALQUER.test(v))) {
+  // numerosBR false: values from numeric cells (dot decimals); a column with an unambiguous US number ("1,234.56") is not pt-BR either.
+  if (numerosBR && !cheios.some((v) => NUM_US.test(v)) && cheios.some((v) => NUM_BR.test(v)) && cheios.every((v) => NUM_QUALQUER.test(v))) {
     return valores.map((v) => (vazio(v) ? '' : v.replace(/R\$|%|\s/gi, '').replace(/\./g, '').replace(',', '.')));
   }
   return valores;
@@ -92,7 +96,7 @@ const csvCel = (v: string) => `"${v.replace(/"/g, '""')}"`;
  * Any CSV/TXT/TSV as a clean CSV for read_files: UTF-8, comma separator, the real header row, clean column names, no empty
  * rows or columns, Brazilian numbers and dates converted. Returns the CSV and the column names.
  */
-export function normalizarCsv(buf: Uint8Array): { csv: string; colunas: string[]; linhas: number } {
+export function normalizarCsv(buf: Uint8Array, opcoes: { numerosBR?: boolean } = {}): { csv: string; colunas: string[]; linhas: number } {
   const texto = decodificar(buf);
   const todas = lerCsv(texto, detectarSeparador(texto));
   const { linha, largura } = detectarCabecalho(todas);
@@ -100,7 +104,7 @@ export function normalizarCsv(buf: Uint8Array): { csv: string; colunas: string[]
   const corpo = todas.slice(linha + 1).map((r) => Array.from({ length: largura }, (_, i) => (r[i] ?? '').trim())).filter((r) => r.some((c) => c !== ''));
   const usadas = colunas.map((_, i) => corpo.some((r) => r[i] !== '') || !colunas[i].startsWith('coluna_'));
   const cols = colunas.filter((_, i) => usadas[i]);
-  const porColuna = colunas.map((_, i) => normalizarColuna(corpo.map((r) => r[i])));
+  const porColuna = colunas.map((_, i) => normalizarColuna(corpo.map((r) => r[i]), opcoes.numerosBR ?? true));
   const linhas = corpo.map((_, j) => colunas.map((__, i) => porColuna[i][j]).filter((__, i) => usadas[i]));
   return { csv: [cols.map(csvCel).join(','), ...linhas.map((r) => r.map(csvCel).join(','))].join('\n') + '\n', colunas: cols, linhas: linhas.length };
 }

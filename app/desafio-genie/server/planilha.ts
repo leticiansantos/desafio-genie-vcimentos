@@ -18,6 +18,8 @@ const FORMATOS: Record<string, string> = { csv: 'csv', txt: 'csv', tsv: 'csv', x
 const OUTROS: Record<string, string> = { ods: 'LibreOffice', numbers: 'Numbers', gsheet: 'Google Sheets', xlsb: 'Excel binário' };
 const MAX_ABAS = 5;
 const MAX_TABELAS = 10;
+/** Clean CSV of one table block of a workbook: numeric cells come as Brazilian decimals (numeroCelula), so the pt-BR rules apply to all. */
+export const normalizarBloco = (csv: string) => normalizarCsv(new TextEncoder().encode(csv));
 
 /** Reads a workbook in the app server (no extra library) and splits report-like sheets into table blocks. */
 export function lerExcel(buf: Buffer): { blocos: { aba: string; titulo: string | null; csv: string }[]; abasSemCalculo: string[] } {
@@ -63,6 +65,10 @@ export function separador(primeiraLinha: string): string {
 }
 const valido = (fq: string) => /^[\w-]+\.[\w-]+$/.test(fq);
 const cite = (fq: string) => fq.split('.').map((p) => `\`${p.replace(/`/g, '')}\``).join('.');
+/** A column name as one identifier: names such as "Qtd." keep their dots (cite would split them). */
+export const citeCol = (c: string) => '`' + c.replace(/`/g, '``') + '`';
+/** Own keys only: "constructor" or "toString" are not formats. */
+export const doMapa = (m: Record<string, string>, k: string): string | undefined => (Object.prototype.hasOwnProperty.call(m, k) ? m[k] : undefined);
 
 interface Ctx {
   q: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
@@ -85,10 +91,10 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
   /** Rows of one file of the person (old rows kept "file · sheet" in arquivo). */
   const linhasDoArquivo = async (email: string, arquivo: string) => (await q(`SELECT id, tabela FROM ${S}.planilha WHERE email = $1 AND (arquivo = $2 OR (parte IS NULL AND arquivo LIKE $3))`,
     [email, arquivo, `${arquivo.replace(/[\\%_]/g, (m) => `\\${m}`)} · %`])).rows.map((r) => ({ id: String(r.id), tabela: String(r.tabela) }));
-  /** Drops a table of the person, with her login, only inside the spreadsheet schema of her area. */
-  const apagarTabela = async (tok: string, fq: string, schema: string) => {
-    if (!fq.toLowerCase().startsWith(`${schema.toLowerCase()}.`) || fq.split('.').length !== 3) return;
-    await sqlPessoa(tok, `DROP TABLE IF EXISTS ${cite(fq)}`, []).catch((e: unknown) => { console.error('[planilha] drop', fq, (e as Error).message); });
+  /** Drops a table of the person, with her login, only inside the spreadsheet schema of her area. False when it was not dropped. */
+  const apagarTabela = async (tok: string, fq: string, schema: string): Promise<boolean> => {
+    if (!fq.toLowerCase().startsWith(`${schema.toLowerCase()}.`) || fq.split('.').length !== 3) return false;
+    try { await sqlPessoa(tok, `DROP TABLE IF EXISTS ${cite(fq)}`, []); return true; } catch (e) { console.error('[planilha] drop', fq, (e as Error).message); return false; }
   };
 
   // Delete a spreadsheet: its tables (the person owns them), its files in the private volume and the app rows.
@@ -103,7 +109,11 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
     const tok = tokenDe(req);
     const linhas = await linhasDoArquivo(email, arquivo);
     if (!linhas.length) { res.json({ ok: true, tabelas: 0 }); return; }
-    for (const r of linhas) await apagarTabela(tok, r.tabela, a.schemaPlanilhas);
+    const apagadas: typeof linhas = [];
+    for (const r of linhas) if (await apagarTabela(tok, r.tabela, a.schemaPlanilhas)) apagadas.push(r);
+    // Only the rows of tables that are really gone are removed, so a failed drop can be retried.
+    if (apagadas.length) await q(`DELETE FROM ${S}.planilha WHERE id = ANY($1::bigint[])`, [apagadas.map((r) => r.id)]);
+    if (apagadas.length < linhas.length) throw new ErroDados(502, 'Não consegui apagar todas as tabelas. Tente de novo em instantes.');
     // Files of this spreadsheet in u_<person>: the upload (<base>.<ext>) and the clean CSVs (<base>.<...>.csv).
     const [cat, sch] = a.schemaPlanilhas.split('.');
     const dir = `/Volumes/${cat}/${sch}/${volumeDe(email)}`;
@@ -112,7 +122,6 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
     const l = await pedir(`/api/2.0/fs/directories${dir}`).catch(() => null);
     const itens = l && l.ok ? (((await l.json().catch(() => ({}))) as { contents?: { name?: string; is_directory?: boolean }[] }).contents ?? []) : [];
     for (const f of itens) if (!f.is_directory && f.name && f.name.startsWith(`${base}.`)) await pedir(`/api/2.0/fs/files${dir}/${encodeURIComponent(f.name)}`, { method: 'DELETE' }).catch(() => null);
-    await q(`DELETE FROM ${S}.planilha WHERE id = ANY($1::bigint[])`, [linhas.map((r) => r.id)]);
     res.json({ ok: true, tabelas: linhas.length });
   }));
 
@@ -120,8 +129,8 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
     if (!AREAS) throw new ErroDados(404, 'A jornada Seus dados não está ativa neste app.');
     const arquivo = (typeof req.query.nome === 'string' ? req.query.nome : '').trim().slice(0, 120);
     const ext = arquivo.split('.').pop()?.toLowerCase() ?? '';
-    const formato = FORMATOS[ext];
-    if (!formato) throw new ErroDados(400, OUTROS[ext] ? `Arquivos do ${OUTROS[ext]} não abrem direto: salve como Excel (.xlsx) ou CSV e envie de novo.` : 'Envie uma planilha Excel (.xlsx, .xls, .xlsm) ou um arquivo de texto (.csv, .tsv, .txt).');
+    const formato = doMapa(FORMATOS, ext);
+    if (!formato) throw new ErroDados(400, doMapa(OUTROS, ext) ? `Arquivos do ${doMapa(OUTROS, ext)} não abrem direto: salve como Excel (.xlsx) ou CSV e envie de novo.` : 'Envie uma planilha Excel (.xlsx, .xls, .xlsm) ou um arquivo de texto (.csv, .tsv, .txt).');
     const corpo = req.body as Buffer;
     if (!Buffer.isBuffer(corpo) || corpo.length === 0) throw new ErroDados(400, 'O arquivo está vazio.');
     const email = userOf(req);
@@ -165,73 +174,83 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
       const orig = desc.map((r) => String(r[0])).filter((c) => c !== '_rescued_data');
       if (!orig.length) throw new ErroDados(400, 'A planilha não tem colunas.');
       const limpos = nomesColunas(orig);
-      const sel = orig.map((c, i) => `${cite(c)} AS ${cite(limpos[i])}`).join(', ');
-      const algum = `coalesce(${orig.map((c) => `cast(${cite(c)} AS STRING)`).join(', ')}) IS NOT NULL`;
+      const sel = orig.map((c, i) => `${citeCol(c)} AS ${citeCol(limpos[i])}`).join(', ');
+      const algum = `coalesce(${orig.map((c) => `cast(${citeCol(c)} AS STRING)`).join(', ')}) IS NOT NULL`;
       await sqlPessoa(tok, `CREATE OR REPLACE TABLE ${cite(fq)} COMMENT ${lit(comentario(aba))} AS SELECT ${sel} FROM ${fonte} WHERE ${algum}`, []).catch(erroSql);
       const [[linhas]] = await sqlPessoa(tok, `SELECT COUNT(*) FROM ${cite(fq)}`, []);
       return { tabela: fq, linhas: Number(linhas ?? 0), colunas: limpos, aba: aba ?? null };
     };
     const criadas: { tabela: string; linhas: number; colunas: string[]; aba: string | null }[] = [];
-    if (formato === 'csv') {
-      // Any CSV/TXT/TSV is normalized here (encoding, separator, header row, Brazilian numbers and dates) before the lake.
-      const n = normalizarCsv(new Uint8Array(corpo));
-      if (!n.colunas.length || n.linhas === 0) throw new ErroDados(400, 'Não encontrei linhas com dados na planilha.');
-      const limpo = caminho.replace(/\.[^.]+$/, '.limpo.csv');
-      const up2 = await pedir(`/api/2.0/fs/files${limpo}?overwrite=true`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: new TextEncoder().encode(n.csv) });
-      if (!up2.ok) throw new ErroDados(502, `Não foi possível gravar o arquivo (${up2.status}).`);
-      criadas.push(await criar(`${cat}.${sch}.${tabela}`, `read_files(${lit(limpo)}, format => 'csv', header => true, inferSchema => true, sep => ',', multiLine => true)`));
-    } else if (ext !== 'xls') {
-      // .xlsx/.xlsm read here: saved values (macros do not run), merged cells, several tables per sheet (report layouts).
-      let lido: ReturnType<typeof lerExcel>;
-      try { lido = lerExcel(corpo); } catch (e) {
-        const m = (e as Error).message;
-        throw new ErroDados(400, /password|encrypt|CFB/i.test(m) ? 'A planilha está protegida por senha. Tire a senha no Excel e envie de novo.'
-          : /too large|maxOutputLength|larger than|BUFFER_TOO_LARGE/i.test(m) ? 'A planilha é grande demais para abrir aqui (mais de 2 milhões de células). Deixe só as abas e as linhas que você vai usar, salve e envie de novo.'
-          : `Não consegui abrir a planilha. Abra no Excel, salve como .xlsx e envie de novo.\nDetalhe: ${m.slice(0, 200)}`);
-      }
-      if (lido.abasSemCalculo.length) {
-        throw new ErroDados(400, `Esta planilha tem fórmulas que ainda não foram calculadas (abas: ${lido.abasSemCalculo.slice(0, 5).join(', ')}). Abra no Excel, salve (Ctrl+S) e envie de novo: o Excel grava os resultados das fórmulas.\nDetalhe: o arquivo foi gerado por um programa e nunca foi salvo no Excel, então as células de fórmula não têm valor gravado.`);
-      }
-      if (!lido.blocos.length) throw new ErroDados(400, 'Não encontrei nenhuma tabela na planilha. Confira se há um cabeçalho e pelo menos 2 linhas com valores.');
-      const nomesUsados = new Set<string>();
-      for (const [i, b] of lido.blocos.slice(0, MAX_TABELAS).entries()) {
-        const n = normalizarCsv(new TextEncoder().encode(b.csv));
-        if (!n.colunas.length || n.linhas === 0) continue;
-        const sufixo = lido.blocos.length > 1 ? nomeBloco(b.titulo ?? b.aba) : '';
-        let nome = sufixo ? `${tabela}_${sufixo}`.slice(0, 90) : tabela;
-        if (nomesUsados.has(nome)) nome = `${nome}_${i + 1}`;
-        nomesUsados.add(nome);
-        const arq = caminho.replace(/\.[^.]+$/, `.${ident(nome, 60)}.csv`);
-        const up2 = await pedir(`/api/2.0/fs/files${arq}?overwrite=true`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: new TextEncoder().encode(n.csv) });
+    const registrar = (lista: typeof criadas) => lista.reduce((p, c) => p.then(() => q(`INSERT INTO ${S}.planilha (email, area, arquivo, parte, tabela, linhas, colunas) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [email, a.nome, arquivo, c.aba, c.tabela, c.linhas, c.colunas.length]).then(() => undefined)), Promise.resolve());
+    // If block N fails, tables 1..N-1 already exist: they are registered before the error goes up, so none is left without a record.
+    try {
+      if (formato === 'csv') {
+        // Any CSV/TXT/TSV is normalized here (encoding, separator, header row, Brazilian numbers and dates) before the lake.
+        const n = normalizarCsv(new Uint8Array(corpo));
+        if (!n.colunas.length || n.linhas === 0) throw new ErroDados(400, 'Não encontrei linhas com dados na planilha.');
+        const limpo = caminho.replace(/\.[^.]+$/, '.limpo.csv');
+        const up2 = await pedir(`/api/2.0/fs/files${limpo}?overwrite=true`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: new TextEncoder().encode(n.csv) });
         if (!up2.ok) throw new ErroDados(502, `Não foi possível gravar o arquivo (${up2.status}).`);
-        const rotulo = lido.blocos.length > 1 ? [b.aba, b.titulo].filter(Boolean).join(' · ') : undefined;
-        criadas.push(await criar(`${cat}.${sch}.${nome}`, `read_files(${lit(arq)}, format => 'csv', header => true, inferSchema => true, sep => ',', multiLine => true)`, rotulo));
+        criadas.push(await criar(`${cat}.${sch}.${tabela}`, `read_files(${lit(limpo)}, format => 'csv', header => true, inferSchema => true, sep => ',', multiLine => true)`));
+      } else if (ext !== 'xls') {
+        // .xlsx/.xlsm read here: saved values (macros do not run), merged cells, several tables per sheet (report layouts).
+        let lido: ReturnType<typeof lerExcel>;
+        try { lido = lerExcel(corpo); } catch (e) {
+          const m = (e as Error).message;
+          throw new ErroDados(400, /password|encrypt|CFB/i.test(m) ? 'A planilha está protegida por senha. Tire a senha no Excel e envie de novo.'
+            : /too large|maxOutputLength|larger than|BUFFER_TOO_LARGE/i.test(m) ? 'A planilha é grande demais para abrir aqui (mais de 2 milhões de células). Deixe só as abas e as linhas que você vai usar, salve e envie de novo.'
+            : `Não consegui abrir a planilha. Abra no Excel, salve como .xlsx e envie de novo.\nDetalhe: ${m.slice(0, 200)}`);
+        }
+        if (lido.abasSemCalculo.length) {
+          throw new ErroDados(400, `Esta planilha tem fórmulas que ainda não foram calculadas (abas: ${lido.abasSemCalculo.slice(0, 5).join(', ')}). Abra no Excel, salve (Ctrl+S) e envie de novo: o Excel grava os resultados das fórmulas.\nDetalhe: o arquivo foi gerado por um programa e nunca foi salvo no Excel, então as células de fórmula não têm valor gravado.`);
+        }
+        if (!lido.blocos.length) throw new ErroDados(400, 'Não encontrei nenhuma tabela na planilha. Confira se há um cabeçalho e pelo menos 2 linhas com valores.');
+        const nomesUsados = new Set<string>();
+        for (const [i, b] of lido.blocos.slice(0, MAX_TABELAS).entries()) {
+          // Cells of an xlsx already hold plain numbers (dot decimals): the pt-BR number rule would corrupt them.
+          const n = normalizarBloco(b.csv);
+          if (!n.colunas.length || n.linhas === 0) continue;
+          const sufixo = lido.blocos.length > 1 ? nomeBloco(b.titulo ?? b.aba) : '';
+          let nome = sufixo ? `${tabela}_${sufixo}`.slice(0, 90) : tabela;
+          if (nomesUsados.has(nome)) nome = `${nome}_${i + 1}`;
+          nomesUsados.add(nome);
+          const arq = caminho.replace(/\.[^.]+$/, `.${ident(nome, 60)}.csv`);
+          const up2 = await pedir(`/api/2.0/fs/files${arq}?overwrite=true`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: new TextEncoder().encode(n.csv) });
+          if (!up2.ok) throw new ErroDados(502, `Não foi possível gravar o arquivo (${up2.status}).`);
+          const rotulo = lido.blocos.length > 1 ? [b.aba, b.titulo].filter(Boolean).join(' · ') : undefined;
+          criadas.push(await criar(`${cat}.${sch}.${nome}`, `read_files(${lit(arq)}, format => 'csv', header => true, inferSchema => true, sep => ',', multiLine => true)`, rotulo));
+        }
+        if (!criadas.length) throw new ErroDados(400, 'Não encontrei nenhuma tabela na planilha. Confira se há um cabeçalho e pelo menos 2 linhas com valores.');
+      } else {
+        // .xls (old format): read_files excel; every sheet with data (up to 5) becomes a table.
+        const abas = (await sqlPessoa(tok, `SELECT sheetName FROM read_files(${lit(caminho)}, format => 'excel', operation => 'listSheets')`, []).catch(erroSql)).map((r) => String(r[0]));
+        for (const aba of abas) {
+          if (criadas.length >= MAX_ABAS) break;
+          const q = `'${aba.replace(/'/g, "''")}'`;
+          const amostra = await sqlPessoa(tok, `SELECT * FROM read_files(${lit(caminho)}, format => 'excel', headerRows => 0, dataAddress => ${lit(q)}) LIMIT 30`, []).catch(() => [] as (string | null)[][]);
+          const semResgate = amostra.map((r) => r.slice(0, Math.max(0, r.length - 1)));
+          if (!semResgate.some((r) => r.some((c) => c !== null && String(c).trim() !== ''))) continue;
+          const { linha, largura } = detectarCabecalho(semResgate);
+          const intervalo = `${q}!A${linha + 1}:${letraColuna(largura)}1048576`;
+          const nome = abas.length > 1 ? `${tabela}_${ident(aba, 20)}`.slice(0, 80) : tabela;
+          criadas.push(await criar(`${cat}.${sch}.${nome}`, `read_files(${lit(caminho)}, format => 'excel', headerRows => 1, dataAddress => ${lit(intervalo)})`, abas.length > 1 ? aba : undefined));
+        }
+        if (!criadas.length) throw new ErroDados(400, 'Não encontrei dados em nenhuma aba da planilha.');
       }
-      if (!criadas.length) throw new ErroDados(400, 'Não encontrei nenhuma tabela na planilha. Confira se há um cabeçalho e pelo menos 2 linhas com valores.');
-    } else {
-      // .xls (old format): read_files excel; every sheet with data (up to 5) becomes a table.
-      const abas = (await sqlPessoa(tok, `SELECT sheetName FROM read_files(${lit(caminho)}, format => 'excel', operation => 'listSheets')`, []).catch(erroSql)).map((r) => String(r[0]));
-      for (const aba of abas) {
-        if (criadas.length >= MAX_ABAS) break;
-        const q = `'${aba.replace(/'/g, "''")}'`;
-        const amostra = await sqlPessoa(tok, `SELECT * FROM read_files(${lit(caminho)}, format => 'excel', headerRows => 0, dataAddress => ${lit(q)}) LIMIT 30`, []).catch(() => [] as (string | null)[][]);
-        const semResgate = amostra.map((r) => r.slice(0, Math.max(0, r.length - 1)));
-        if (!semResgate.some((r) => r.some((c) => c !== null && String(c).trim() !== ''))) continue;
-        const { linha, largura } = detectarCabecalho(semResgate);
-        const intervalo = `${q}!A${linha + 1}:${letraColuna(largura)}1048576`;
-        const nome = abas.length > 1 ? `${tabela}_${ident(aba, 20)}`.slice(0, 80) : tabela;
-        criadas.push(await criar(`${cat}.${sch}.${nome}`, `read_files(${lit(caminho)}, format => 'excel', headerRows => 1, dataAddress => ${lit(intervalo)})`, abas.length > 1 ? aba : undefined));
+    } catch (e) {
+      if (criadas.length) {
+        await q(`DELETE FROM ${S}.planilha WHERE email = $1 AND tabela = ANY($2::text[])`, [email, criadas.map((c) => c.tabela)]).then(() => registrar(criadas)).catch((e2: unknown) => { console.error('[planilha] register', (e2 as Error).message); });
       }
-      if (!criadas.length) throw new ErroDados(400, 'Não encontrei dados em nenhuma aba da planilha.');
+      throw e;
     }
     // Sending the same file again replaces it: tables of the previous version that were not created now are dropped.
     const antigas = await linhasDoArquivo(email, arquivo);
     const novas = new Set(criadas.map((c) => c.tabela));
-    for (const r of antigas) if (!novas.has(r.tabela)) await apagarTabela(tok, r.tabela, a.schemaPlanilhas);
-    await q(`DELETE FROM ${S}.planilha WHERE id = ANY($1::bigint[]) OR (email = $2 AND tabela = ANY($3::text[]))`, [antigas.map((r) => r.id), email, [...novas]]);
-    for (const c of criadas) {
-      await q(`INSERT INTO ${S}.planilha (email, area, arquivo, parte, tabela, linhas, colunas) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [email, a.nome, arquivo, c.aba, c.tabela, c.linhas, c.colunas.length]);
-    }
+    // A stale table that could not be dropped keeps its row, so it is still listed and can be deleted later.
+    const presas = new Set<string>();
+    for (const r of antigas) if (!novas.has(r.tabela) && !(await apagarTabela(tok, r.tabela, a.schemaPlanilhas))) presas.add(r.id);
+    await q(`DELETE FROM ${S}.planilha WHERE id = ANY($1::bigint[]) OR (email = $2 AND tabela = ANY($3::text[]))`, [antigas.filter((r) => !presas.has(r.id)).map((r) => r.id), email, [...novas]]);
+    await registrar(criadas);
     const p0 = criadas[0];
     const avisos = ext === 'xlsm' ? ['As macros não rodam aqui: usamos os valores que estavam salvos na planilha.'] : [];
     res.json({ ok: true, tabela: p0.tabela, linhas: p0.linhas, colunas: p0.colunas, tabelas: criadas, avisos });

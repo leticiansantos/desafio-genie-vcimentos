@@ -23,7 +23,7 @@ dbutils.library.restartPython()
 # COMMAND ----------
 
 for nome, padrao, rotulo in (("CATALOG", "", "Catálogo (o mesmo da instalação)"), ("SCHEMA", "", "Schema do programa"),
-                             ("ENDPOINT", "vc-stt", "Endpoint de transcrição"), ("TAMANHO", "medium", "Modelo: small ou medium"),
+                             ("ENDPOINT", "", "Endpoint de transcrição (vazio: MODEL_STT do install/vc-cliente.env, ou vc-stt)"), ("TAMANHO", "medium", "Modelo: small ou medium"),
                              ("WORKLOAD", "Small", "Tamanho do endpoint: Small, Medium ou Large"),
                              ("SEMPRE_LIGADO", "não", "Sempre ligado (semana do pitch): sim ou não"),
                              ("VERSAO", "", "Versão já registrada (vazio: a mais recente; registra se não houver)")):

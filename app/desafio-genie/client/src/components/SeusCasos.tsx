@@ -88,10 +88,13 @@ export function CadastroCaso({ base, onFeito, onCancelar }: { base: Caso | null;
   const { t } = useIdioma();
   const [titulo, setTitulo] = useState(base?.titulo ?? ''); const [area, setArea] = useState(base?.area ?? '');
   const [problema, setProblema] = useState(base?.problema ?? ''); const [proposta, setProposta] = useState(base?.proposta ?? '');
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null); const [enviando, setEnviando] = useState(false);
   const enviar = async () => {
+    if (enviando) return;
+    setEnviando(true); setErro(null);
     const r = await post('/api/dados/caso', { titulo, area, problema, proposta, ...(base ? { base: base.id } : {}) });
-    if (r.ok) onFeito(); else setErro(r.error ?? t('dados.casos.cadastro.erro'));
+    setEnviando(false);
+    if (r.ok) onFeito(); else setErro(r.error || t('dados.casos.cadastro.erro'));
   };
   return (
     <Card className="py-0 gap-0"><CardContent className="px-4 py-4 space-y-3 text-sm">
@@ -103,7 +106,7 @@ export function CadastroCaso({ base, onFeito, onCancelar }: { base: Caso | null;
       <Textarea rows={3} value={problema} onChange={(e) => setProblema(e.target.value)} placeholder={t('dados.casos.cadastro.problema')} />
       <Textarea rows={2} value={proposta} onChange={(e) => setProposta(e.target.value)} placeholder={t('dados.casos.cadastro.proposta')} />
       {erro && <Alert variant="destructive"><AlertDescription>{erro}</AlertDescription></Alert>}
-      <div className="flex gap-2"><Button onClick={() => void enviar()}>{t('dados.casos.cadastro.salvar')}</Button><Button variant="ghost" onClick={onCancelar}>{t('dados.casos.cadastro.cancelar')}</Button></div>
+      <div className="flex gap-2"><Button disabled={enviando} onClick={() => void enviar()}>{t('dados.casos.cadastro.salvar')}</Button><Button variant="ghost" onClick={onCancelar}>{t('dados.casos.cadastro.cancelar')}</Button></div>
     </CardContent></Card>
   );
 }
@@ -176,7 +179,7 @@ export function SeusCasos({ ativa, onPerguntar }: { ativa: boolean; onPerguntar:
         </div>
       </div>
       <UsoConsciente />
-      {cadastro && <CadastroCaso base={cadastro === 'novo' ? null : cadastro} onCancelar={() => setCadastro(null)} onFeito={() => { setCadastro(null); carregar(); }} />}
+      {cadastro && <CadastroCaso key={cadastro === 'novo' ? 'novo' : cadastro.id} base={cadastro === 'novo' ? null : cadastro} onCancelar={() => setCadastro(null)} onFeito={() => { setCadastro(null); carregar(); }} />}
       {d.meus.length > 0 && (
         <div className="space-y-2">
           <div className="text-sm font-medium">{t('dados.casos.meus')}</div>

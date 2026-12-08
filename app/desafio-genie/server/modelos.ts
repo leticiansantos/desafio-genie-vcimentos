@@ -71,12 +71,28 @@ const VOCABULARIO: Record<'pt' | 'en' | 'es', string> = {
 const sttWhisper = () => (process.env.DATABRICKS_SERVING_ENDPOINT_STT_TIPO ?? '').trim().toLowerCase() === 'whisper';
 
 // At most 2 transcriptions at a time: more would only make every chunk slower on a CPU endpoint (and pass the time limit).
-const MAX_STT = 2; let emUso = 0; const fila: (() => void)[] = [];
-async function naFila<T>(f: () => Promise<T>): Promise<T> {
-  if (emUso >= MAX_STT) await new Promise<void>((ok) => fila.push(ok));
-  emUso++;
-  try { return await f(); } finally { emUso--; fila.shift()?.(); }
+// The queue is capped and a waiter gives up after FILA_ESPERA_MS, so a cold endpoint cannot pile up requests without end.
+export class FilaCheia extends Error {
+  constructor() { super('A banca está ocupada agora. Tente de novo em instantes.'); this.name = 'FilaCheia'; }
 }
+export function criarFila(max = 2, maxFila = 20, esperaMs = 120_000) {
+  let emUso = 0; const fila: (() => void)[] = [];
+  const estado = () => ({ emUso, esperando: fila.length });
+  async function naFila<T>(f: () => Promise<T>): Promise<T> {
+    if (emUso >= max && fila.length >= maxFila) throw new FilaCheia();
+    while (emUso >= max) {
+      await new Promise<void>((ok, nao) => {
+        const t = setTimeout(() => { fila.splice(fila.indexOf(acordar), 1); nao(new FilaCheia()); }, esperaMs);
+        const acordar = () => { clearTimeout(t); ok(); };
+        fila.push(acordar);
+      });
+    }
+    emUso++;
+    try { return await f(); } finally { emUso--; fila.shift()?.(); }
+  }
+  return { naFila, estado };
+}
+const { naFila } = criarFila();
 /** Whisper sometimes returns the vocabulary sentence itself on a silent chunk: that is not speech. */
 export function ecoDoVocabulario(t: string): boolean {
   const n = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -99,7 +115,7 @@ export async function transcrever(wav: Buffer, idioma: 'pt' | 'en' | 'es' = 'pt'
     // and sending it again would double its load.
     const w = await naFila(() => transcreverWhisper(wav, idioma)).catch((e: unknown) => {
       const m = (e as Error).message;
-      if (/não respondeu em/.test(m)) throw e;
+      if (e instanceof FilaCheia || /não respondeu em/.test(m)) throw e;
       console.log('[pitch] transcrição: nova tentativa:', m);
       return naFila(() => transcreverWhisper(wav, idioma));
     });

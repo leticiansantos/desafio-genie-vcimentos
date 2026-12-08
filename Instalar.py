@@ -58,9 +58,9 @@ def cfg(nome, padrao=""):
 def api(metodo, caminho, corpo=None, query=None):
     return w.api_client.do(metodo, caminho, body=corpo, query=query) or {}
 
-def existe(caminho):
+def existe(caminho, query=None):
     try:
-        return api("GET", caminho)
+        return api("GET", caminho, query=query)
     except Exception as e:
         if any(s in str(e).lower() for s in ("does not exist", "not found", "404")):
             return None
@@ -139,26 +139,41 @@ def sql(stmts, rotulo="SQL", tolerante=False):
     print(f"{rotulo}: {len(stmts)} comando(s) ok")
     return True
 
+def sql_parametros(stmt, parametros):
+    """One parameterized statement, waiting until it finishes; any state other than SUCCEEDED is an error (never an empty result)."""
+    r = api("POST", "/api/2.0/sql/statements/", {"statement": stmt, "warehouse_id": WAREHOUSE_ID, "wait_timeout": "50s",
+                                                  "on_wait_timeout": "CONTINUE", "parameters": parametros})
+    while r.get("status", {}).get("state") in ("PENDING", "RUNNING"):
+        time.sleep(3)
+        r = api("GET", f"/api/2.0/sql/statements/{r['statement_id']}")
+    if r.get("status", {}).get("state") != "SUCCEEDED":
+        raise RuntimeError(f"Estado da instalação: {json.dumps(r.get('status', r))[:800]}")
+    return r
+
 def estado_get(item):
-    r = api("POST", "/api/2.0/sql/statements/", {"statement": f"SELECT valor FROM {FQ}.instalacao_estado WHERE item = :item", "warehouse_id": WAREHOUSE_ID,
-                                                  "wait_timeout": "50s", "parameters": [{"name": "item", "value": item}]})
+    r = sql_parametros(f"SELECT valor FROM {FQ}.instalacao_estado WHERE item = :item", [{"name": "item", "value": item}])
     linhas = r.get("result", {}).get("data_array") or []
     return linhas[0][0] if linhas else ""
 
 def estado_set(item, valor):
-    api("POST", "/api/2.0/sql/statements/", {"statement": f"MERGE INTO {FQ}.instalacao_estado t USING (SELECT :item AS item, :valor AS valor) s ON t.item = s.item "
-                                                          "WHEN MATCHED THEN UPDATE SET valor = s.valor WHEN NOT MATCHED THEN INSERT *",
-                                             "warehouse_id": WAREHOUSE_ID, "wait_timeout": "50s",
-                                             "parameters": [{"name": "item", "value": item}, {"name": "valor", "value": valor}]})
+    sql_parametros(f"MERGE INTO {FQ}.instalacao_estado t USING (SELECT :item AS item, :valor AS valor) s ON t.item = s.item "
+                   "WHEN MATCHED THEN UPDATE SET valor = s.valor WHEN NOT MATCHED THEN INSERT *",
+                   [{"name": "item", "value": item}, {"name": "valor", "value": valor}])
 
 PENDENTE = []
+def pendencia(texto):
+    """Records a step for another admin and prints it right away: an error later in the notebook must not hide it."""
+    PENDENTE.append(texto)
+    print("PENDÊNCIA (outro admin):\n- " + texto)
 
 # COMMAND ----------
 
 print("== 1. Schema do programa e dados do VC em números")
 OUT = tempfile.mkdtemp()
 # Only missoes.json is used (the app's program texts): the VC install has no synthetic plant.
-subprocess.run([sys.executable, "-I", f"{ROOT}/dados/gerar_dados.py", EMPRESA_JSON, OUT, FQ], check=True, capture_output=True, text=True)
+gerar = subprocess.run([sys.executable, "-I", f"{ROOT}/dados/gerar_dados.py", EMPRESA_JSON, OUT, FQ], capture_output=True, text=True)
+if gerar.returncode != 0:
+    raise RuntimeError(f"gerar_dados.py falhou (código {gerar.returncode}):\n{(gerar.stderr or gerar.stdout)[-1500:]}")
 sql([f"CREATE SCHEMA IF NOT EXISTS {FQ} COMMENT 'Desafio Genie: tabelas do programa'",
      f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao (item STRING, valor STRING) COMMENT 'Desafio Genie Votorantim Cimentos'",
      f"CREATE TABLE IF NOT EXISTS {FQ}.instalacao_estado (item STRING, valor STRING) COMMENT 'Desafio Genie: ids da instalação (agente, alerta)'"], "Schema")
@@ -184,10 +199,10 @@ print("== 3. Acessos dos participantes no Unity Catalog")
 UC_GRUPO = ic.grupo_uc(GRUPO)
 agora, por_area = ic.sql_acessos(UC_GRUPO, AREAS)
 if not sql(agora, f"VC em números e planilhas ({UC_GRUPO})", tolerante=True):
-    PENDENTE.append("Dono do catálogo (VC em números e planilhas):\n  " + ";\n  ".join(agora) + ";")
+    pendencia("Dono do catálogo (VC em números e planilhas):\n  " + ";\n  ".join(agora) + ";")
 if por_area:
-    PENDENTE.append("Time de dados (dados de cada área para o grupo da área no Entra ID, docs/02):\n  " + ";\n  ".join(por_area) + ";")
-PENDENTE.append(f"Admin do workspace, na tela do Unity Gateway (docs/04): liberar ao grupo {UC_GRUPO} o uso de system.ai.genie_one_mcp, "
+    pendencia("Time de dados (dados de cada área para o grupo da área no Entra ID, docs/02):\n  " + ";\n  ".join(por_area) + ";")
+pendencia(f"Admin do workspace, na tela do Unity Gateway (docs/04): liberar ao grupo {UC_GRUPO} o uso de system.ai.genie_one_mcp, "
                 f"{ENV.get('MODELO_SUGESTOES') or 'system.ai.llama-4-maverick'} e system.ai.microsoft_365; consentimento do Microsoft 365 no Entra ID (docs/03).")
 
 # COMMAND ----------
@@ -200,7 +215,7 @@ if not endpoint(MODELOS["stt"]):
         print(f"Endpoint {r['endpoint']} criado ({r['modelo']} v{r['versao']}); fica pronto em 10 a 30 minutos, em segundo plano.")
     except Exception as e:
         print(f"Aviso: não foi possível criar o endpoint {MODELOS['stt']}: {str(e)[:400]}")
-        PENDENTE.append(f"Quem instala: rodar o notebook Whisper (CATALOG={CATALOG}, SCHEMA={SCHEMA}) e depois este de novo; até lá o Genie Pitch fica bloqueado.")
+        pendencia(f"Quem instala: rodar o notebook Whisper (CATALOG={CATALOG}, SCHEMA={SCHEMA}) e depois este de novo; até lá o Genie Pitch fica bloqueado.")
         MODELOS["stt"] = ""
 else:
     st = endpoint(MODELOS["stt"]).get("state", {})
@@ -228,9 +243,11 @@ LAKEBASE_APP = None
 if APP_SPACE:
     # Micro app: postgres is not allowed as an app resource in an App Space, so the app gets the endpoint, host and
     # database as plain values and the installer creates its Postgres role (step 6).
-    eps = [e for e in api("GET", f"/api/2.0/postgres/{BRANCH}/endpoints").get("endpoints", [])
-           if (e.get("status") or {}).get("endpoint_type", "ENDPOINT_TYPE_READ_WRITE") == "ENDPOINT_TYPE_READ_WRITE"]
-    assert eps, f"O branch {BRANCH} não tem endpoint de leitura e escrita."
+    # Right after the project is created the branch shows up before its endpoint (and the endpoint before its host).
+    leitura_escrita = lambda: [e for e in api("GET", f"/api/2.0/postgres/{BRANCH}/endpoints").get("endpoints", [])
+                               if (e.get("status") or {}).get("endpoint_type", "ENDPOINT_TYPE_READ_WRITE") == "ENDPOINT_TYPE_READ_WRITE"
+                               and ((e.get("status") or {}).get("hosts") or {}).get("host")]
+    eps = esperar(leitura_escrita, ok=bool, minutos=10, rotulo=f"O branch {BRANCH} ainda não tem endpoint de leitura e escrita com host")
     pg_db = (api("GET", f"/api/2.0/postgres/{DATABASE}").get("status") or {}).get("postgres_database") or "databricks_postgres"
     LAKEBASE_APP = {"endpoint": eps[0]["name"], "host": eps[0]["status"]["hosts"]["host"], "database": pg_db}
 
@@ -310,7 +327,7 @@ if not c["app_url"]:  # first install: the URL exists only after the app is crea
     c["app_url"] = app.get("url", "")
     ic.preparar_app(STAGE, c)
 # Files just written through /Workspace take a moment to show up in the workspace API, which the deployment reads.
-visivel = lambda: all(existe(f"/api/2.0/workspace/get-status?path={STAGE[len('/Workspace'):]}/{f}") for f in ("app.yaml", "package.json", "client/dist/index.html", "config/casos.json"))
+visivel = lambda: all(existe("/api/2.0/workspace/get-status", query={"path": f"{STAGE[len('/Workspace'):]}/{f}"}) for f in ("app.yaml", "package.json", "client/dist/index.html", "config/casos.json"))
 esperar(visivel, ok=bool, minutos=3, rotulo="Arquivos do app ainda não visíveis no workspace")
 for tentativa in (1, 2):
     dep = api("POST", f"/api/2.0/apps/{APP_NAME}/deployments", {"source_code_path": STAGE, "mode": "SNAPSHOT"})
@@ -328,8 +345,10 @@ print(f"App: {APP_URL}")
 
 print("== 7. Permissões")
 q = lambda nome: f"`{nome}`"
-sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT USE SCHEMA ON SCHEMA {FQ} TO {q(SP)}",
-     f"GRANT USE SCHEMA, SELECT ON SCHEMA {VC_GERAL} TO {q(SP)}"], "App no schema do programa e no VC em números", tolerante=True)
+APP_GRANTS = [f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(SP)}", f"GRANT USE SCHEMA ON SCHEMA {FQ} TO {q(SP)}",
+              f"GRANT USE SCHEMA, SELECT ON SCHEMA {VC_GERAL} TO {q(SP)}"]
+if not sql(APP_GRANTS, "App no schema do programa e no VC em números", tolerante=True):
+    pendencia("Dono do catálogo (o app lê o schema do programa e o VC em números):\n  " + ";\n  ".join(APP_GRANTS) + ";")
 # The VC em números agent is the program Genie: the app reads it and updates nothing, so CAN_RUN is enough for the app.
 api("PATCH", f"/api/2.0/permissions/genie/{SPACE_ID}", {"access_control_list": [{"service_principal_name": SP, "permission_level": "CAN_RUN"}]})
 # "Esta pergunta" card: the app reads the Genie queries each person runs on the warehouse (Query History API needs CAN MONITOR).
@@ -341,7 +360,7 @@ except Exception as e:
 SISTEMA = [f"GRANT USE CATALOG ON CATALOG system TO {q(SP)}"] + [f"GRANT USE SCHEMA ON SCHEMA system.{s} TO {q(SP)}" for s in ("billing", "access", "query")] + \
           [f"GRANT SELECT ON TABLE system.{t} TO {q(SP)}" for t in ("billing.usage", "billing.list_prices", "access.audit", "query.history")]
 if not sql(SISTEMA, "Tabelas de sistema", tolerante=True):
-    PENDENTE.append("Admin do metastore (abas Uso do Genie e Perfis e custo):\n  " + ";\n  ".join(SISTEMA) + ";")
+    pendencia("Admin do metastore (abas Uso do Genie e Perfis e custo):\n  " + ";\n  ".join(SISTEMA) + ";")
 # Least privilege: the app reads two filtered views (Genie question events; query metrics without the SQL text) in a schema
 # apart from the participants' one, and the direct SELECT on audit and query history is revoked.
 if sql(ic.sql_views_sistema(FQ, FQS, SP), "Views filtradas do sistema", tolerante=True):
@@ -349,23 +368,47 @@ if sql(ic.sql_views_sistema(FQ, FQS, SP), "Views filtradas do sistema", tolerant
     if sql(REVOKE, "Sem acesso direto à auditoria", tolerante=True):
         print(f"App: lê só as views {FQS}.sys_genie_audit e sys_query_metricas")
     else:
-        PENDENTE.append("Admin da conta ou do metastore (o app já lê só as views filtradas):\n  " + ";\n  ".join(REVOKE) + ";")
+        pendencia("Admin da conta ou do metastore (o app já lê só as views filtradas):\n  " + ";\n  ".join(REVOKE) + ";")
+
+# Permission levels, low to high: a PATCH replaces the person's direct level, so it must never lower a higher one
+# (an ambassador who manages the warehouse, the installer who owns the app).
+NIVEL = {"CAN_VIEW": 1, "CAN_READ": 1, "CAN_USE": 2, "CAN_RUN": 2, "CAN_QUERY": 2, "CAN_MONITOR": 3, "CAN_EDIT": 3, "CAN_MANAGE": 4, "IS_OWNER": 5}
 
 def acl(objeto, principal, nivel):
+    """Gives `nivel` on the object unless the principal already has that level or a higher one. Returns True if it changed."""
+    chave, alvo = next(iter(principal.items()))
+    atual = 0
+    for entrada in api("GET", f"/api/2.0/permissions/{objeto}").get("access_control_list", []):
+        if entrada.get(chave) == alvo:
+            atual = max([NIVEL.get(x.get("permission_level"), 0) for x in entrada.get("all_permissions", [])] + [atual])
+    if atual >= NIVEL[nivel]:
+        return False
     api("PATCH", f"/api/2.0/permissions/{objeto}", {"access_control_list": [{**principal, "permission_level": nivel}]})
+    return True
+
+def acl_todos(principal, rotulo, objetos):
+    """Each object on its own: one that fails does not skip the others. Returns the ones that failed."""
+    falhas = []
+    for objeto, nivel in objetos:
+        try:
+            acl(objeto, principal, nivel)
+        except Exception as ex:
+            falhas.append(objeto)
+            print(f"Aviso: {rotulo} sem {nivel} em {objeto}: {str(ex)[:200]}")
+    return falhas
 
 if GRUPO:
-    sql([f"GRANT USE CATALOG ON CATALOG {CATALOG} TO {q(UC_GRUPO)}", f"GRANT USE SCHEMA, SELECT ON SCHEMA {FQ} TO {q(UC_GRUPO)}"], "Grupo no schema do programa")
-    for objeto, nivel in ((f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE"), (f"apps/{APP_NAME}", "CAN_USE")):
-        acl(objeto, {"group_name": GRUPO}, nivel)
+    # USE CATALOG for the group was already requested in step 3 (pending when the installer does not own the catalog).
+    GRUPO_SQL = [f"GRANT USE SCHEMA, SELECT ON SCHEMA {FQ} TO {q(UC_GRUPO)}"]
+    if not sql(GRUPO_SQL, "Grupo no schema do programa", tolerante=True):
+        pendencia("Dono do catálogo (participantes leem o schema do programa):\n  " + ";\n  ".join(GRUPO_SQL) + ";")
+    falhas = acl_todos({"group_name": GRUPO}, f"grupo {GRUPO}", ((f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE"), (f"apps/{APP_NAME}", "CAN_USE")))
+    if falhas:
+        pendencia(f"Admin do workspace: dar ao grupo {GRUPO} CAN_RUN no VC em números, CAN_USE no warehouse e CAN_USE no app (falhou em: {', '.join(falhas)}).")
     print(f"Grupo {GRUPO}: app (CAN USE), VC em números (CAN RUN), warehouse (CAN USE); {UC_GRUPO}: SELECT no schema do programa")
 for e in [x.strip() for x in EMBAIXADORES.split(",") if x.strip()]:
-    try:
-        for objeto, nivel in ((f"apps/{APP_NAME}", "CAN_USE"), (f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE")):
-            acl(objeto, {"user_name": e}, nivel)
-        print(f"Embaixador {e}: app, VC em números e warehouse")
-    except Exception as ex:
-        print(f"Aviso: não foi possível dar acesso a {e} (o usuário existe no workspace?): {str(ex)[:200]}")
+    falhas = acl_todos({"user_name": e}, f"embaixador {e}", ((f"apps/{APP_NAME}", "CAN_USE"), (f"genie/{SPACE_ID}", "CAN_RUN"), (f"warehouses/{WAREHOUSE_ID}", "CAN_USE")))
+    print(f"Embaixador {e}: " + ("app, VC em números e warehouse" if not falhas else f"sem acesso em {', '.join(falhas)} (o usuário existe no workspace?)"))
 
 # COMMAND ----------
 
@@ -373,8 +416,12 @@ print("== 8. Alerta de prazos")
 ALERTA = estado_get("alert_id")
 if DESTINO_ALERTA and not ALERTA:
     datas = [ENV.get(k) or p for k, p in (("FASE1_FIM", "2026-12-24"), ("FASE2_INICIO", "2027-01-05"), ("FASE2_FIM", "2027-01-27"))]
-    ALERTA = api("POST", "/api/2.0/alerts", ic.montar_alerta_jornada(WAREHOUSE_ID, APP_URL, DESTINO_ALERTA, *datas)).get("id", "")
-    estado_set("alert_id", ALERTA)
+    try:
+        ALERTA = api("POST", "/api/2.0/alerts", ic.montar_alerta_jornada(WAREHOUSE_ID, APP_URL, DESTINO_ALERTA, *datas)).get("id", "")
+        estado_set("alert_id", ALERTA)
+    except Exception as ex:
+        ALERTA = ""
+        pendencia(f"Quem instala: o alerta de prazos não foi criado ({str(ex)[:300]}). Confira DESTINO_ALERTA ({DESTINO_ALERTA}) e rode este notebook de novo.")
 print(f"Alerta: {ALERTA or 'não configurado'}")
 
 # COMMAND ----------

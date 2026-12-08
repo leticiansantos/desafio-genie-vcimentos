@@ -99,7 +99,7 @@ function InicioMissoes() {
       {me.casos && <DesafioCaso feito={Boolean(p.detalhes['Pesquisa do caso'])} pontos={me.regras.pesquisaCaso} />}
 
       {atual && (
-        <div data-tour="missao-da-vez"><MissaoCard me={me} m={atual} onMudou={carregar} /></div>
+        <div data-tour="missao-da-vez"><MissaoCard key={atual.codigo} me={me} m={atual} onMudou={carregar} /></div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">

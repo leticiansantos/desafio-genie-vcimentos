@@ -63,14 +63,18 @@ const mesAnterior = (mes: string) => { const [a, m] = mes.split('-').map(Number)
 const limpa = (x: string | undefined) => (x ?? '').replace(/[^A-Za-z0-9_.`-]/g, '');
 // The views live in a schema of their own (UC_SCHEMA_SISTEMA) that participants cannot read; older installs had them in UC_SCHEMA.
 const SCHEMAS = [limpa(process.env.UC_SCHEMA_SISTEMA), limpa(process.env.UC_SCHEMA)].filter(Boolean);
-const escolhida = new Map<string, Promise<string>>();
-/** The first filtered view that exists (checked once per start), else the system table. */
+const escolhida = new Map<string, { v: Promise<string>; ate: number }>();
+/** Forget the probe results (next call probes again). */
+export const limparTabelaSys = () => escolhida.clear();
+/** The first filtered view that exists (found once per start), else the system table (fallback, probed again after 60 s). */
 function tabelaSys(view: string, sistema: string): Promise<string> {
   const c = escolhida.get(view);
-  if (c) return c;
+  if (c && Date.now() < c.ate) return c.v;
   const v = SCHEMAS.reduce<Promise<string>>((acc, sc) => acc.then((achou) => achou !== sistema ? achou
     : sqlSp(`SELECT 1 FROM ${sc}.${view} LIMIT 0`).then(() => `${sc}.${view}`, () => sistema)), Promise.resolve(sistema));
-  escolhida.set(view, v);
+  const e = { v, ate: Date.now() + 60_000 };
+  escolhida.set(view, e);
+  void v.then((t) => { if (t !== sistema) e.ate = Infinity; });
   return v;
 }
 export const sysAudit = () => tabelaSys('sys_genie_audit', 'system.access.audit');
@@ -246,18 +250,24 @@ async function custoPorPessoa(mes: string): Promise<Map<string, { usd: number; c
   return new Map(rows.map((r) => [String(r[0]), { usd: Number(r[1] ?? 0), consultas: Number(r[2] ?? 0) }]));
 }
 
-const mediaCache = new Map<string, { em: number; v: Promise<{ usd: number; consultas: number } | null> }>();
-/** Measured average warehouse cost per Genie query in the month (idle time included), cached for 1 hour. Null when unreadable. */
+const mediaCache = new Map<string, { ate: number; v: Promise<{ usd: number; consultas: number } | null> }>();
+/** Measured average warehouse cost per Genie query in the month (idle time included), cached for 1 hour (a failure for 60 s). Null when unreadable. */
 export function custoMedioMes(mes: string): Promise<{ usd: number; consultas: number } | null> {
+  // Months outside the program (before the start or after the current month, Brasilia time) are never queried.
+  if (mes < HISTORICO_DESDE || mes > new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7)) return Promise.resolve(null);
   const c = mediaCache.get(mes);
-  if (c && Date.now() - c.em < 3_600_000) return c.v;
-  const v = custoPorPessoa(mes).then((m) => {
+  if (c && Date.now() < c.ate) return c.v;
+  const e = { ate: Date.now() + 3_600_000, v: null as unknown as Promise<{ usd: number; consultas: number } | null> };
+  e.v = custoPorPessoa(mes).then((m) => {
     let usd = 0; let consultas = 0;
     for (const x of m.values()) { usd += x.usd; consultas += x.consultas; }
     return consultas ? { usd: usd / consultas, consultas } : null;
-  }).catch((e: Error) => { console.warn('[custo] media do mes:', e.message.slice(0, 200)); return null; });
-  mediaCache.set(mes, { em: Date.now(), v });
-  return v;
+  }).catch((err: unknown) => { console.warn('[custo] media do mes:', String((err as Error)?.message ?? err).slice(0, 200)); e.ate = Date.now() + 60_000; return null; });
+  mediaCache.delete(mes);
+  mediaCache.set(mes, e);
+  // Cap the cache: drop the oldest entries beyond 24.
+  while (mediaCache.size > 24) mediaCache.delete(mediaCache.keys().next().value as string);
+  return e.v;
 }
 
 export type Faixa = 'ocasional' | 'regular' | 'intenso';
@@ -266,6 +276,8 @@ const faixaDe = (dias: number): Faixa => (dias >= 10 ? 'intenso' : dias >= 4 ? '
 /** Demo cost per question (US$), only for the fictitious people of the demo installs. */
 const USD_DEMO_POR_PERGUNTA = 0.045;
 
+/** Closed list of CSV filters; anything else (it goes into the file name header) falls back to 'todos'. */
+export const filtroCsv = (v: unknown): string => (typeof v === 'string' && ['todos', 'ativos', 'convidar', 'lembrar', 'trazer'].includes(v) ? v : 'todos');
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 export function rotasUsoGenie(app: Application, ctx: Ctx) {
   const cache = new Map<string, { em: number; v: Promise<Uso> }>();
@@ -336,12 +348,12 @@ export function rotasUsoGenie(app: Application, ctx: Ctx) {
   app.get('/api/admin/uso-genie.csv', ctx.wrap(async (req, res) => {
     if (!ctx.guard(req, res)) return;
     const u = await resposta(req, res); if (!u) return;
-    const f = typeof req.query.filtro === 'string' ? req.query.filtro : 'todos';
+    const f = filtroCsv(req.query.filtro);
     const lista = u.pessoas.filter((p) => f === 'convidar' ? p.ativoMes && !p.noPrograma : f === 'lembrar' ? p.noPrograma && !p.ativoMes
       : f === 'trazer' ? p.ativoAnterior && !p.ativoMes : f === 'ativos' ? p.ativoMes : true)
       .sort((a, b) => (f === 'trazer' ? b.diasAnterior - a.diasAnterior : 0));
     // Spreadsheet-safe cells: a leading = + - @ would run as a formula.
-    const cel = (v: string | number) => { const s = String(v); return `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
+    const cel = (v: string | number) => { const s = String(v); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
     const linhas = [['nome', 'email', 'area', 'no_programa', 'ativo_no_mes', 'ativo_mes_anterior', 'dias_ativos', 'perguntas', 'onde', 'dias_mes_anterior', 'ultimo_uso'],
       ...lista.map((p) => [p.nome, p.email, p.area, p.noPrograma ? 'sim' : 'não', p.ativoMes ? 'sim' : 'não', p.ativoAnterior ? 'sim' : 'não', p.diasAtivos, p.perguntas, (p.onde.length ? p.onde : p.ondeAnterior).join(' e '), p.diasAnterior, p.ultimoUso ?? ''])];
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');

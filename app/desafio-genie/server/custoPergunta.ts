@@ -61,12 +61,18 @@ const FINAIS = new Set(['FINISHED', 'FAILED', 'CANCELED']);
  * Returns null when the app cannot see the queries (no CAN MONITOR on the warehouse) or they never show up.
  */
 export async function medirConsultas(statementIds: string[]): Promise<Medida | null> {
-  const qs = statementIds.map((s) => `filter_by.statement_ids=${encodeURIComponent(s)}`).join('&');
+  const ids = [...new Set(statementIds)];
+  const qs = ids.map((s) => `filter_by.statement_ids=${encodeURIComponent(s)}`).join('&');
   for (const espera of [0, 2000, 4000, 6000]) {
     if (espera) await new Promise((ok) => setTimeout(ok, espera));
-    const r = await api<{ res?: Consulta[] }>(`/api/2.0/sql/history/queries?${qs}&include_metrics=true&max_results=${statementIds.length}`);
+    let r: { res?: Consulta[] };
+    try { r = await api<{ res?: Consulta[] }>(`/api/2.0/sql/history/queries?${qs}&include_metrics=true&max_results=${ids.length}`); } catch (e) {
+      // Auth errors will not fix themselves; 429/5xx/network errors get the next attempt.
+      if (/^40[13] /.test((e as Error)?.message ?? '')) throw e;
+      continue;
+    }
     const qs2 = r.res ?? [];
-    if (qs2.length < statementIds.length || !qs2.every((q) => FINAIS.has(q.status ?? ''))) continue;
+    if (qs2.length < ids.length || !qs2.every((q) => FINAIS.has(q.status ?? ''))) continue;
     const wh = qs2.find((q) => q.warehouse_id)?.warehouse_id ?? process.env.DATABRICKS_WAREHOUSE_ID ?? '';
     const taxa = await taxaWarehouse(wh);
     const tempoMs = qs2.reduce((s, q) => s + (q.metrics?.total_time_ms ?? q.duration ?? 0), 0);

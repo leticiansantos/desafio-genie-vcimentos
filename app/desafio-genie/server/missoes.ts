@@ -5,6 +5,7 @@ import type { Application, Request, Response } from 'express';
 import { definirExemplo, PITCH_DDL, rotasPitch } from './pitch';
 import { custoMedioMes, rotasUsoGenie, sqlSp } from './usoGenie';
 import { medirConsultas } from './custoPergunta';
+import { ErroMensagem, tokenOuVazio, validarMensagem } from './genieMensagem';
 import { avaliarPergunta } from '../shared/qualidadePergunta';
 import { idiomaDe, traduzirBadge, traduzirRespostas } from './textos';
 import { CASOS, CHAT_DADOS, DADOS_ABAS, DADOS_DDL, host as hostDados, rotasDados } from './genieOne';
@@ -530,21 +531,34 @@ async function carregarSetup(kit: Kit) {
   console.log(`[setup] ${d.empresaCurta} · setor ${d.setor}`);
 }
 
+/** True once the schema is ready (the /api routes answer 503 before that). */
+export const bancoPronto = () => BANCO_OK;
+async function prepararBanco(kit: Kit) {
+  for (const q of [...DDL, ...PITCH_DDL(S), ...(CHAT_DADOS ? DADOS_DDL(S) : []), ...(JORNADA_DADOS ? JORNADA_DDL(S) : [])]) await kit.lakebase.query(q);
+  await copiarDadosAntigos(kit);
+  await carregarEmbaixadores(kit);
+  if (MODO_WIZARD) await carregarSetup(kit);
+  await carregarAgenda(kit);
+  // A full reinstall rewrites the UC calendar with the package dates: put back the ones changed in the app.
+  if (AGENDA.size) void sincronizarUC([...AGENDA.keys()]).then((r) => { if (r !== 'ok') console.warn('[missoes] calendário no UC:', r); }).catch(() => {});
+  setInterval(() => { void carregarEmbaixadores(kit).catch(() => {}); void carregarAgenda(kit).catch(() => {}); }, 60_000).unref();
+  BANCO_OK = true;
+  console.log(`[missoes] esquema ${S} pronto`);
+}
+
 export async function setupMissoes(kit: Kit) {
-  try {
-    for (const q of [...DDL, ...PITCH_DDL(S), ...(CHAT_DADOS ? DADOS_DDL(S) : []), ...(JORNADA_DADOS ? JORNADA_DDL(S) : [])]) await kit.lakebase.query(q);
-    await copiarDadosAntigos(kit);
-    await carregarEmbaixadores(kit);
-    if (MODO_WIZARD) await carregarSetup(kit);
-    await carregarAgenda(kit);
-    // A full reinstall rewrites the UC calendar with the package dates: put back the ones changed in the app.
-    if (AGENDA.size) void sincronizarUC([...AGENDA.keys()]).then((r) => { if (r !== 'ok') console.warn('[missoes] calendário no UC:', r); }).catch(() => {});
-    setInterval(() => { void carregarEmbaixadores(kit).catch(() => {}); void carregarAgenda(kit).catch(() => {}); }, 60_000).unref();
-    BANCO_OK = true;
-    console.log(`[missoes] esquema ${S} pronto`);
-  } catch (err) {
-    console.error('[missoes] falha ao preparar o banco:', (err as Error).message);
-  }
+  // A database not ready at start (Lakebase waking up, the app's Postgres role not there yet, or another instance creating
+  // the same tables at the same moment) is tried again in the background, with backoff up to 1 minute, instead of leaving
+  // every /api route at 503 until a restart. The statements are idempotent, so running them again is safe.
+  let tentativa = 0;
+  const preparar = async (): Promise<void> => {
+    try { await prepararBanco(kit); } catch (err) {
+      const espera = Math.min(60_000, 5_000 * 2 ** tentativa++);
+      console.error(`[missoes] falha ao preparar o banco (nova tentativa em ${espera / 1000} s):`, (err as Error).message);
+      setTimeout(() => { void preparar(); }, espera).unref();
+    }
+  };
+  await preparar();
   // The ranking of everyone is computed at most every 20 s per day; writes that can change points clear it.
   const SEM_PONTOS = /^\/api\/(dados\/(perguntar|resposta|resultado|historico)|sugestoes|agente\/|conectores|sharepoint\/|pitch\/[^/]+\/(trecho|tela)|jornada\/(pergunta-geral|tenho-dados))/;
   const cache = new Map<string, { em: number; linhas: Promise<Linha[]> }>();
@@ -759,6 +773,15 @@ export async function setupMissoes(kit: Kit) {
       const email = userOf(req);
       const p = (await kit.lakebase.query(`SELECT registrado_em FROM ${S}.participante WHERE email = $1`, [email])).rows[0];
       if (!p) { res.status(400).json({ error: 'Faça o cadastro primeiro' }); return; }
+      // The ids come from the browser: the message is read in the program Genie with the person's token before anything counts.
+      // The question and the statement ids measured are the Genie's, never the ones of the request body.
+      if (!b.data.conversationId) { res.status(400).json({ error: 'Pergunta inválida' }); return; }
+      let msg;
+      try { msg = await validarMensagem(tokenOuVazio(req), process.env.DATABRICKS_GENIE_SPACE_ID ?? '', b.data.conversationId, b.data.messageId); } catch (e) {
+        if (e instanceof ErroMensagem) { res.status(e.status).json({ error: e.message }); return; }
+        throw e;
+      }
+      const pergunta = (msg.pergunta || '(pergunta)').slice(0, 2000);
       // When mission windows overlap (ambassadors may open the next one early), the question goes to the first open
       // mission still without its question: the same rule the home screen uses ("esta pergunta conta para a Mx").
       const dia = hojeVale(req);
@@ -767,9 +790,9 @@ export async function setupMissoes(kit: Kit) {
       const m = abertas.find((x) => !feitas.has(x.codigo)) ?? missaoAtual(dia);
       const ins = await kit.lakebase.query(`INSERT INTO ${S}.evento (email, tipo, missao, texto, conversation_id, message_id)
         VALUES ($1, 'pergunta', $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING id`,
-        [email, m?.codigo ?? null, b.data.pergunta, b.data.conversationId ?? null, b.data.messageId]);
+        [email, m?.codigo ?? null, pergunta, b.data.conversationId, b.data.messageId]);
       const novo = ins.rows.length > 0;
-      if (novo) void medirPergunta(email, b.data.messageId, b.data.statementIds, b.data.pergunta);
+      if (novo) void medirPergunta(email, b.data.messageId, msg.statementIds, pergunta);
       let registrouAgora = false;
       if (!p.registrado_em) {
         await kit.lakebase.query(`UPDATE ${S}.participante SET registrado_em = NOW() WHERE email = $1`, [email]);

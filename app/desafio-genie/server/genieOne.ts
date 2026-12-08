@@ -59,6 +59,8 @@ export const DADOS_DDL = (S: string) => [
 const txt = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 
 export class ErroDados extends Error { constructor(public status: number, msg: string) { super(msg); } }
+/** The MCP session id sent is no longer known by the server (expired). */
+class SessaoVencida extends ErroDados { constructor() { super(502, 'O Genie One não respondeu agora. Tente de novo em instantes.'); } }
 
 /** The person's token, forwarded by the Apps proxy because of user_api_scopes. Never the service principal. */
 export function tokenDe(req: Request): string {
@@ -77,9 +79,12 @@ async function rpc(token: string, chave: string, method: string, params: unknown
   const r = await fetch(mcpUrl(), {
     method: 'POST', signal: AbortSignal.timeout(60_000),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(sessao ? { 'Mcp-Session-Id': sessao } : {}) },
-    body: JSON.stringify({ jsonrpc: '2.0', id: ++seq, method, params }),
+    // A notification carries no id (JSON-RPC); only requests do.
+    body: JSON.stringify({ jsonrpc: '2.0', ...(method.startsWith('notifications/') ? {} : { id: ++seq }), method, params }),
   });
   const texto = await r.text();
+  // MCP (streamable HTTP): an expired or unknown session id is answered with HTTP 404 (some servers 400).
+  if (sessao && (r.status === 404 || r.status === 400)) throw new SessaoVencida();
   if (!r.ok) throw new ErroDados(r.status === 401 || r.status === 403 ? 403 : 502, r.status === 403 || r.status === 401
     ? 'O Genie One recusou o acesso. Confira se você tem EXECUTE em system.ai.genie_one_mcp e se autorizou o app.'
     : (console.error('[genie-one]', r.status, texto.slice(0, 300)), r.status === 429 ? 'O Genie One está com muitas perguntas agora. Espere alguns segundos e tente de novo.' : 'O Genie One não respondeu agora. Tente de novo em instantes.'));
@@ -91,14 +96,17 @@ async function rpc(token: string, chave: string, method: string, params: unknown
 
 /** Calls one Genie One tool. Stateless first; if the server asks for a session, initializes once per person and retries. */
 async function ferramenta(token: string, chave: string, name: string, args: Record<string, unknown>) {
-  let { rpc: j } = await rpc(token, chave, 'tools/call', { name, arguments: args });
-  if (j.error && /session|initializ/i.test(j.error.message ?? '')) {
+  const iniciar = async () => {
     sessoes.delete(chave);
     const ini = await rpc(token, chave, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'desafio-genie', version: '1' } });
     if (ini.sessao) sessoes.set(chave, ini.sessao);
     await rpc(token, chave, 'notifications/initialized', {}).catch(() => null);
-    ({ rpc: j } = await rpc(token, chave, 'tools/call', { name, arguments: args }));
-  }
+  };
+  const chamar = async () => (await rpc(token, chave, 'tools/call', { name, arguments: args })).rpc;
+  let j: Rpc;
+  // The session kept for the person expired on the server: start a new one and try once more.
+  try { j = await chamar(); } catch (e) { if (!(e instanceof SessaoVencida)) throw e; await iniciar(); j = await chamar(); }
+  if (j.error && /session|initializ/i.test(j.error.message ?? '')) { await iniciar(); j = await chamar(); }
   // The raw tool error goes to the log; the person sees a plain message (permission problems keep their own hint).
   if (j.error) { console.error('[genie-one]', name, j.error.message); throw new ErroDados(502, /permission|denied|EXECUTE/i.test(j.error.message ?? '') ? 'O Genie One recusou o acesso com o seu login. Peça ao time de dados para conferir a sua permissão.' : 'O Genie One não conseguiu responder agora. Tente de novo em instantes.'); }
   const texto = (j.result?.content ?? []).map((c) => c.text ?? '').join('\n');
@@ -172,9 +180,11 @@ export function rotasDados(app: Application, { q, S, userOf, idiomaDe, isEmbaixa
     const pergunta = typeof req.query.pergunta === 'string' ? req.query.pergunta.slice(0, 2000) : '';
     const caso = typeof req.query.caso === 'string' && /^[\w-]{1,80}$/.test(req.query.caso) ? req.query.caso : null;
     const usouConector = status === 'completed' && usouArquivosDaPessoa(resposta, passos);
+    // Best effort: the answer is already in the Genie, so a database hiccup never hides it from the person (it is logged).
     if (status === 'completed' && pergunta) {
       await q(`INSERT INTO ${S}.dados_resposta (response_id, email, conversation_id, pergunta, tabelas, fontes, caso_id, resposta, modo, usou_conector) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'genie_one', $9)
-        ON CONFLICT (response_id) DO NOTHING`, [resp, userOf(req), conv, pergunta, tabelas, JSON.stringify(fontes), caso, resposta.slice(0, 20000), usouConector]);
+        ON CONFLICT (response_id) DO NOTHING`, [resp, userOf(req), conv, pergunta, tabelas, JSON.stringify(fontes), caso, resposta.slice(0, 20000), usouConector])
+        .catch((e: unknown) => console.error('[dados] gravar resposta:', (e as Error).message));
     }
     res.json({ status, passos, resposta, consultas, fontes, tabelas, conector: usouConector, link: txt(dados.deep_link) });
   }));

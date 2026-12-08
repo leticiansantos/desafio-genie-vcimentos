@@ -28,17 +28,17 @@ export function CustoPergunta({ messageId, pergunta, onMelhorar }: { messageId: 
   const op = me?.perguntas ?? OPCOES_PADRAO;
   const usd = (v: number) => formatarCusto(v, op);
   useEffect(() => {
-    let vivo = true; let tentativas = 0;
+    let vivo = true; let tentativas = 0; let proximo: ReturnType<typeof setTimeout> | undefined;
     setC(null);
     const buscar = () => {
       void getJson(`/api/pergunta/${encodeURIComponent(messageId)}/custo`, Custo).then((r) => {
         if (!vivo) return;
-        setC(r);
-        if (r.estado === 'calculando' && ++tentativas < 10) setTimeout(buscar, 2000);
-      }).catch(() => { if (vivo) setC((x) => x ?? { estado: 'indisponivel', tempoMs: null, bytesLidos: null, linhas: null, usd: null, usdHora: null, mediaMes: null, genieSemCustoAte: '2027-01-31' }); });
+        // Still calculating after the last try: say "unavailable" instead of calculating forever.
+        if (r.estado === 'calculando' && ++tentativas < 10) { setC(r); proximo = setTimeout(buscar, 2000); } else setC(r.estado === 'calculando' ? { ...r, estado: 'indisponivel' } : r);
+      }).catch(() => { if (vivo) setC({ estado: 'indisponivel', tempoMs: null, bytesLidos: null, linhas: null, usd: null, usdHora: null, mediaMes: null, genieSemCustoAte: '2027-01-31' }); });
     };
     const t0 = setTimeout(buscar, 1500);
-    return () => { vivo = false; clearTimeout(t0); };
+    return () => { vivo = false; clearTimeout(t0); clearTimeout(proximo); };
   }, [messageId]);
 
   const [aberto, setAberto] = useState(false);

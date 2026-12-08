@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getJson, hojeParam, MeSchema, type Me } from '../api';
 import { jaViu, marcarVisto } from './jornada';
 import { aplicarIdioma, definirGlobais, useIdioma, type Idioma } from '../i18n';
@@ -29,10 +29,13 @@ export function MeProvider({ children }: { children: ReactNode }) {
   // ?tour=1 opens the tour directly (link for invitations: "veja como funciona").
   const [manual, setManual] = useState(() => new URLSearchParams(window.location.search).has('tour'));
   const [fechado, setFechado] = useState(false);
+  // Only the newest /api/me answer counts: a slow older one must not undo a step or the language just chosen.
+  const sequencia = useRef(0);
   const recarregar = useCallback(() => {
+    const n = ++sequencia.current;
     getJson('/api/me' + hojeParam(), MeSchema)
-      .then((m) => { if (m.textosMarca) definirGlobais(m.textosMarca as Record<Idioma, Record<string, string>>); setMe(m); setErro(null); })
-      .catch((e: Error) => setErro(e.message));
+      .then((m) => { if (n !== sequencia.current) return; if (m.textosMarca) definirGlobais(m.textosMarca as Record<Idioma, Record<string, string>>); setMe(m); setErro(null); })
+      .catch((e: Error) => { if (n === sequencia.current) setErro(e.message); });
   }, []);
   useEffect(recarregar, [recarregar]);
   // Re-render on language change; the choice saved in the account wins over this computer's.
