@@ -15,6 +15,7 @@ import { AGENTE_ID, rotasAgente } from './agente';
 import { rotasConectores } from './conectores';
 import { rotasSugestoes } from './sugestoes';
 import { em as emTexto } from '../shared/casos';
+import { paraIso, porQuemAlcancouPrimeiro, primeiroInstante, ultimoInstante } from '../shared/desempate';
 import { aplicarSetup, listarSetores, MODO_WIZARD, montarConfig, progressoSetup, setorExiste, verificarAcessos, type DadosEmpresa } from './setup';
 
 // ---------- config ----------
@@ -202,7 +203,12 @@ const DDL = [
 ];
 
 // ---------- pontuação ----------
-interface Linha { email: string; nome: string; area: string; registrado: boolean; pontos: number; missoes: Record<string, Record<string, unknown>>; detalhes: Record<string, number> }
+/** alcancadoEm: when the person reached the current points (the latest instant among the sources that gave points), ISO 8601 UTC. */
+interface Linha { email: string; nome: string; area: string; registrado: boolean; pontos: number; alcancadoEm: string | null; missoes: Record<string, Record<string, unknown>>; detalhes: Record<string, number> }
+/** Points ranking: more points first, then whoever reached them first, then the e-mail. */
+const porPontos = porQuemAlcancouPrimeiro<Linha>((l) => l.pontos);
+/** Pitch ranking entry: alcancadoEm is when the first evaluation with the best score ended. */
+type PitchRk = { email: string; nota: number; alcancadoEm: string | null };
 
 /** Best evaluation score per person; ties go to whoever reached that score first. Annulled pitches do not count. */
 const fechaPitch = () => CFG.missoes.find((m) => m.codigo === 'M7')?.fecha ?? '2027-01-28';
@@ -211,74 +217,88 @@ const fechaPitch = () => CFG.missoes.find((m) => m.codigo === 'M7')?.fecha ?? '2
  * Pitch ranking, cached for 15 s (it is read by /api/me, the ranking page, the home counters and the ambassadors). An evaluated
  * or annulled pitch clears it at once (limparRankingPitch), so a new score shows right away.
  */
-let rankingCache: { em: number; v: Promise<{ email: string; nota: number; em: string }[]> } | null = null;
+let rankingCache: { em: number; v: Promise<PitchRk[]> } | null = null;
 export const limparRankingPitch = () => { rankingCache = null; };
-function rankingPitch(kit: Kit): Promise<{ email: string; nota: number; em: string }[]> {
+function rankingPitch(kit: Kit): Promise<PitchRk[]> {
   if (rankingCache && Date.now() - rankingCache.em < 15_000) return rankingCache.v;
   const v = lerRankingPitch(kit);
   rankingCache = { em: Date.now(), v };
   v.catch(() => { rankingCache = null; });
   return v;
 }
-async function lerRankingPitch(kit: Kit): Promise<{ email: string; nota: number; em: string }[]> {
+async function lerRankingPitch(kit: Kit): Promise<PitchRk[]> {
   const { rows } = await kit.lakebase.query(`SELECT DISTINCT ON (email) email, nota, concluido_em FROM ${S}.pitch
     WHERE modo = 'avaliacao' AND status = 'avaliado' AND nota IS NOT NULL ORDER BY email, nota DESC, concluido_em ASC`);
-  return rows.map((r) => ({ email: str(r.email), nota: num(r.nota), em: str(r.concluido_em) }))
-    .sort((a, b) => b.nota - a.nota || a.em.localeCompare(b.em));
+  return rows.map((r) => ({ email: str(r.email), nota: num(r.nota), alcancadoEm: paraIso(r.concluido_em) }))
+    .sort(porQuemAlcancouPrimeiro((x) => x.nota));
 }
 
 async function calcular(kit: Kit, dia: string = hoje()): Promise<Linha[]> {
-  const [p, ms, id, rk, dq] = await Promise.all([
+  const [p, ms, id, rk, dq, ev] = await Promise.all([
     kit.lakebase.query(`SELECT email, nome, area, registrado_em FROM ${S}.participante`),
     kit.lakebase.query(`SELECT * FROM ${S}.missao_status`),
-    kit.lakebase.query(`SELECT email FROM ${S}.ideia`),
+    kit.lakebase.query(`SELECT email, criado_em FROM ${S}.ideia`),
     rankingPitch(kit),
-    kit.lakebase.query(`SELECT email, COUNT(*) AS n FROM ${S}.publicacao WHERE status = 'aprovada' AND destaque_em IS NOT NULL GROUP BY email`),
+    kit.lakebase.query(`SELECT email, COUNT(*) AS n, MAX(moderado_em) AS em FROM ${S}.publicacao WHERE status = 'aprovada' AND destaque_em IS NOT NULL GROUP BY email`),
+    // When each quiz, Genie One and scheduled task first gave points (missao_status keeps only the flags).
+    kit.lakebase.query(`SELECT email, tipo, missao, MIN(criado_em) AS em FROM ${S}.evento
+      WHERE tipo IN ('genie_one', 'tarefa_agendada') OR (tipo = 'quiz' AND detalhe->>'correta' = 'true') GROUP BY email, tipo, missao`),
   ]);
   // Seus casos: the survey about a workshop case gives points once (only in installs with the case catalog).
-  const pesquisas = new Set(CASOS ? (await kit.lakebase.query(`SELECT DISTINCT email FROM ${S}.pesquisa_caso`)).rows.map((r) => str(r.email)) : []);
-  const destaques = new Map(dq.rows.map((r) => [str(r.email), num(r.n)]));
+  const pesquisas = new Map(CASOS ? (await kit.lakebase.query(`SELECT email, MIN(criado_em) AS em FROM ${S}.pesquisa_caso GROUP BY email`)).rows.map((r) => [str(r.email), paraIso(r.em)]) : []);
+  const destaques = new Map(dq.rows.map((r) => [str(r.email), { n: num(r.n), em: paraIso(r.em) }]));
+  const eventoEm = new Map(ev.rows.map((r) => [`${str(r.email)}|${str(r.tipo)}|${str(r.missao)}`, paraIso(r.em)]));
   const byMs = new Map<string, Record<string, Record<string, unknown>>>();
   for (const r of ms.rows) {
     const e = str(r.email);
     if (!byMs.has(e)) byMs.set(e, {});
     byMs.get(e)![str(r.missao)] = r;
   }
-  const ideias = new Set(id.rows.map((r) => str(r.email)));
-  const pitch = new Map(rk.map((r, i) => [r.email, { nota: r.nota, pos: i + 1 }]));
+  const ideias = new Map(id.rows.map((r) => [str(r.email), paraIso(r.criado_em)]));
+  const pitch = new Map(rk.map((r, i) => [r.email, { nota: r.nota, pos: i + 1, em: r.alcancadoEm }]));
   const mcfg = new Map(CFG.missoes.map((m) => [m.codigo, m]));
   return p.rows.map((r) => {
     const email = str(r.email);
     const st = byMs.get(email) ?? {};
     const det: Record<string, number> = {};
-    const add = (k: string, v: number) => { if (v) det[k] = (det[k] ?? 0) + v; };
+    // Each source of points also gives the instant it came in (null when no time is known); the latest one is alcancadoEm.
+    const quando: unknown[] = [];
+    const add = (k: string, v: number, em: unknown) => { if (v) { det[k] = (det[k] ?? 0) + v; quando.push(em); } };
+    const concEm = (c: string) => st[c]?.concluida_em;
+    // A source without its own event (rows from before the events existed) falls back to when its mission was completed.
+    const evEm = (tipo: string, c: string) => eventoEm.get(`${email}|${tipo}|${c}`) ?? paraIso(concEm(c));
     const registrado = r.registrado_em !== null && r.registrado_em !== undefined;
-    if (registrado) add('Registro', PONTOS.registro);
-    const conc = (c: string) => Boolean(st[c]?.concluida_em);
+    if (registrado) add('Registro', PONTOS.registro, r.registrado_em);
+    const conc = (c: string) => Boolean(concEm(c));
     for (const [c, s] of Object.entries(st)) {
       const m = mcfg.get(c);
       if (!m) continue;
-      if (s.concluida_em && c !== 'M7') add(`Missão ${c}`, m.pontos_missao);
-      if (s.quiz_ok && m.pontos_quiz) add(`Quiz ${c}`, m.pontos_quiz);
-      if (s.tarefa) add('Tarefa agendada', PONTOS.tarefa);
+      if (s.concluida_em && c !== 'M7') add(`Missão ${c}`, m.pontos_missao, s.concluida_em);
+      if (s.quiz_ok && m.pontos_quiz) add(`Quiz ${c}`, m.pontos_quiz, evEm('quiz', c));
+      if (s.tarefa) add('Tarefa agendada', PONTOS.tarefa, evEm('tarefa_agendada', c));
     }
-    if (DEZ.some((c) => st[c]?.genie_one) || st.M3?.genie_one) add('Genie One em dezembro', PONTOS.genieOneMes);
-    if (JAN.some((c) => st[c]?.genie_one) || st.M7?.genie_one) add('Genie One em janeiro', PONTOS.genieOneMes);
-    if (DEZ.every(conc)) add('Todas as missões de dezembro', PONTOS.sequencia);
-    if (JAN.every(conc)) add('Todas as missões de janeiro', PONTOS.sequencia);
-    if (ideias.has(email)) add('Ideia para o Genie Pitch', PONTOS.ideia);
-    add('Destaque da semana na comunidade', (destaques.get(email) ?? 0) * PONTOS.destaque);
-    if (pesquisas.has(email)) add('Pesquisa do caso', PONTOS.pesquisaCaso);
+    // The month bonus came with the first Genie One of that month.
+    const genieOneEm = (cods: string[]) => primeiroInstante(cods.filter((c) => st[c]?.genie_one).map((c) => evEm('genie_one', c)));
+    if (DEZ.some((c) => st[c]?.genie_one) || st.M3?.genie_one) add('Genie One em dezembro', PONTOS.genieOneMes, genieOneEm([...DEZ, 'M3']));
+    if (JAN.some((c) => st[c]?.genie_one) || st.M7?.genie_one) add('Genie One em janeiro', PONTOS.genieOneMes, genieOneEm([...JAN, 'M7']));
+    if (DEZ.every(conc)) add('Todas as missões de dezembro', PONTOS.sequencia, ultimoInstante(DEZ.map(concEm)));
+    if (JAN.every(conc)) add('Todas as missões de janeiro', PONTOS.sequencia, ultimoInstante(JAN.map(concEm)));
+    if (ideias.has(email)) add('Ideia para o Genie Pitch', PONTOS.ideia, ideias.get(email));
+    // Highlight: the publication keeps no time of the highlight itself, so its last moderation is the closest instant.
+    const dqe = destaques.get(email);
+    add('Destaque da semana na comunidade', (dqe?.n ?? 0) * PONTOS.destaque, dqe?.em);
+    if (pesquisas.has(email)) add('Pesquisa do caso', PONTOS.pesquisaCaso, pesquisas.get(email));
     // Genie Pitch in the app: first valid evaluation, half of the best score (up to 50) and the top 10 bonus by best score.
+    // All three count from the first evaluation with the best score (the bonus is paid at the close, but it is earned by that score).
     const pt = pitch.get(email);
     if (pt) {
-      add('Genie Pitch avaliado', PONTOS.hackdayPart);
-      add('Nota do pitch (metade da maior)', Math.min(PONTOS.notaMaxPontos, Math.round(pt.nota / 2)));
+      add('Genie Pitch avaliado', PONTOS.hackdayPart, pt.em);
+      add('Nota do pitch (metade da maior)', Math.min(PONTOS.notaMaxPontos, Math.round(pt.nota / 2)), pt.em);
       // The top 10 bonus is paid when the Genie Pitch closes; until then the position is provisional.
-      if (pt.pos <= 10 && dia > fechaPitch()) add(`Pitch: ${pt.pos}º lugar`, HACKDAY_POS[pt.pos] ?? 60);
+      if (pt.pos <= 10 && dia > fechaPitch()) add(`Pitch: ${pt.pos}º lugar`, HACKDAY_POS[pt.pos] ?? 60, pt.em);
     }
     const pontos = Object.values(det).reduce((a, b) => a + b, 0);
-    return { email, nome: str(r.nome), area: str(r.area), registrado, pontos, missoes: st, detalhes: det };
+    return { email, nome: str(r.nome), area: str(r.area), registrado, pontos, alcancadoEm: ultimoInstante(quando), missoes: st, detalhes: det };
   });
 }
 
@@ -690,7 +710,7 @@ export async function setupMissoes(kit: Kit) {
         kit.lakebase.query(`SELECT 1 FROM ${S}.evento WHERE email = $1 AND tipo = 'onboarding' LIMIT 1`, [email]),
         isEmbaixador(email) ? kit.lakebase.query(`SELECT COUNT(*) AS n FROM ${S}.publicacao WHERE status = 'pendente'`) : Promise.resolve(null),
       ]);
-      const ordenado = [...linhas].filter((l) => l.registrado).sort((a, b) => b.pontos - a.pontos);
+      const ordenado = [...linhas].filter((l) => l.registrado).sort(porPontos);
       const eu = linhas.find((l) => l.email === email);
       const ideia = ideiaR.rows[0] ?? null;
       const tour = tourR.rows.length > 0;
@@ -703,7 +723,7 @@ export async function setupMissoes(kit: Kit) {
         embaixador: isEmbaixador(email), jornada: JORNADA_DADOS ? 'dados' : 'missoes', datasJornada: DATAS, textosMarca: JORNADA_DADOS ? textosDaMarca(CFG.empresa_curta) : null, programa: JORNADA_DADOS ? programaDaMarca(idiomaDe(req)) : null, genieGeral: JORNADA_DADOS && Boolean(AGENTE_ID), genieGeralUrl: JORNADA_DADOS && AGENTE_ID ? `${hostDados()}/genie/rooms/${AGENTE_ID}` : null, perguntasAgente: (AREAS?.perguntas_agente ?? []).map((x) => emTexto(x, idiomaDe(req))), fotoCamiseta: JORNADA_DADOS && temFotoCamiseta(), fotoCamisetaUrl: JORNADA_DADOS ? urlFotoCamiseta() : null, chatDados: CHAT_DADOS, casos: Boolean(CASOS), dadosAbas: DADOS_ABAS, setupPendente: !SETUP_OK, genieOneUrl: GENIE_ONE_URL, logo: marca.logo, corDestaque: marca.cor, boasVindas: marca.boasVindas, tourVisto: tour, idioma,
         perguntas: { custoVisivel: marca.custoVisivel || isEmbaixador(email), moeda: marca.moeda, cambio: marca.cambio, dicas: marca.dicasPergunta },
         regras: { ...PONTOS, hackdayPos: HACKDAY_POS, hackdayPosDemais: 60 },
-        participante: eu ? { nome: eu.nome, area: eu.area, registrado: eu.registrado, pontos: eu.pontos, detalhes: eu.detalhes,
+        participante: eu ? { nome: eu.nome, area: eu.area, registrado: eu.registrado, pontos: eu.pontos, alcancadoEm: eu.alcancadoEm, detalhes: eu.detalhes,
           posicao: eu.registrado ? ordenado.findIndex((l) => l.email === email) + 1 : null } : null,
         totalParticipantes: ordenado.length,
         missaoAtual: missaoAtual(d)?.codigo ?? null,
@@ -987,7 +1007,7 @@ export async function setupMissoes(kit: Kit) {
           ganho: vistos >= META_APRENDIZ, quando: vistos >= META_APRENDIZ ? quando(vv.rows[META_APRENDIZ - 1]?.criado_em) : null,
           progresso: { atual: Math.min(vistos, META_APRENDIZ), meta: META_APRENDIZ } },
         { id: 'hackday', missoes: ['M7'], titulo: 'Pitch entregue', criterio: 'Fazer um Genie Pitch avaliado, no app', icone: 'mic', cor: 'lava',
-          ganho: Boolean(meuPitch), quando: meuPitch ? meuPitch.em : null },
+          ganho: Boolean(meuPitch), quando: meuPitch ? meuPitch.alcancadoEm : null },
         { id: 'nota80', missoes: ['M7'], titulo: 'Pitch nota 80+', criterio: 'Tirar 80 ou mais em um pitch avaliado', icone: 'star', cor: 'ok',
           ganho: (meuPitch?.nota ?? 0) >= 80, quando: null, detalhe: meuPitch ? `maior nota ${meuPitch.nota}` : null },
         { id: 'top10', missoes: ['M7'], titulo: 'Top 10 do Genie Pitch', criterio: 'Ficar entre as 10 maiores notas do pitch quando o Genie Pitch fechar', icone: 'trophy', cor: 'warn',
@@ -1004,15 +1024,15 @@ export async function setupMissoes(kit: Kit) {
 
     app.get('/api/placar', wrap(async (req, res) => {
       const email = userOf(req);
-      const linhas = (await calcularC(hojeVale(req))).filter((l) => l.registrado).sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome));
+      const linhas = (await calcularC(hojeVale(req))).filter((l) => l.registrado).sort(porPontos);
       const areas = new Map<string, { pessoas: number; pontos: number }>();
       for (const l of linhas) {
         const a = areas.get(l.area) ?? { pessoas: 0, pontos: 0 };
         a.pessoas += 1; a.pontos += l.pontos; areas.set(l.area, a);
       }
       res.json({
-        pessoas: linhas.slice(0, 30).map((l, i) => ({ posicao: i + 1, nome: l.nome, area: l.area, pontos: l.pontos, eu: l.email === email })),
-        eu: (() => { const i = linhas.findIndex((l) => l.email === email); return i < 0 ? null : { posicao: i + 1, pontos: linhas[i].pontos, acima: i > 0 ? linhas[i - 1].pontos : null }; })(),
+        pessoas: linhas.slice(0, 30).map((l, i) => ({ posicao: i + 1, nome: l.nome, area: l.area, pontos: l.pontos, alcancadoEm: l.alcancadoEm, eu: l.email === email })),
+        eu: (() => { const i = linhas.findIndex((l) => l.email === email); return i < 0 ? null : { posicao: i + 1, pontos: linhas[i].pontos, alcancadoEm: linhas[i].alcancadoEm, acima: i > 0 ? linhas[i - 1].pontos : null }; })(),
         areas: [...areas.entries()].map(([area, v]) => ({ area, pessoas: v.pessoas, pontos: v.pontos, media: Math.round(v.pontos / v.pessoas) }))
           .sort((a, b) => b.pontos - a.pontos),
         total: linhas.length,
@@ -1054,7 +1074,7 @@ export async function setupMissoes(kit: Kit) {
       const email = userOf(req);
       const [rk, pa] = await Promise.all([rankingPitch(kit), kit.lakebase.query(`SELECT email, nome, area FROM ${S}.participante`)]);
       const pessoa = new Map(pa.rows.map((r) => [str(r.email), { nome: str(r.nome), area: str(r.area) }]));
-      const lista = rk.map((r, i) => ({ posicao: i + 1, nome: pessoa.get(r.email)?.nome ?? '', area: pessoa.get(r.email)?.area ?? '', nota: r.nota, eu: r.email === email }));
+      const lista = rk.map((r, i) => ({ posicao: i + 1, nome: pessoa.get(r.email)?.nome ?? '', area: pessoa.get(r.email)?.area ?? '', nota: r.nota, alcancadoEm: r.alcancadoEm, eu: r.email === email }));
       res.json({ pessoas: lista.slice(0, 250), eu: lista.find((x) => x.eu) ?? null, total: lista.length, premiados: 10, camisetas: 200, abre: DATAS.fase2Inicio, fecha: DATAS.fase2Fim, encerrado: hoje(req) > DATAS.fase2Fim });
     }));
     if (JORNADA_DADOS && CHAT_DADOS) rotasConectores(app, { userOf });
@@ -1077,8 +1097,8 @@ export async function setupMissoes(kit: Kit) {
       const linhas = await calcularC(hojeVale(req));
       const ultimo = await kit.lakebase.query(`SELECT email, MAX(criado_em) AS ultimo, COUNT(*) FILTER (WHERE tipo = 'pergunta') AS perguntas FROM ${S}.evento GROUP BY email`);
       const u = new Map(ultimo.rows.map((r) => [str(r.email), r]));
-      res.json(linhas.sort((a, b) => b.pontos - a.pontos).map((l) => ({
-        email: l.email, nome: l.nome, area: l.area, registrado: l.registrado, pontos: l.pontos,
+      res.json([...linhas].sort(porPontos).map((l) => ({
+        email: l.email, nome: l.nome, area: l.area, registrado: l.registrado, pontos: l.pontos, alcancadoEm: l.alcancadoEm,
         perguntas: num(u.get(l.email)?.perguntas), ultimoAcesso: u.get(l.email)?.ultimo ?? null,
         missoes: Object.fromEntries(CFG.missoes.map((m) => [m.codigo, Boolean(l.missoes[m.codigo]?.concluida_em)])),
         genieOne: Object.fromEntries(CFG.missoes.map((m) => [m.codigo, Boolean(l.missoes[m.codigo]?.genie_one)])),
@@ -1234,13 +1254,13 @@ export async function setupMissoes(kit: Kit) {
       ]);
       const nomes = new Map(linhas.map((l) => [l.email, l]));
       const reagi = new Set(reac.rows.map((r) => str(r.publicacao_id)));
-      const lideres = linhas.filter((l) => l.registrado).sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome)).slice(0, 3)
-        .map((l, i) => ({ posicao: i + 1, nome: l.nome, area: l.area, pontos: l.pontos }));
+      const lideres = linhas.filter((l) => l.registrado).sort(porPontos).slice(0, 3)
+        .map((l, i) => ({ posicao: i + 1, nome: l.nome, area: l.area, pontos: l.pontos, alcancadoEm: l.alcancadoEm }));
       res.json({
         publicacoes: pub.rows.map((r) => pubView(r, email, reagi)),
         minhas: minhas.rows.map((r) => pubView(r, email, reagi)),
         hall: { lideres, hackdayProvisorio: hojeVale(req) <= fechaPitch(),
-          hackday: hd.slice(0, 10).map((r, i) => ({ posicao: i + 1, nome: str(nomes.get(r.email)?.nome ?? r.email), area: str(nomes.get(r.email)?.area ?? ''), nota: r.nota })) },
+          hackday: hd.slice(0, 10).map((r, i) => ({ posicao: i + 1, nome: str(nomes.get(r.email)?.nome ?? r.email), area: str(nomes.get(r.email)?.area ?? ''), nota: r.nota, alcancadoEm: r.alcancadoEm })) },
         pontosDestaque: PONTOS.destaque,
       });
     }));

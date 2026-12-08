@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { celCsv } from '../shared/csv';
+import { paraIso, porQuemAlcancouPrimeiro } from '../shared/desempate';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Application, Request, Response } from 'express';
@@ -101,8 +102,8 @@ interface Ctx {
   aoConcluir: (email: string, modo: string, duracao: number, req: Request) => Promise<void>;
   /** Example pitch of the company in the language of the request (empty: the default example). */
   exemplo: (req: Request) => string;
-  /** Ranking of the best evaluation scores (position 1 first). */
-  ranking: () => Promise<{ email: string; nota: number; em: string }[]>;
+  /** Ranking of the best evaluation scores (position 1 first); alcancadoEm is when the first evaluation with the best score ended. */
+  ranking: () => Promise<{ email: string; nota: number; alcancadoEm: string | null }[]>;
 }
 
 export const PITCH_DDL = (S: string) => [
@@ -415,7 +416,11 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     if (!guard(req, res)) return;
     const { rows } = await q(`SELECT p.*, pa.nome, pa.area FROM ${S}.pitch p LEFT JOIN ${S}.participante pa USING (email)
       WHERE p.status IN ('avaliado', 'anulado', 'sem_fala') ORDER BY p.nota DESC NULLS LAST, p.concluido_em LIMIT 500`);
-    res.json(rows.map((r) => ({ ...vista(r), email: s(r.email), nome: r.nome ? s(r.nome) : s(r.email), area: r.area ? s(r.area) : '', resumo: r.resumo ?? null })));
+    // alcancadoEm: the person's instant in the ranking (first evaluation with her best score), the tie-break of the list.
+    const alcancou = new Map((await ctx.ranking()).map((x) => [x.email, x.alcancadoEm]));
+    const lista = rows.map((r) => ({ ...vista(r), email: s(r.email), nome: r.nome ? s(r.nome) : s(r.email), area: r.area ? s(r.area) : '', resumo: r.resumo ?? null,
+      alcancadoEm: alcancou.get(s(r.email)) ?? null }));
+    res.json(lista.sort(porQuemAlcancouPrimeiro((x) => x.nota ?? -1)));
   }));
   // Summaries still missing (official pitches evaluated before this feature or whose summary failed): up to 15 per click.
   app.post('/api/admin/pitch/resumos', wrap(async (req, res) => {
@@ -429,11 +434,13 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
   // One line per person (her best official pitch) with the summary: for the follow-up and the next year's plans.
   app.get('/api/admin/pitch/resumos.csv', wrap(async (req, res) => {
     if (!guard(req, res)) return;
-    const { rows } = await q(`SELECT DISTINCT ON (p.email) p.id, p.email, p.nota, p.resumo, pa.nome, pa.area FROM ${S}.pitch p LEFT JOIN ${S}.participante pa USING (email)
+    const { rows } = await q(`SELECT DISTINCT ON (p.email) p.id, p.email, p.nota, p.concluido_em, p.resumo, pa.nome, pa.area FROM ${S}.pitch p LEFT JOIN ${S}.participante pa USING (email)
       WHERE p.modo = 'avaliacao' AND p.status = 'avaliado' ORDER BY p.email, p.nota DESC NULLS LAST, p.concluido_em`);
     const c = celCsv;
     const cab = ['nome', 'email', 'area', 'nota', 'caso', 'problema', 'resultado', 'dados', 'ferramentas', 'valor', 'maturidade', 'oportunidade', 'tema_oportunidade', 'proximo_passo'];
-    const linhas = rows.sort((a, b) => n(b.nota) - n(a.nota)).map((r) => {
+    // Same order as the ranking: best score, then whoever reached it first (the row is already the first with the best score), then the e-mail.
+    const ordem = porQuemAlcancouPrimeiro<{ email: string; alcancadoEm: string | null; r: Record<string, unknown> }>((x) => n(x.r.nota));
+    const linhas = rows.map((r) => ({ email: s(r.email), alcancadoEm: paraIso(r.concluido_em), r })).sort(ordem).map(({ r }) => {
       const x = ResumoPitch.safeParse(r.resumo ?? {}); const z0 = x.success ? x.data : null;
       return [r.nome ?? r.email, r.email, r.area, r.nota, z0?.caso, z0?.problema, z0?.resultado, z0?.dados.join('; '), z0?.ferramentas.join('; '), z0?.valor, z0?.maturidade, z0?.oportunidade.tipo, z0?.oportunidade.tema, z0?.proximo_passo].map(c).join(',');
     });

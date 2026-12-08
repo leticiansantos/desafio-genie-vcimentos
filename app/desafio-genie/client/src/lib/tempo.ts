@@ -9,3 +9,15 @@ export function useSegundos(desde: number | null, ativo: boolean, ate?: number |
   return Math.max(0, ((ate ?? agora) - desde) / 1000);
 }
 export const fmtSeg = (s: number) => s.toLocaleString(localeAtual(), { maximumFractionDigits: s < 10 ? 1 : 0 });
+
+const FUSO_PROGRAMA = 'America/Sao_Paulo';
+/** "dd/mm hh:mm" in Brasília time (the server sends ISO 8601 UTC); empty when the value is missing or invalid. */
+export function fmtAlcancou(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO_PROGRAMA, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month} ${p.hour}:${p.minute}`;
+}

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { celCsv } from '../shared/csv';
+import { paraIso, porQuemAlcancouPrimeiro } from '../shared/desempate';
 import { join } from 'node:path';
 import type { Application, Request, Response } from 'express';
 import { z } from 'zod';
@@ -379,19 +380,19 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
     if (!isEmbaixador(userOf(req))) { res.status(403).json({ error: 'Só os embaixadores.' }); return; }
     const { rows } = await q(`SELECT i.email, p.nome, p.area, i.tema, i.caso_id, i.fonte_dados, i.problema, i.camiseta, i.unidade, i.criado_em, i.atualizado_em
       FROM ${S}.inscricao_pitch i LEFT JOIN ${S}.participante p ON p.email = i.email ORDER BY i.criado_em`);
-    // Position in the pitch ranking (best evaluated score, then the earliest): the T-shirt goes to the top 200, the kit to the top 10.
+    // Position in the pitch ranking (best evaluated score, then whoever reached it first, then the e-mail): the T-shirt goes to the top 200, the kit to the top 10.
     const rk = (await q(`SELECT DISTINCT ON (email) email, nota, concluido_em FROM ${S}.pitch WHERE modo = 'avaliacao' AND status = 'avaliado' AND nota IS NOT NULL
       ORDER BY email, nota DESC, concluido_em ASC`).catch(() => ({ rows: [] as Record<string, unknown>[] }))).rows
-      .map((r) => ({ email: txt(r.email), nota: Number(r.nota), em: r.concluido_em instanceof Date ? r.concluido_em.toISOString() : txt(r.concluido_em) }))
-      .sort((x, y) => y.nota - x.nota || x.em.localeCompare(y.em));
-    const pos = new Map(rk.map((r, i) => [r.email, { posicao: i + 1, nota: r.nota }]));
+      .map((r) => ({ email: txt(r.email), nota: Number(r.nota), alcancadoEm: paraIso(r.concluido_em) }))
+      .sort(porQuemAlcancouPrimeiro((x) => x.nota));
+    const pos = new Map(rk.map((r, i) => [r.email, { posicao: i + 1, nota: r.nota, alcancadoEm: r.alcancadoEm }]));
     const premio = (e: string) => { const p = pos.get(e); return !p ? 'sem pitch avaliado' : p.posicao <= 10 ? 'top 10: camiseta + kit + curso' : p.posicao <= 200 ? 'camiseta' : 'sem prêmio'; };
     const cel = celCsv;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="inscricoes-genie-pitch.csv"');
-    res.send('\ufeff' + ['email;nome;area;tema;caso;dados;problema;camiseta;unidade;inscrito_em;atualizado_em;posicao_ranking;nota;premio',
+    res.send('\ufeff' + ['email;nome;area;tema;caso;dados;problema;camiseta;unidade;inscrito_em;atualizado_em;posicao_ranking;nota;alcancado_em;premio',
       ...rows.map((r) => [r.email, r.nome, r.area, r.tema, r.caso_id, r.fonte_dados, r.problema, r.camiseta, r.unidade, r.criado_em, r.atualizado_em,
-        pos.get(txt(r.email))?.posicao ?? '', pos.get(txt(r.email))?.nota ?? '', premio(txt(r.email))].map(cel).join(';'))].join('\r\n'));
+        pos.get(txt(r.email))?.posicao ?? '', pos.get(txt(r.email))?.nota ?? '', pos.get(txt(r.email))?.alcancadoEm ?? '', premio(txt(r.email))].map(cel).join(';'))].join('\r\n'));
   }));
 }
 

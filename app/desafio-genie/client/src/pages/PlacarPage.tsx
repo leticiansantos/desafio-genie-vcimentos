@@ -6,6 +6,7 @@ import { Crown, Medal } from 'lucide-react';
 import { getJson, PlacarSchema, type Placar } from '../api';
 import { LoadError, PageHeader, PersonMark } from '../components/ui';
 import { localeAtual, useIdioma } from '../i18n';
+import { fmtAlcancou } from '../lib/tempo';
 
 type Pessoa = Placar['pessoas'][number];
 
@@ -86,18 +87,20 @@ export function PlacarPage({ embutido = false }: { embutido?: boolean }) {
             <TabsContent value="pessoas">
               <Card className="shadow-none py-0"><CardContent className="p-0">
                 <Table>
-                  <TableHeader><TableRow><TableHead className="w-14 pl-4">#</TableHead><TableHead>{t('ranking.nome')}</TableHead><TableHead className="hidden sm:table-cell">{t('ranking.area')}</TableHead><TableHead className="text-right pr-4">{t('ranking.pontos')}</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead className="w-14 pl-4">#</TableHead><TableHead>{t('ranking.nome')}</TableHead><TableHead className="hidden sm:table-cell">{t('ranking.area')}</TableHead><TableHead className="hidden sm:table-cell">{t('ranking.alcancouEm')}</TableHead><TableHead className="text-right pr-4">{t('ranking.pontos')}</TableHead></TableRow></TableHeader>
                   <TableBody>{d.pessoas.map((p) => (
                     <TableRow key={p.posicao} className={p.eu ? 'bg-[var(--brand-soft)] hover:bg-[var(--brand-soft)]' : ''}>
                       <TableCell className="pl-4 tnum text-muted-foreground">{p.posicao}</TableCell>
                       <TableCell><div className="flex items-center gap-2.5 min-w-0"><PersonMark name={p.nome} size={28} />
-                        <div className="min-w-0"><div className="font-medium truncate">{p.nome}{p.eu ? ` ${t('ranking.voce')}` : ''}</div><div className="text-xs text-muted-foreground sm:hidden truncate">{p.area}</div></div></div></TableCell>
+                        <div className="min-w-0"><div className="font-medium truncate">{p.nome}{p.eu ? ` ${t('ranking.voce')}` : ''}</div><div className="text-xs text-muted-foreground sm:hidden truncate">{p.area}</div>{fmtAlcancou(p.alcancadoEm) && <div className="text-xs text-muted-foreground sm:hidden tnum">{t('ranking.alcancouEm')} {fmtAlcancou(p.alcancadoEm)}</div>}</div></div></TableCell>
                       <TableCell className="hidden sm:table-cell text-muted-foreground">{p.area}</TableCell>
+                      <TableCell className="hidden sm:table-cell text-muted-foreground tnum">{fmtAlcancou(p.alcancadoEm) || '–'}</TableCell>
                       <TableCell className="text-right pr-4 font-semibold tnum">{p.pontos}</TableCell>
                     </TableRow>
                   ))}</TableBody>
                 </Table>
               </CardContent></Card>
+              <p className="text-xs text-muted-foreground mt-2">{t('ranking.desempate')}</p>
               {d.total > d.pessoas.length && <p className="text-xs text-muted-foreground mt-2">{t('ranking.mostrando', { total: d.total })}</p>}
             </TabsContent>
             <TabsContent value="areas">

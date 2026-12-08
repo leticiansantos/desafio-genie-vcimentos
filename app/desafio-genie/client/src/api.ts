@@ -34,7 +34,7 @@ export type Me = z.infer<typeof MeSchema>;
 export type MissaoView = z.infer<typeof MissaoSchema>;
 
 export const PlacarSchema = z.object({
-  pessoas: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), pontos: z.number(), eu: z.boolean() })),
+  pessoas: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), pontos: z.number(), alcancadoEm: z.string().nullish(), eu: z.boolean() })),
   eu: z.object({ posicao: z.number(), pontos: z.number(), acima: z.number().nullable() }).nullable(),
   areas: z.array(z.object({ area: z.string(), pessoas: z.number(), pontos: z.number(), media: z.number() })),
   total: z.number(),

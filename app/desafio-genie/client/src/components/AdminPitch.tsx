@@ -8,12 +8,13 @@ import { Ban, Download, Eye } from 'lucide-react';
 import { getJson, PitchSchema, post } from '../api';
 import { useMe } from '../lib/me';
 import { celCsv } from '../../../shared/csv';
+import { fmtAlcancou } from '../lib/tempo';
 import { LoadError, PersonMark } from './ui';
 
 const ResumoSchema = z.object({ caso: z.string().default(''), area: z.string().default(''), problema: z.string().default(''), resultado: z.string().default(''),
   dados: z.array(z.string()).default([]), ferramentas: z.array(z.string()).default([]), valor: z.string().default(''), maturidade: z.string().default('ideia'),
   oportunidade: z.object({ tipo: z.string().default('treinamento'), tema: z.string().default('') }).default({ tipo: 'treinamento', tema: '' }), proximo_passo: z.string().default('') });
-const ListaSchema = z.array(PitchSchema.extend({ email: z.string(), nome: z.string(), area: z.string(), resumo: ResumoSchema.nullable().catch(null).default(null) }));
+const ListaSchema = z.array(PitchSchema.extend({ email: z.string(), nome: z.string(), area: z.string(), resumo: ResumoSchema.nullable().catch(null).default(null), alcancadoEm: z.string().nullish() }));
 const MATURIDADE: Record<string, string> = { ideia: 'Ideia', prototipo: 'Protótipo com dados', em_uso: 'Em uso' };
 const OPORTUNIDADE: Record<string, string> = { treinamento: 'Treinamento', projeto: 'Projeto', divulgar: 'Caso para divulgar' };
 const OPORTUNIDADE_TITULO: Record<string, string> = { treinamento: 'Treinamentos pedidos nos pitches', projeto: 'Projetos pedidos nos pitches', divulgar: 'Casos para divulgar' };
@@ -34,15 +35,17 @@ export function AdminPitch() {
   }, []);
   useEffect(carregar, [carregar]);
 
-  // Best evaluated pitch per person; ties go to whoever got there first (same rule as the server).
+  // Best evaluated pitch per person; ties go to whoever got there first (same rule as the server): alcancadoEm = when the
+  // best score was reached (server, ISO UTC); old servers do not send it, so fall back to the pitch start. Last tie-break: e-mail.
+  const quando = (p: Item) => p.alcancadoEm ?? p.iniciadoEm;
   const ranking = useMemo(() => {
     const melhor = new Map<string, Item>();
     for (const p of lista ?? []) {
       if (p.modo !== 'avaliacao' || p.status !== 'avaliado' || p.nota === null) continue;
       const atual = melhor.get(p.email);
-      if (!atual || (p.nota > (atual.nota ?? 0)) || (p.nota === atual.nota && p.iniciadoEm < atual.iniciadoEm)) melhor.set(p.email, p);
+      if (!atual || (p.nota > (atual.nota ?? 0)) || (p.nota === atual.nota && quando(p) < quando(atual))) melhor.set(p.email, p);
     }
-    return [...melhor.values()].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || a.iniciadoEm.localeCompare(b.iniciadoEm));
+    return [...melhor.values()].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || quando(a).localeCompare(quando(b)) || a.email.localeCompare(b.email));
   }, [lista]);
 
   if (erro) return <LoadError what={`Não foi possível carregar os pitches: ${erro}`} onRetry={carregar} />;
@@ -73,7 +76,7 @@ export function AdminPitch() {
     if (r.ok) { setAberto(null); setMotivo(''); carregar(); }
   };
   const baixar = () => {
-    const linhas = [['posicao', 'nome', 'email', 'area', 'nota', 'caso', 'data'], ...ranking.map((p, i) => [i + 1, p.nome, p.email, p.area, p.nota ?? '', p.caso, p.iniciadoEm.slice(0, 10)])];
+    const linhas = [['posicao', 'nome', 'email', 'area', 'nota', 'caso', 'data', 'alcancou_em'], ...ranking.map((p, i) => [i + 1, p.nome, p.email, p.area, p.nota ?? '', p.caso, p.iniciadoEm.slice(0, 10), fmtAlcancou(quando(p))])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map((l) => l.map(celCsv).join(';')).join('\n')], { type: 'text/csv' }));
     a.download = 'ranking-pitch.csv'; a.click();
@@ -106,7 +109,7 @@ export function AdminPitch() {
       )}
       <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
         <Table>
-          <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>Pessoa</TableHead><TableHead>Caso</TableHead><TableHead>Oportunidade</TableHead><TableHead className="text-right">Maior nota</TableHead><TableHead className="pr-4 text-right">Ações</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>Pessoa</TableHead><TableHead>Caso</TableHead><TableHead>Oportunidade</TableHead><TableHead className="text-right">Maior nota</TableHead><TableHead>Alcançou em</TableHead><TableHead className="pr-4 text-right">Ações</TableHead></TableRow></TableHeader>
           <TableBody>{ranking.map((p, i) => (
             <TableRow key={p.id} className={`${i < 10 ? '' : 'opacity-75'} ${i === 9 && ranking.length > 10 ? 'border-b-2 border-[var(--lava)]' : ''}`}>
               <TableCell className={`pl-4 font-semibold tnum ${i < 10 ? 'text-[var(--lava)]' : 'text-muted-foreground'}`}>{i + 1}º</TableCell>
@@ -114,10 +117,12 @@ export function AdminPitch() {
               <TableCell className="max-w-80 truncate text-sm">{p.resumo?.caso || p.caso}</TableCell>
               <TableCell className="text-xs text-muted-foreground">{p.resumo ? `${OPORTUNIDADE[p.resumo.oportunidade.tipo] ?? p.resumo.oportunidade.tipo} · ${MATURIDADE[p.resumo.maturidade] ?? p.resumo.maturidade}` : 'resumo pendente'}</TableCell>
               <TableCell className={`text-right font-display text-lg tnum ${faixa(p.nota ?? 0)}`}>{p.nota}</TableCell>
+              <TableCell className="text-xs text-muted-foreground tnum whitespace-nowrap">{fmtAlcancou(quando(p)) || '–'}</TableCell>
               <TableCell className="pr-4 text-right"><Button size="sm" variant="ghost" onClick={() => setAberto(p)}><Eye className="size-4" />Ver</Button></TableCell>
             </TableRow>
           ))}</TableBody>
         </Table>
+        <p className="px-4 py-2 text-xs text-muted-foreground">Empate: fica na frente quem chegou primeiro à nota (data e horário de Brasília).</p>
         {ranking.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{abre ? `Nenhum pitch avaliado ainda. O pitch abre em ${br(abre)} e fecha em ${br(fecha)}.` : 'Nenhum pitch avaliado ainda.'}</p>}
       </CardContent></Card>
 

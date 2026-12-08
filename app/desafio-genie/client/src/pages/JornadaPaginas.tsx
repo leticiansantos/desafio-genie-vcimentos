@@ -9,9 +9,10 @@ import { ProgramaEmpresa } from '../components/ProgramaEmpresa';
 import { useMe } from '../lib/me';
 import { FotoPremio, PremiosJornada } from '../components/PremiosJornada';
 import { useIdioma } from '../i18n';
+import { fmtAlcancou } from '../lib/tempo';
 
 const RankingSchema = z.object({
-  pessoas: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), nota: z.number(), eu: z.boolean() })),
+  pessoas: z.array(z.object({ posicao: z.number(), nome: z.string(), area: z.string(), nota: z.number(), alcancadoEm: z.string().nullish(), eu: z.boolean() })),
   eu: z.object({ posicao: z.number(), nota: z.number() }).nullable(), total: z.number(), premiados: z.number(), camisetas: z.number().default(200), abre: z.string().default(''), fecha: z.string(), encerrado: z.boolean(),
 });
 
@@ -40,15 +41,15 @@ export function RankingJornada() {
             : <p className="text-sm text-muted-foreground">{t('jornada.ranking.semPitch')} <Link to={'/pitch' + hojeParam()} className="text-[var(--brand)] hover:underline">{t('jornada.ranking.irPitch')}</Link></p>}
           <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
             <Table>
-              <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>{t('jornada.ranking.pessoa')}</TableHead><TableHead>{t('jornada.ranking.area')}</TableHead><TableHead className="text-right pr-4">{t('jornada.ranking.nota')}</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead className="pl-4 w-12">#</TableHead><TableHead>{t('jornada.ranking.pessoa')}</TableHead><TableHead>{t('jornada.ranking.area')}</TableHead><TableHead className="hidden sm:table-cell">{t('jornada.ranking.alcancouEm')}</TableHead><TableHead className="text-right pr-4">{t('jornada.ranking.nota')}</TableHead></TableRow></TableHeader>
               <TableBody>
-                {d.pessoas.length === 0 && <TableRow><TableCell colSpan={4} className="pl-4 text-muted-foreground">{d.abre && !d.encerrado ? t('jornada.rk.abre', { data: fmtData(d.abre) }) : t('jornada.ranking.vazio')}</TableCell></TableRow>}
+                {d.pessoas.length === 0 && <TableRow><TableCell colSpan={5} className="pl-4 text-muted-foreground">{d.abre && !d.encerrado ? t('jornada.rk.abre', { data: fmtData(d.abre) }) : t('jornada.ranking.vazio')}</TableCell></TableRow>}
                 {d.pessoas.map((p) => (<Fragment key={`${p.posicao}-${p.nome}`}>
-                  {p.posicao === d.premiados + 1 && <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="py-1 pl-4 text-[11px] font-semibold uppercase tracking-wide text-[var(--brand)]">▲ {t('jornada.rk.linha10')}</TableCell></TableRow>}
-                  {p.posicao === d.camisetas + 1 && <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="py-1 pl-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">▲ {t('jornada.rk.linha200')}</TableCell></TableRow>}
+                  {p.posicao === d.premiados + 1 && <TableRow className="hover:bg-transparent"><TableCell colSpan={5} className="py-1 pl-4 text-[11px] font-semibold uppercase tracking-wide text-[var(--brand)]">▲ {t('jornada.rk.linha10')}</TableCell></TableRow>}
+                  {p.posicao === d.camisetas + 1 && <TableRow className="hover:bg-transparent"><TableCell colSpan={5} className="py-1 pl-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">▲ {t('jornada.rk.linha200')}</TableCell></TableRow>}
                   <TableRow className={`${p.eu ? 'bg-[var(--brand-soft)]' : p.posicao <= d.premiados ? 'bg-[var(--brand-soft)]/30' : ''}`}>
                     <TableCell className="pl-4 tnum font-medium">{p.posicao}{p.posicao <= d.premiados && <Trophy className="ml-1 inline size-3.5 text-[var(--brand)]" />}</TableCell>
-                    <TableCell>{p.nome}{p.eu && <span className="ml-1.5 rounded-full bg-[var(--brand)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{t('jornada.rk.voce')}</span>}{p.posicao <= d.camisetas && <Shirt role="img" className="ml-1.5 inline size-3.5 text-muted-foreground" aria-label={t('jornada.premios.camiseta')} />}</TableCell><TableCell className="text-muted-foreground">{p.area}</TableCell><TableCell className="text-right pr-4 tnum font-semibold">{p.nota}</TableCell>
+                    <TableCell>{p.nome}{p.eu && <span className="ml-1.5 rounded-full bg-[var(--brand)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{t('jornada.rk.voce')}</span>}{p.posicao <= d.camisetas && <Shirt role="img" className="ml-1.5 inline size-3.5 text-muted-foreground" aria-label={t('jornada.premios.camiseta')} />}{fmtAlcancou(p.alcancadoEm) && <div className="text-xs text-muted-foreground tnum sm:hidden">{t('jornada.ranking.alcancouEm')} {fmtAlcancou(p.alcancadoEm)}</div>}</TableCell><TableCell className="text-muted-foreground">{p.area}</TableCell><TableCell className="hidden sm:table-cell text-muted-foreground tnum">{fmtAlcancou(p.alcancadoEm) || '–'}</TableCell><TableCell className="text-right pr-4 tnum font-semibold">{p.nota}</TableCell>
                   </TableRow>
                 </Fragment>))}
               </TableBody>
@@ -58,6 +59,7 @@ export function RankingJornada() {
             <Alert><AlertDescription className="flex flex-wrap items-center gap-2">{t('jornada.rk.fora')}
               <Button size="sm" variant="outline" className="gap-1.5" asChild><Link to="/dados?aba=casos"><Rocket className="size-3.5" />{t('jornada.rk.levar')}</Link></Button></AlertDescription></Alert>
           )}
+          <p className="text-xs text-muted-foreground">{t('jornada.ranking.desempate')}</p>
           <p className="text-xs text-muted-foreground">{d.encerrado ? t('jornada.ranking.final') : t('jornada.ranking.provisorio', { data: fmtData(d.fecha) })}</p>
         </>
       )}
