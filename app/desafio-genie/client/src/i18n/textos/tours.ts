@@ -89,7 +89,7 @@ export const tours = secao({
         p3: 'Compartilhe a tela do Genie One (obrigatório), mostre a pergunta que você fez e explique o resultado. Fale da dor, do caso e do resultado com número.',
         p4: 'O cronômetro avisa no último minuto e aos 30 segundos; no zero o pitch encerra sozinho.',
         p5: 'O áudio e a tela não são gravados. Fica só o texto transcrito e a avaliação.',
-        p6: 'As 10 maiores notas ganham prêmios: veja as fotos na página Sobre ou nesta sala.',
+        p6: 'Os 200 primeiros do ranking ganham a camiseta e o diploma de participação: veja as fotos na página Sobre ou nesta sala.',
       },
       aprenda: {
         titulo: 'Aprenda',
@@ -224,7 +224,7 @@ export const tours = secao({
         p3: 'Share your Genie One screen (required), show the question you asked and explain the result. Talk about the pain, the case and the result, with a number.',
         p4: 'The timer warns you in the last minute and at 30 seconds; at zero the pitch ends on its own.',
         p5: 'The audio and the screen are not recorded. Only the transcribed text and the evaluation are kept.',
-        p6: 'The top 10 scores win prizes: see the photos on the About page or in this room.',
+        p6: 'The top 200 get the T-shirt and a participation certificate: see the photos on the About page or in this room.',
       },
       aprenda: {
         titulo: 'Learn',
@@ -359,7 +359,7 @@ export const tours = secao({
         p3: 'Comparte la pantalla de Genie One (obligatorio), muestra la pregunta que hiciste y explica el resultado. Habla del dolor, del caso y del resultado, con un número.',
         p4: 'El cronómetro avisa en el último minuto y a los 30 segundos; al llegar a cero el pitch termina solo.',
         p5: 'El audio y la pantalla no se graban. Solo queda el texto transcrito y la evaluación.',
-        p6: 'Las 10 mejores notas ganan premios: mira las fotos en la página Acerca de o en esta sala.',
+        p6: 'Los 200 primeros del ranking ganan la camiseta y el diploma de participación: mira las fotos en la página Acerca de o en esta sala.',
       },
       aprenda: {
         titulo: 'Aprende',

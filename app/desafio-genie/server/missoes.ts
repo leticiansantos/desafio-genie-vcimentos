@@ -320,9 +320,9 @@ function appUrl(req: Request): string {
   return /^[a-z0-9.-]+\.databricksapps\.com$/i.test(h) ? `https://${h}` : '';
 }
 const ICS_TEXTO: Record<'pt' | 'en' | 'es', { aberta: (a: string, f: string) => string; app: string; alarme: string }> = {
-  pt: { aberta: (a, f) => `Missão aberta de ${a} a ${f}.`, app: 'App', alarme: 'Nova missão no app Desafio Genie' },
-  en: { aberta: (a, f) => `Mission open from ${a} to ${f}.`, app: 'App', alarme: 'New mission in the Desafio Genie app' },
-  es: { aberta: (a, f) => `Misión abierta del ${a} al ${f}.`, app: 'App', alarme: 'Nueva misión en la app Desafio Genie' },
+  pt: { aberta: (a, f) => `Missão aberta de ${a} a ${f}.`, app: 'App', alarme: 'Nova missão no app Desafio +IA' },
+  en: { aberta: (a, f) => `Mission open from ${a} to ${f}.`, app: 'App', alarme: 'New mission in the +AI Challenge app' },
+  es: { aberta: (a, f) => `Misión abierta del ${a} al ${f}.`, app: 'App', alarme: 'Nueva misión en la app Desafío +AI' },
 };
 /** Missions in the person's calendar, in their language (dates in ISO order are shown as in each language). */
 function ics(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
@@ -336,7 +336,7 @@ function ics(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
     const desc = `${tm.tema}. ${tx.aberta(dataEm(m.abre), dataEm(m.fecha))}${url ? ` ${tx.app}: ${url}` : ''}`;
     lines.push('BEGIN:VEVENT', `UID:${m.codigo}-${CFG.empresa_curta.replace(/\W/g, '')}@missoes-genie`, `SEQUENCE:${AGENDA_VERSAO}`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=America/Sao_Paulo:${d}T090000`, `DTEND;TZID=America/Sao_Paulo:${d}T091500`,
-      `SUMMARY:Desafio Genie · ${m.codigo} ${tm.titulo}`, `DESCRIPTION:${desc.replace(/,/g, '\\,')}`,
+      `SUMMARY:Desafio +IA · ${m.codigo} ${tm.titulo}`, `DESCRIPTION:${desc.replace(/,/g, '\\,')}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${tx.alarme}`, 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
@@ -346,13 +346,13 @@ function ics(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
 /** "Seus dados" journey: the three dates of the challenge (end of phase 1, pitch opening and pitch closing). */
 function icsJornada(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
   const T = {
-    pt: [['fase1', 'Desafio Genie · fim da Fase 1', 'Último dia para os 4 passos da Fase 1.'], ['abre', 'Desafio Genie · Genie Pitch abre', 'Grave o seu pitch com os seus dados.'], ['fecha', 'Desafio Genie · último dia do Genie Pitch', 'Último dia para gravar o pitch avaliado.']],
-    en: [['fase1', 'Genie Challenge · end of Phase 1', 'Last day for the 4 steps of Phase 1.'], ['abre', 'Genie Challenge · Genie Pitch opens', 'Record your pitch with your data.'], ['fecha', 'Genie Challenge · last day of the Genie Pitch', 'Last day to record the evaluated pitch.']],
-    es: [['fase1', 'Desafío Genie · fin de la Fase 1', 'Último día para los 4 pasos de la Fase 1.'], ['abre', 'Desafío Genie · abre el Genie Pitch', 'Graba tu pitch con tus datos.'], ['fecha', 'Desafío Genie · último día del Genie Pitch', 'Último día para grabar el pitch evaluado.']],
+    pt: [['fase1', 'Desafio +IA · fim da Tarefa 1', 'Último dia para os 4 passos da Tarefa 1.'], ['abre', 'Desafio +IA · Genie Pitch abre', 'Grave o seu pitch com os seus dados.'], ['fecha', 'Desafio +IA · último dia do Genie Pitch', 'Último dia para gravar o pitch avaliado.']],
+    en: [['fase1', '+AI Challenge · end of Task 1', 'Last day for the 4 steps of Task 1.'], ['abre', '+AI Challenge · Genie Pitch opens', 'Record your pitch with your data.'], ['fecha', '+AI Challenge · last day of the Genie Pitch', 'Last day to record the evaluated pitch.']],
+    es: [['fase1', 'Desafío +AI · fin de la Tarea 1', 'Último día para los 4 pasos de la Tarea 1.'], ['abre', 'Desafío +AI · abre el Genie Pitch', 'Graba tu pitch con tus datos.'], ['fecha', 'Desafío +AI · último día del Genie Pitch', 'Último día para grabar el pitch evaluado.']],
   }[l];
   const dia: Record<string, string> = { fase1: DATAS.fase1Fim, abre: DATAS.fase2Inicio, fecha: DATAS.fase2Fim };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Desafio Genie//Seus dados//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Desafio +IA//Seus dados//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const [k, titulo, texto] of T) {
     const d = dia[k].replace(/-/g, '');
     lines.push('BEGIN:VEVENT', `UID:${k}-jornada@desafio-genie`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/Sao_Paulo:${d}T090000`, `DTEND;TZID=America/Sao_Paulo:${d}T091500`,
@@ -1075,7 +1075,7 @@ export async function setupMissoes(kit: Kit) {
       const [rk, pa] = await Promise.all([rankingPitch(kit), kit.lakebase.query(`SELECT email, nome, area FROM ${S}.participante`)]);
       const pessoa = new Map(pa.rows.map((r) => [str(r.email), { nome: str(r.nome), area: str(r.area) }]));
       const lista = rk.map((r, i) => ({ posicao: i + 1, nome: pessoa.get(r.email)?.nome ?? '', area: pessoa.get(r.email)?.area ?? '', nota: r.nota, alcancadoEm: r.alcancadoEm, eu: r.email === email }));
-      res.json({ pessoas: lista.slice(0, 250), eu: lista.find((x) => x.eu) ?? null, total: lista.length, premiados: 10, camisetas: 200, abre: DATAS.fase2Inicio, fecha: DATAS.fase2Fim, encerrado: hoje(req) > DATAS.fase2Fim });
+      res.json({ pessoas: lista.slice(0, 250), eu: lista.find((x) => x.eu) ?? null, total: lista.length, premiados: 0, camisetas: 200, abre: DATAS.fase2Inicio, fecha: DATAS.fase2Fim, encerrado: hoje(req) > DATAS.fase2Fim });
     }));
     if (JORNADA_DADOS && CHAT_DADOS) rotasConectores(app, { userOf });
     if (CHAT_DADOS) rotasSugestoes(app);
@@ -1083,7 +1083,7 @@ export async function setupMissoes(kit: Kit) {
     if (JORNADA_DADOS && CHAT_DADOS) rotasJornada(app, { q: kit.lakebase.query.bind(kit.lakebase), S, userOf, hoje: (req) => hoje(req), isEmbaixador, wrap, idiomaDe });
     if (CHAT_DADOS) rotasDados(app, { q: kit.lakebase.query.bind(kit.lakebase), S, userOf, idiomaDe, isEmbaixador });
     rotasPitch(app, {
-      kit, S, userOf, hoje: (req) => hojeVale(req), hojeVer: (req) => hoje(req), janela: janelaPitch, guard, wrap, ranking: () => rankingPitch(kit),
+      kit, S, userOf, hoje: (req) => hojeVale(req), hojeVer: (req) => hoje(req), janela: janelaPitch, isEmbaixador, guard, wrap, ranking: () => rankingPitch(kit),
       exemplo: (req) => cfgDe(req).exemplo_pitch,
       aoConcluir: async (email, _modo, _duracao, req) => {
         for (const c of ['M6', 'M7']) {
@@ -1181,7 +1181,7 @@ export async function setupMissoes(kit: Kit) {
       const uc = abre !== PACOTE.get(m.codigo)!.abre || fecha !== PACOTE.get(m.codigo)!.fecha ? await sincronizarUC([m.codigo]).catch((e: Error) => `falhou: ${e.message}`) : 'ok';
       const ate = m.fecha.split('-').reverse().slice(0, 2).join('/');
       const url = appUrl(req);
-      res.json({ ok: true, uc, mensagem: `Nova missão no app Desafio Genie: ${m.codigo} · ${m.titulo}. ${m.tema}. Vale até ${ate}.${url ? ` Entre em ${url}` : ''}`, ...visaoAgenda(req) });
+      res.json({ ok: true, uc, mensagem: `Nova missão no app Desafio +IA: ${m.codigo} · ${m.titulo}. ${m.tema}. Vale até ${ate}.${url ? ` Entre em ${url}` : ''}`, ...visaoAgenda(req) });
     }));
     app.post('/api/admin/agenda/:codigo/encerrar', wrap(async (req, res) => {
       if (!guard(req, res)) return;

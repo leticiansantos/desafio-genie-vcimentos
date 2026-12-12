@@ -6,6 +6,7 @@ import { fmtData, getJson, hojeParam, MeusPitchesSchema, PitchConfigSchema, Pitc
 import { bipe, Gravador, Speaker, Tela } from '../lib/pitchVoz';
 import { LoadError, PageHeader } from '../components/ui';
 import { useMe, useTourAuto } from '../lib/me';
+import { pitchAberto } from '../lib/nav';
 import { Premios } from '../components/Premios';
 import { PremiosJornada } from '../components/PremiosJornada';
 import { InscricaoPitch, type Inscricao } from '../components/InscricaoPitch';
@@ -112,6 +113,7 @@ export function PitchPage() {
   const [legenda, setLegenda] = useState<string[]>([]);
   const [verLegenda, setVerLegenda] = useState(true);
   const [telaOn, setTelaOn] = useState(false);
+  const [genieAberto, setGenieAberto] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [resultado, setResultado] = useState<Pitch | null>(null);
   const [historico, setHistorico] = useState<Pitch[]>([]);
@@ -324,6 +326,14 @@ export function PitchPage() {
 
   if (erroCarga) return <LoadError what={t('pitch.erroCarga', { erro: erroCarga })} onRetry={() => window.location.reload()} />;
   if (!cfg) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-96" /><Skeleton className="h-96" /></div></div>;
+  // "Seus dados" journey: until the phase 2 opens, participants only see the opening date (no recording, no practice).
+  if (me?.jornada === 'dados' && !pitchAberto(me) && me.datasJornada) return (
+    <div className="space-y-6">
+      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Pitch" />
+      <Alert className="border-[var(--warn)] bg-[var(--warn)]/10"><AlertDescription><div className="font-semibold text-foreground">{t('jornada.pitchAbre.titulo', { data: fmtData(me.datasJornada.fase2Inicio) })}</div><div className="mt-1">{t('jornada.pitchAbre.texto')}</div></AlertDescription></Alert>
+      <Button variant="ghost" size="sm" className="w-fit" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />{t('pitch.voltarInicio')}</Link></Button>
+    </div>
+  );
 
   const emCurso = fase === 'abertura' || fase === 'falando' || fase === 'enviando' || fase === 'avaliando';
   const bloqueado = !(modo === 'treino' ? (cfg.treinoAberto ?? cfg.aberto) : cfg.aberto) || !cfg.temFala || semInscricao || Boolean(erroInsc);
@@ -342,6 +352,12 @@ export function PitchPage() {
             <Button variant="ghost" size="sm" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />{t('pitch.voltarInicio')}</Link></Button>
           </>
         )} />
+      {me?.jornada === 'dados' && cfg && !cfg.aberto && cfg.hoje < cfg.janela.abre && !emCurso && (
+        <Alert className="border-[var(--warn)] bg-[var(--warn)]/10"><AlertDescription className="space-y-1">
+          <div className="font-semibold text-foreground">{t('jornada.pitchFechado.titulo', { abre: fmtData(cfg.janela.abre) })}</div>
+          <div>{t('jornada.pitchFechado.texto', { abre: fmtData(cfg.janela.abre), fecha: fmtData(cfg.janela.fecha) })}</div>
+        </AlertDescription></Alert>
+      )}
       {(me?.casos || me?.jornada === 'dados') && !emCurso && (
         <Alert className="border-[var(--brand)]/40"><AlertDescription className="space-y-1">
           <div className="font-medium text-foreground">{t(me?.jornada === 'dados' ? 'jornada.pitchRegra.titulo' : 'dados.casos.pitch.titulo')}</div>
@@ -386,9 +402,9 @@ export function PitchPage() {
               <div className="eyebrow mb-1.5">{t('pitch.modo')}</div>
               <div className="grid grid-cols-2 gap-2">
                 {([['treino', t('pitch.treino'), t('pitch.treinoDesc')], ['avaliacao', t('pitch.avaliacao'), t('pitch.avaliacaoDesc')]] as const).map(([k, rotulo, d]) => (
-                  <button key={k} type="button" disabled={emCurso} onClick={() => setModo(k)} aria-pressed={modo === k}
-                    className={`rounded-lg border p-3 text-left text-sm transition-colors ${modo === k ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'bg-card hover:bg-muted'}`}>
-                    <span className="block font-medium">{rotulo}</span><span className="block text-xs text-muted-foreground">{d}</span>
+                  <button key={k} type="button" disabled={emCurso || (k === 'avaliacao' && !cfg.aberto)} onClick={() => setModo(k)} aria-pressed={modo === k}
+                    className={`rounded-lg border p-3 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${modo === k ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'bg-card hover:bg-muted'}`}>
+                    <span className="block font-medium">{rotulo}</span><span className="block text-xs text-muted-foreground">{k === 'avaliacao' && !cfg.aberto && cfg.hoje < cfg.janela.abre ? t('pitch.avaliacaoAbre', { abre: fmtData(cfg.janela.abre) }) : d}</span>
                   </button>
                 ))}
               </div>
@@ -476,9 +492,9 @@ export function PitchPage() {
               <Card data-tour="pitch-preparar" className="shadow-none py-0 gap-0"><CardContent className="p-4 space-y-3 text-sm">
                 <div className="eyebrow eyebrow-brand">{t('pitch.antesDeIniciar')}</div>
                 <ol className="space-y-2.5">
-                  <li className="flex flex-wrap items-center gap-2"><span className="inline-flex size-5 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">1</span>
+                  <li className="flex flex-wrap items-center gap-2"><span className={`inline-flex size-5 items-center justify-center rounded-full text-[11px] font-semibold ${genieAberto ? 'bg-[var(--ok)] text-white' : 'bg-[var(--brand-soft)] text-[var(--brand)]'}`}>{genieAberto ? '✓' : '1'}</span>
                     <span className="flex-1 min-w-48">{t('pitch.passo1')}</span>
-                    {me?.genieOneUrl && <Button size="sm" variant="outline" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />{t('pitch.abrirGenieOne')}</a></Button>}</li>
+                    {me?.genieOneUrl && <Button size="sm" variant="outline" asChild><a href={me.genieOneUrl} target="_blank" rel="noreferrer" onClick={() => setGenieAberto(true)}><ExternalLink className="size-4" />{t('pitch.abrirGenieOne')}</a></Button>}</li>
                   <li className="flex flex-wrap items-center gap-2"><span className={`inline-flex size-5 items-center justify-center rounded-full text-[11px] font-semibold ${telaOn ? 'bg-[var(--ok)] text-white' : 'bg-[var(--brand-soft)] text-[var(--brand)]'}`}>{telaOn ? '✓' : '2'}</span>
                     <span className="flex-1 min-w-48">{t('pitch.passo2a')}<b>{t('pitch.obrigatorio')}</b>{t('pitch.passo2b')}</span>
                     <Button size="sm" variant={telaOn ? 'secondary' : 'default'} onClick={() => void (telaOn ? Promise.resolve(pararTela()) : compartilhar())}><MonitorUp className="size-4" />{telaOn ? t('pitch.telaCompartilhada') : t('pitch.compartilharTelaBtn')}</Button></li>

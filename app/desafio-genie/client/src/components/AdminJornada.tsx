@@ -13,7 +13,7 @@ const Schema = z.object({ fase: z.string(), datas: z.object({ fase1Fim: z.string
   total: N, areas: z.array(N.extend({ area: z.string() })), pessoas: z.array(Pessoa), tamanhos: z.record(z.string(), z.number()),
   extras: z.object({ avaliados: z.number(), resultados: z.number(), interesse: z.number(), perguntas: z.object({ genieOne: z.number(), agente: z.number() }) }).default({ avaliados: 0, resultados: 0, interesse: 0, perguntas: { genieOne: 0, agente: 0 } }) });
 type Andamento = z.infer<typeof Schema>;
-const FASE: Record<string, string> = { fase1: 'Fase 1 aberta', intervalo: 'Entre a Fase 1 e o pitch', fase2: 'Genie Pitch aberto', encerrado: 'Desafio encerrado' };
+const FASE: Record<string, string> = { fase1: 'Tarefa 1 aberta', intervalo: 'Entre a Tarefa 1 e o pitch', fase2: 'Genie Pitch aberto', encerrado: 'Desafio encerrado' };
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '0%');
 const fmt = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
 
@@ -43,7 +43,7 @@ export function AdminJornada() {
         <Kpi label={`2. ${agente}`} value={String(t.agente)} note={`${pct(t.agente, t.cadastrados)} dos cadastrados`} />
         <Kpi label="3. Seus dados" value={String(t.dados)} note={`achados ou planilha (${t.planilhas} com planilha)`} />
         <Kpi label="4. Inscritos" value={String(t.inscritos)} note={Object.keys(d.tamanhos).length ? `camisetas: ${Object.entries(d.tamanhos).map(([k, v]) => `${k} ${v}`).join(' · ')}` : 'nenhuma inscrição ainda'} />
-        <Kpi label="Fase 1 completa" value={String(t.concluiram)} note={`${pct(t.concluiram, t.cadastrados)} fizeram os 4 passos`} />
+        <Kpi label="Tarefa 1 completa" value={String(t.concluiram)} note={`${pct(t.concluiram, t.cadastrados)} fizeram os 4 passos`} />
       </div>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi label="Pitches avaliados" value={String(d.extras.avaliados)} note="pessoas com nota no ranking" />
@@ -132,8 +132,8 @@ function AvisarAtrasados({ d }: { d: Andamento }) {
   const [copiado, setCopiado] = useState<string | null>(null);
   const br = (x: string) => x.split('-').reverse().slice(0, 2).join('/');
   const grupos = [
-    { id: 'fase1', rotulo: 'Fase 1 incompleta', p: d.pessoas.filter((x) => x.feitos < 4),
-      texto: `Oi! Faltam poucos dias para a Fase 1 do Desafio Genie fechar (${br(d.datas.fase1Fim)}). Você já começou: entre no app e termine os 4 passos para concorrer no Genie Pitch.` },
+    { id: 'fase1', rotulo: 'Tarefa 1 incompleta', p: d.pessoas.filter((x) => x.feitos < 4),
+      texto: `Oi! Faltam poucos dias para a Tarefa 1 do Desafio +IA fechar (${br(d.datas.fase1Fim)}). Você já começou: entre no app e termine os 4 passos para concorrer no Genie Pitch.` },
     { id: 'inscricao', rotulo: 'Sem inscrição no pitch', p: d.pessoas.filter((x) => !x.inscricao),
       texto: `Oi! O Genie Pitch vai de ${br(d.datas.fase2Inicio)} a ${br(d.datas.fase2Fim)}. Inscreva-se no app com o tema do seu caso: os 200 primeiros do ranking ganham a camiseta.` },
   ];

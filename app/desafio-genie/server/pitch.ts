@@ -96,6 +96,8 @@ interface Ctx {
   /** Date shown (may be simulated by ambassadors). */
   hojeVer: (req: Request) => string;
   janela: () => { abre: string; fecha: string };
+  /** Ambassadors may practise before the phase 2 opens ("Seus dados" journey); participants may not. */
+  isEmbaixador: (email: string) => boolean;
   guard: (req: Request, res: Response) => boolean;
   wrap: (fn: (req: Request, res: Response) => Promise<void>) => (req: Request, res: Response) => Promise<void>;
   /** A pitch was evaluated: missions M6 (practice) and M7 (evaluation) may be complete now. */
@@ -245,7 +247,7 @@ function corpoBruto(req: Request, max: number): Promise<Buffer> {
 }
 
 export function rotasPitch(app: Application, ctx: Ctx): void {
-  const { kit, S, userOf, hoje, janela, guard, wrap } = ctx;
+  const { kit, S, userOf, hoje, janela, guard, wrap, isEmbaixador } = ctx;
   const gerarResumo = async (id: number) => {
     const { rows } = await q(`SELECT p.transcricao, p.avaliacao, i.tema, i.problema, i.fonte_dados FROM ${S}.pitch p LEFT JOIN ${S}.inscricao_pitch i USING (email) WHERE p.id = $1`, [id]);
     const r = rows[0]; if (!r || !r.transcricao) return;
@@ -269,7 +271,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     despertarStt();
     res.json({
       rubrica: rubricaDe(l), duracaoMax: DURACAO_MAX, ...falasDe(l), exemplo: ctx.exemplo(req) || (l === 'pt' ? EXEMPLO_BOM : EXEMPLO_PADRAO[l]),
-      janela: j, aberto: d >= j.abre && d <= j.fecha, treinoAberto: process.env.JORNADA === 'dados' ? d <= j.fecha : d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts') && l === 'pt',
+      janela: j, aberto: d >= j.abre && d <= j.fecha, treinoAberto: process.env.JORNADA === 'dados' ? d <= j.fecha && (d >= j.abre || isEmbaixador(userOf(req))) : d >= j.abre && d <= j.fecha, hoje: d, temFala: temModelo('stt') && temModelo('default'), temVoz: temModelo('tts') && l === 'pt',
     });
   });
 
@@ -277,8 +279,10 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const email = userOf(req);
     const b = z.object({ modo: z.enum(['treino', 'avaliacao']) }).safeParse(req.body);
     if (!b.success) { res.status(400).json({ error: 'Modo inválido' }); return; }
-    if (!temModelo('stt') || !temModelo('default')) { res.status(400).json({ error: 'Esta instalação ainda não tem o modelo de fala configurado' }); return; }
     const j = janela(); const d = hoje(req);
+    // "Seus dados" journey: before the phase 2 opens, practice is for the ambassadors only; participants wait for the date.
+    if (process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d < j.abre && !isEmbaixador(email)) { res.status(400).json({ error: `O Genie Pitch abre em ${j.abre.split('-').reverse().slice(0, 2).join('/')}` }); return; }
+    if (!temModelo('stt') || !temModelo('default')) { res.status(400).json({ error: 'Esta instalação ainda não tem o modelo de fala configurado' }); return; }
     // "Seus dados" journey: practice is open from now until the end (no score); the evaluation only inside the window.
     const treinoLivre = process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d <= j.fecha;
     if (!treinoLivre && (d < j.abre || d > j.fecha)) { res.status(400).json({ error: `O pitch abre de ${j.abre.split('-').reverse().slice(0, 2).join('/')} a ${j.fecha.split('-').reverse().slice(0, 2).join('/')}` }); return; }

@@ -93,7 +93,7 @@ export function ConfiguracaoPage() {
     const pct = prog.total ? Math.round((prog.feitos / prog.total) * 100) : 0;
     return (
       <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-        <div className="font-display text-2xl">{prog.concluido ? `Pronto: o Desafio Genie da ${curta} está no ar` : 'Configurando o programa'}</div>
+        <div className="font-display text-2xl">{prog.concluido ? `Pronto: o Desafio +IA da ${curta} está no ar` : 'Configurando o programa'}</div>
         <p className="text-sm text-muted-foreground">{prog.concluido ? 'As tabelas do setor foram criadas e o Genie do programa foi atualizado. Agora divulgue o link do app.' : `${prog.etapa}. Leva de 1 a 3 minutos; pode deixar esta página aberta.`}</p>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[var(--ok)] transition-[width]" style={{ width: `${prog.concluido ? 100 : pct}%` }} /></div>
         {prog.concluido ? <Button asChild><a href="/">Abrir o app</a></Button> : <Spinner />}
@@ -103,7 +103,7 @@ export function ConfiguracaoPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Configuração · só embaixadores" title="Configure o Desafio Genie da sua empresa"
+      <PageHeader eyebrow="Configuração · só embaixadores" title="Configure o Desafio +IA da sua empresa"
         description="Seis passos, cerca de 10 minutos. Até concluir, os participantes veem uma página de preparação." />
       <ol className="grid gap-2 sm:grid-cols-6">
         {PASSOS.map((p, i) => (

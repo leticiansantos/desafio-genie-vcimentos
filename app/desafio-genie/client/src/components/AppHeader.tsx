@@ -9,7 +9,7 @@ import { hojeParam } from '../api';
 import { guiaDe } from '../lib/guides';
 import { useMe } from '../lib/me';
 import { nomeExibido } from '../lib/pessoa';
-import { nav } from '../lib/nav';
+import { nav, pitchAberto } from '../lib/nav';
 import { proximoPasso } from '../lib/jornada';
 import { tourDaPagina } from '../lib/tours';
 import { idiomaAtual, useIdioma } from '../i18n';
@@ -33,7 +33,7 @@ export function AppHeader() {
   const [guia, setGuia] = useState(false);
   const simulado = new URLSearchParams(window.location.search).has('hoje');
   const nome = me ? nomeExibido(me) : '';
-  const itens = nav(me?.jornada).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || me?.embaixador) && !n.semTopo);
+  const itens = nav(me?.jornada, pitchAberto(me)).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || me?.embaixador) && !n.semTopo);
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
@@ -41,7 +41,7 @@ export function AppHeader() {
         <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label={t('geral.nav.inicio')}>
           {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={me.jornada === 'dados' ? 25 : 30} largo={me.jornada === 'dados'} />}
           <span className="text-muted-foreground/60 text-sm leading-none" aria-hidden>×</span>
-          {/* "Seus dados" journey: one line (company logo × Databricks · Desafio Genie), no company name under it. */}
+          {/* "Seus dados" journey: one line (company logo × Databricks · Desafio +IA), no company name under it. */}
           {me?.jornada === 'dados' ? <AppBrand /> : (
             <span className="min-w-0">
               <AppBrand />

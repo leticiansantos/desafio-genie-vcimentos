@@ -7,6 +7,7 @@ import { fmtData, getJson, hojeParam, post } from '../api';
 import { useNavigate } from 'react-router';
 import { CadastroCampos, useCadastro } from '../components/Cadastro';
 import { useMe } from '../lib/me';
+import { pitchAberto } from '../lib/nav';
 import { localeAtual, useIdioma } from '../i18n';
 import { Chat } from './Dados';
 import { ChatGeral } from '../components/ChatGeral';
@@ -15,7 +16,6 @@ import { PainelGenie } from '../components/PainelGenie';
 import { ConviteWorkshop } from '../components/ConviteWorkshop';
 import { HistoricoPerguntas, type ItemHistorico } from '../components/HistoricoPerguntas';
 import { FotoPremio } from '../components/PremiosJornada';
-import { ProgramaEmpresa } from '../components/ProgramaEmpresa';
 import { BotaoConectar, CartaoConectores, useConectores } from '../components/Conectores';
 
 const JornadaSchema = z.object({
@@ -70,6 +70,7 @@ function BlocoInscricao({ j, onMudou, variante = 'outline' }: { j: Jornada; onMu
 
 function CardFase({ j, acoes, onMudou }: { j: Jornada; acoes: Acoes; onMudou: () => void }) {
   const { t } = useIdioma();
+  const { me } = useMe();
   const navigate = useNavigate();
   const c = j.checklist;
   const [verPassos, setVerPassos] = useState(false);
@@ -91,9 +92,9 @@ function CardFase({ j, acoes, onMudou }: { j: Jornada; acoes: Acoes; onMudou: ()
               <li>{t('jornada.pronto.r1')}</li><li>{t('jornada.pronto.r2')}</li><li>{t('jornada.pronto.r3')}</li><li>{t('jornada.pronto.r4')}</li>
             </ol>
             <p className="text-xs text-muted-foreground">{t('jornada.pronto.dica')}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
+            {pitchAberto(me) && <div className="flex flex-wrap gap-2 pt-1">
               <Button className="gap-1.5" asChild><Link to={'/pitch' + hojeParam()}><Mic className="size-4" />{t('jornada.passos.treinar')}</Link></Button>
-            </div>
+            </div>}
           </div>
         ) : <p className="text-sm text-muted-foreground">{t('jornada.fase1.premio', { inicio: br(j.datas.fase2Inicio) })}</p>}
         {c.concluida && (
@@ -129,7 +130,7 @@ function CardFase({ j, acoes, onMudou }: { j: Jornada; acoes: Acoes; onMudou: ()
       <p className="text-sm text-muted-foreground">{t(`jornada.${chave}.texto`, { inicio: dataLonga(j.datas.fase2Inicio), fim: dataLonga(j.datas.fase2Fim) })}</p>
       {j.fase !== 'encerrado' && (j.inscricao ? <p className="text-sm">{t('jornada.fase1.p4Feito', { tema: j.inscricao.tema })}</p> : null)}
       {j.fase !== 'encerrado' && <BlocoInscricao j={j} onMudou={onMudou} variante={j.inscricao ? 'outline' : 'default'} />}
-      {j.fase === 'fase2' && j.inscricao && <Button className="gap-1.5" asChild><Link to={'/pitch' + hojeParam()}><Mic className="size-4" />{t('jornada.fase2.botao')}</Link></Button>}
+      {j.fase === 'fase2' && j.inscricao && pitchAberto(me) && <Button className="gap-1.5" asChild><Link to={'/pitch' + hojeParam()}><Mic className="size-4" />{t('jornada.fase2.botao')}</Link></Button>}
     </CardContent></Card>
   );
 }
@@ -143,7 +144,7 @@ const MeusSchema = z.object({ pitches: z.array(z.object({ modo: z.string(), stat
  * Top of the home page, in the same style as the workshop showcase: greeting, a sentence that follows the phase and the public
  * counters (no names) in four equal tiles, the prizes tile linking to Sobre.
  */
-function Topo({ titulo, descricao, mostrarNumeros, feitos = 0, inscrito = false }: { titulo: string; descricao: string; mostrarNumeros: boolean; feitos?: number; inscrito?: boolean }) {
+function Topo({ titulo, descricao, mostrarNumeros, feitos = 0, inscrito = false }: { titulo: string; descricao: string | null; mostrarNumeros: boolean; feitos?: number; inscrito?: boolean }) {
   const { t } = useIdioma();
   const { me } = useMe();
   const [c, setC] = useState<z.infer<typeof ContadoresSchema> | null>(null);
@@ -158,14 +159,16 @@ function Topo({ titulo, descricao, mostrarNumeros, feitos = 0, inscrito = false 
   );
   const num = (v: number | null, sufixo = '') => <span className="text-3xl font-semibold leading-none tnum">{v === null ? '–' : v.toLocaleString(localeAtual())}{v !== null && sufixo ? <span className="text-base font-normal text-muted-foreground">{sufixo}</span> : null}</span>;
   const posicao = meus?.posicao ?? null;
+  // The 200 T-shirts and the 200 participation certificates, each with its badge; the block links to Sobre.
+  const selo = <span className="absolute -right-1 -top-1.5 rounded-full bg-[var(--brand)] px-1 text-[10px] font-semibold leading-4 text-white">200</span>;
   const premios = tile(
     <span className="flex flex-col gap-1">
-      <span className="flex items-center gap-1.5">
-        <span className="relative"><FotoPremio premio="camiseta" className="size-11" /><span className="absolute -right-1 -top-1.5 rounded-full bg-[var(--brand)] px-1 text-[10px] font-semibold leading-4 text-white">200</span></span>
-        <span className="relative ml-1 flex gap-1 rounded-lg bg-muted/60 p-0.5">{(['mochila', 'garrafa', 'curso'] as const).map((x) => <FotoPremio key={x} premio={x} className="size-10" />)}<span className="absolute -right-1 -top-1.5 rounded-full bg-foreground px-1 text-[10px] font-semibold leading-4 text-background">10</span></span>
+      <span className="flex items-center gap-2">
+        <span className="relative"><FotoPremio premio="camiseta" className="size-11" />{selo}</span>
+        <span className="relative"><FotoPremio premio="diploma" className="size-11" />{selo}</span>
         <Link to={'/sobre' + hojeParam() + '#premios'} className="ml-1 text-xs font-medium text-[var(--brand)] hover:underline">{t('jornada.contadores.verPremios')}</Link>
       </span>
-      {posicao !== null && posicao <= 200 && <span className="text-[11px] font-medium text-[var(--ok)]">{t(posicao <= 10 ? 'jornada.contadores.noTop10' : 'jornada.contadores.noTop200', { provisorio: c?.etapa === 'fase2' ? t('jornada.contadores.provisorio') : '' })}</span>}
+      {posicao !== null && posicao <= 200 && <span className="text-[11px] font-medium text-[var(--ok)]">{t('jornada.contadores.noTop200', { provisorio: c?.etapa === 'fase2' ? t('jornada.contadores.provisorio') : '' })}</span>}
     </span>, t('jornada.contadores.premios'));
   const e = c?.etapa ?? 'fase1';
   const linha = !c ? null
@@ -174,8 +177,8 @@ function Topo({ titulo, descricao, mostrarNumeros, feitos = 0, inscrito = false 
     : e === 'fase2' ? (inscrito ? t('jornada.topo.fase2', { dias: c.dias, nota: meus?.melhor ?? '–' }) : t('jornada.topo.fase2SemInscricao', { dias: c.dias }))
     : e === 'apuracao' ? t('jornada.topo.apuracao', { fim: br(me?.datasJornada?.fase2Fim ?? '') }) : null;
   const tiles = !c ? null
-    : e === 'fase1' ? [tile(num(feitos, '/4'), t('jornada.topo.passos')), tile(num(c.inscritos), t('jornada.contadores.inscritos')), premios, tile(num(c.dias), t('jornada.topo.diasFase1'))]
-    : e === 'intervalo' ? [tile(num(c.inscritos), t('jornada.contadores.inscritos')), tile(num(meus ? meus.pitches.filter((p) => p.modo === 'treino').length : null), t('jornada.topo.treinos')), premios, tile(num(c.dias), t('jornada.contadores.abre'))]
+    : e === 'fase1' ? [tile(num(feitos, '/4'), t('jornada.topo.passos')), premios, tile(num(c.dias), t('jornada.topo.diasFase1'))]
+    : e === 'intervalo' ? [tile(num(meus ? meus.pitches.filter((p) => p.modo === 'treino').length : null), t('jornada.topo.treinos')), premios, tile(num(c.dias), t('jornada.contadores.abre'))]
     : e === 'fase2' ? [tile(num(meus?.melhor ?? null), t('jornada.topo.nota')), tile(num(posicao, posicao ? 'º' : ''), t('jornada.topo.posicao', { total: meus?.totalRanking ?? 0 })), premios, tile(num(c.dias), t('jornada.contadores.fecha'))]
     : [tile(num(posicao, posicao ? 'º' : ''), t('jornada.topo.posicaoFinal')), tile(num(c.avaliados), t('jornada.contadores.avaliados')), premios,
         tile(<span className="text-lg font-semibold">{t(e === 'apuracao' ? 'jornada.topo.emApuracao' : 'jornada.contadores.encerrado')}</span>, e === 'apuracao' ? t('jornada.topo.premiosAte', { data: (c.alvo ?? '').split('-').reverse().slice(0, 2).join('/') }) : t('jornada.contadores.genie'))];
@@ -184,9 +187,9 @@ function Topo({ titulo, descricao, mostrarNumeros, feitos = 0, inscrito = false 
       <CardContent className="px-5 py-6 md:px-8 md:py-7 bg-gradient-to-br from-[var(--brand-soft)] via-card to-card">
         <div className="eyebrow text-[var(--brand)]">{t('jornada.eyebrow')}</div>
         <h1 className="mt-1 font-display text-2xl md:text-3xl leading-tight">{titulo}</h1>
-        {mostrarNumeros && linha && <p className="mt-2 text-sm font-medium text-foreground">{linha}{e === 'fase2' && !inscrito && <> <Link to={'/pitch' + hojeParam()} className="text-[var(--brand)] hover:underline">{t('jornada.topo.inscrever')}</Link></>}</p>}
-        <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground leading-relaxed">{descricao}</p>
-        {mostrarNumeros && tiles && <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">{tiles.map((x, i) => <div key={i} className={x === premios ? 'col-span-2 grid md:col-span-1' : 'grid'}>{x}</div>)}</div>}
+        {mostrarNumeros && linha && <p className="mt-2 text-sm font-medium text-foreground">{linha}{e === 'fase2' && !inscrito && pitchAberto(me) && <> <Link to={'/pitch' + hojeParam()} className="text-[var(--brand)] hover:underline">{t('jornada.topo.inscrever')}</Link></>}</p>}
+        {descricao && <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground leading-relaxed">{descricao}</p>}
+        {mostrarNumeros && tiles && <div className={`mt-5 grid grid-cols-2 gap-3 ${tiles.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>{tiles.map((x, i) => <div key={i} className={x === premios ? 'col-span-2 grid md:col-span-1' : 'grid'}>{x}</div>)}</div>}
       </CardContent>
     </Card>
   );
@@ -251,11 +254,7 @@ export function InicioJornada() {
   return (
     <div className="space-y-6">
       <Topo titulo={registrado ? t('jornada.ola', { nome: primeiro }) : t('jornada.boasVindas')} mostrarNumeros={registrado} feitos={j?.checklist.feitos ?? 0} inscrito={Boolean(j?.inscricao)}
-        descricao={!registrado || !j?.area?.nome ? t('jornada.descricao')
-          : j.fase === 'intervalo' ? t('jornada.descricaoIntervalo', { inicio: dataLonga(j.datas.fase2Inicio) })
-          : j.fase === 'fase2' ? t('jornada.descricaoFase2', { fim: dataLonga(j.datas.fase2Fim) })
-          : j.fase === 'encerrado' ? t('jornada.descricaoEncerrado')
-          : t(j.checklist.concluida ? 'jornada.descricaoConcluida' : j.checklist.dados ? 'jornada.descricaoAchou' : j.area.temDados ? 'jornada.descricaoComDados' : 'jornada.descricaoSemDados', { area: j.area.nome, inicio: dataLonga(j.datas.fase2Inicio) })} />
+        descricao={!registrado || !j?.area?.nome ? t('jornada.descricao') : null} />
       {!registrado ? (
         <Card className="py-0 gap-0"><CardContent className="px-5 py-5 space-y-4">
           <div className="font-medium">{t('jornada.cadastro')}</div>
@@ -270,7 +269,6 @@ export function InicioJornada() {
           {j && j.fase !== 'encerrado' && j.checklist.perguntaGenieOne && (j.checklist.tenhoDados !== null || j.checklist.dados) && (
             <ConviteWorkshop participou={j.participou} respondeu={j.respondeuWorkshop} onMudou={carregar} />
           )}
-          {j && <ProgramaEmpresa compacto />}
           <section id="chat-dados" className="space-y-2 scroll-mt-20">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-lg">{t('jornada.chatTitulo')}</h2>
@@ -302,13 +300,6 @@ export function InicioJornada() {
           </section>
         </>
       )}
-      <Card className="py-0 gap-0 shadow-none border-dashed"><CardContent className="px-5 py-4 space-y-1.5 text-sm">
-        <div className="font-medium">{t('jornada.como.titulo')}</div>
-        <ol className="list-decimal pl-5 space-y-0.5 text-muted-foreground">
-          <li>{t('jornada.como.l1', { fim1: br(j?.datas.fase1Fim ?? '') })}</li><li>{t('jornada.como.l2')}</li><li>{t('jornada.como.l3', { inicio: br(j?.datas.fase2Inicio ?? ''), fim: br(j?.datas.fase2Fim ?? '') })}</li><li>{t('jornada.como.l4')}</li>
-        </ol>
-        <Link to={'/sobre' + hojeParam()} className="text-sm text-[var(--brand)] hover:underline">{t('jornada.como.regras')}</Link>
-      </CardContent></Card>
     </div>
   );
 }

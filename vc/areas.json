@@ -1,5 +1,5 @@
 {
- "_sobre": "Áreas do Desafio Genie Votorantim Cimentos (06/12/2026). schemas_dados vazio = área ainda sem dados no lake: usa o VC em números e as planilhas. Nomes dos schemas são PROPOSTA a confirmar com a VC Digital.",
+ "_sobre": "Áreas do Desafio +IA Votorantim Cimentos (06/12/2026). schemas_dados vazio = área ainda sem dados no lake: usa o VC em números e as planilhas. Nomes dos schemas são PROPOSTA a confirmar com a VC Digital.",
  "marca": {
   "empresa": "Votorantim Cimentos",
   "agente": {
@@ -26,9 +26,9 @@
    "nome": "VC Data Champions · 2026",
    "logo": true,
    "chamada": {
-    "pt": "O VC Data Champions foi o primeiro contato de muita gente com a Databricks. O Desafio Genie é a evolução: agora cada área avança com os próprios dados.",
-    "en": "VC Data Champions was many people's first contact with Databricks. The Genie Challenge is the next step: now each area moves forward with its own data.",
-    "es": "VC Data Champions fue el primer contacto de mucha gente con Databricks. El Desafío Genie es la evolución: ahora cada área avanza con sus propios datos."
+    "pt": "O VC Data Champions foi o primeiro contato de muita gente com a Databricks. O Desafio +IA é a evolução: agora cada área avança com os próprios dados.",
+    "en": "VC Data Champions was many people's first contact with Databricks. The +AI Challenge is the next step: now each area moves forward with its own data.",
+    "es": "VC Data Champions fue el primer contacto de mucha gente con Databricks. El Desafío +AI es la evolución: ahora cada área avanza con sus propios datos."
    },
    "resumo": {
     "pt": "Entre abril e julho de 2026, o programa da VC Digital levou colaboradores por cerca de 90 dias de trilhas na Databricks Academy (Engenharia, Ciência e Análise de Dados), com mentorias e workshops da BlueShift e da Databricks. Foi uma base importante para conhecer a plataforma. O próximo passo é usar o que foi aprendido no dia a dia da sua área.",
@@ -107,9 +107,9 @@
       "es": "Qué cambia ahora"
      },
      "texto": {
-      "pt": "No Data Champions o foco foi aprender a plataforma. No Desafio Genie o foco é a sua área: perguntar aos próprios dados, mostrar o resultado e levar o caso adiante.",
-      "en": "In Data Champions the focus was learning the platform. In the Genie Challenge the focus is your area: asking your own data, showing the result and taking the case forward.",
-      "es": "En Data Champions el foco fue aprender la plataforma. En el Desafío Genie el foco es tu área: preguntar a tus propios datos, mostrar el resultado y llevar el caso adelante."
+      "pt": "No Data Champions o foco foi aprender a plataforma. No Desafio +IA o foco é a sua área: perguntar aos próprios dados, mostrar o resultado e levar o caso adiante.",
+      "en": "In Data Champions the focus was learning the platform. In the +AI Challenge the focus is your area: asking your own data, showing the result and taking the case forward.",
+      "es": "En Data Champions el foco fue aprender la plataforma. En el Desafío +AI el foco es tu área: preguntar a tus propios datos, mostrar el resultado y llevar el caso adelante."
      }
     },
     {
@@ -167,9 +167,9 @@
    "es": "¿Cuánto falta para cada meta de sostenibilidad 2030 y cuál está más lejos?"
   },
   {
-   "pt": "Quais áreas já fizeram workshop e têm dados no lake, e por onde cada uma pode começar no Desafio Genie?",
-   "en": "Which areas have held a workshop and have data in the lake, and where can each start in the Genie Challenge?",
-   "es": "¿Qué áreas ya hicieron taller y tienen datos en el lake, y por dónde puede empezar cada una en el Desafío Genie?"
+   "pt": "Quais áreas já fizeram workshop e têm dados no lake, e por onde cada uma pode começar no Desafio +IA?",
+   "en": "Which areas have held a workshop and have data in the lake, and where can each start in the +AI Challenge?",
+   "es": "¿Qué áreas ya hicieron taller y tienen datos en el lake, y por dónde puede empezar cada una en el Desafío +AI?"
   }
  ],
  "schema_planilhas_padrao": "vc_workshops.planilhas_outras",

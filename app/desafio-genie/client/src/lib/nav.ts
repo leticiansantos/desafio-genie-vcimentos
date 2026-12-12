@@ -1,5 +1,6 @@
 import { CircleHelp, Database, Flag, GraduationCap, Home, Info, Mic, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { t } from '../i18n';
+import type { Me } from '../api';
 
 export interface NavItem {
   to: string;
@@ -20,10 +21,20 @@ export interface NavItem {
 }
 
 /**
+ * Genie Pitch for the person: in the "Seus dados" journey participants get it from the phase 2 date (ambassadors always do).
+ * The missions journey has it all along.
+ */
+export function pitchAberto(me: Me | null): boolean {
+  if (!me || me.jornada !== 'dados' || me.embaixador) return true;
+  const datas = me.datasJornada;
+  return datas !== null && me.hoje >= datas.fase2Inicio;
+}
+
+/**
  * Pages in the order of the journey: today's mission, the missions ahead, the final pitch, where you stand,
  * then the community, learning and the program rules. Ambassadors last. Labels are read at render time.
  */
-export function nav(jornada: 'missoes' | 'dados' = 'missoes'): NavItem[] {
+export function nav(jornada: 'missoes' | 'dados' = 'missoes', pitch = true): NavItem[] {
   const n = (k: string) => t(`geral.nav.${k}`);
   const itens: NavItem[] = [
     { to: '/', label: n('inicio'), icon: Home },
@@ -38,5 +49,5 @@ export function nav(jornada: 'missoes' | 'dados' = 'missoes'): NavItem[] {
     { to: '/faq', label: n('faq'), icon: CircleHelp, semTopo: true, noMais: true, jornada: 'missoes' },
     { to: '/embaixadores', label: n('embaixadores'), icon: ShieldCheck, restrito: true, noMais: true },
   ];
-  return itens.filter((i) => !i.jornada || i.jornada === jornada);
+  return itens.filter((i) => (!i.jornada || i.jornada === jornada) && (pitch || i.to !== '/pitch'));
 }

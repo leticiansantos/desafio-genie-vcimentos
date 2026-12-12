@@ -93,7 +93,7 @@ export function Personalizacao() {
           <div className="space-y-1">
             <Label htmlFor="boas" className="text-sm font-medium">Recado dos embaixadores <span className="font-normal text-xs text-muted-foreground tnum">({boasVindas.length}/400)</span></Label>
             <p className="text-xs text-muted-foreground">Aparece no topo da tela inicial de todos. Deixe vazio para não mostrar.</p>
-            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder={me.jornada === 'dados' ? 'Ex.: Faltam 5 dias para a Fase 1 fechar: faça os 4 passos e inscreva-se no pitch.' : 'Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta.'} />
+            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder={me.jornada === 'dados' ? 'Ex.: Faltam 5 dias para a Tarefa 1 fechar: faça os 4 passos e inscreva-se no pitch.' : 'Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta.'} />
           </div>
 
           <div className="space-y-1">
@@ -124,7 +124,7 @@ export function Personalizacao() {
             )}
             {me.jornada === 'dados' ? (
               <div className="space-y-2 rounded-lg border bg-gradient-to-br from-[var(--cliente-soft)] to-card p-3">
-                <div className="eyebrow text-muted-foreground">Desafio Genie</div>
+                <div className="eyebrow text-muted-foreground">Desafio +IA</div>
                 <div className="font-display text-base">Olá, Ana</div>
                 <div className="grid grid-cols-4 gap-1.5">{['Passos 2/4', 'Inscritos 48', 'Prêmios', 'Dias 12'].map((x) => (
                   <div key={x} className="rounded-md border bg-card px-1.5 py-1.5 text-[10px] text-muted-foreground">{x}</div>

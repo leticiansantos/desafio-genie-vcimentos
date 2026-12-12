@@ -84,7 +84,7 @@ import { abrirPitchHoje, validarDatas } from './jornada';
 describe('calendário da jornada', () => {
   it('validates the order and opens the pitch today', () => {
     expect(validarDatas({ fase1Fim: '2026-12-24', fase2Inicio: '2027-01-05', fase2Fim: '2027-01-27' })).toBeNull();
-    expect(validarDatas({ fase1Fim: '2027-01-05', fase2Inicio: '2027-01-05', fase2Fim: '2027-01-27' })).toMatch(/Fase 1/);
+    expect(validarDatas({ fase1Fim: '2027-01-05', fase2Inicio: '2027-01-05', fase2Fim: '2027-01-27' })).toMatch(/Tarefa 1/);
     expect(validarDatas({ fase1Fim: '2026-12-24', fase2Inicio: '2027-01-30', fase2Fim: '2027-01-27' })).toMatch(/abertura/);
     expect(validarDatas({ fase1Fim: 'x', fase2Inicio: '2027-01-05', fase2Fim: '2027-01-27' })).toMatch(/inválida/);
     expect(abrirPitchHoje('2026-12-06', { fase2Fim: '2027-01-27' })).toEqual({ fase1Fim: '2026-12-05', fase2Inicio: '2026-12-06', fase2Fim: '2027-01-27' });

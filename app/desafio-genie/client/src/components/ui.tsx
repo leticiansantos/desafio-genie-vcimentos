@@ -19,10 +19,11 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 
 /** App brand: the Databricks mark next to the app name. */
 export function AppBrand({ compact = false }: { compact?: boolean }) {
+  const { idioma } = useIdioma();
   return (
     <span className="flex items-center gap-2 min-w-0">
       <img src="/brand/databricks-mark.svg" alt="Databricks" width={20} height={22} className="shrink-0" />
-      {!compact && <span className="truncate text-[15px] font-semibold tracking-tight">Desafio Genie</span>}
+      {!compact && <span className="truncate text-[15px] font-semibold tracking-tight">{idioma === 'pt' ? 'Desafio +IA' : idioma === 'es' ? 'Desafío +AI' : '+AI Challenge'}</span>}
     </span>
   );
 }

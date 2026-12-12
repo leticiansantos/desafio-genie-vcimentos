@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@databricks/appkit-ui/react';
-import { GraduationCap, Shirt, ZoomIn } from 'lucide-react';
+import { Award, Shirt, ZoomIn } from 'lucide-react';
 import { useIdioma } from '../i18n';
 import { useMe } from '../lib/me';
 
-type Premio = 'camiseta' | 'mochila' | 'garrafa' | 'curso';
-const PREMIOS: Premio[] = ['camiseta', 'mochila', 'garrafa', 'curso'];
+type Premio = 'camiseta' | 'diploma';
+const PREMIOS: Premio[] = ['camiseta', 'diploma'];
 
 function usePremio(premio: Premio) {
   const { t } = useIdioma();
   const { me } = useMe();
-  const src = premio === 'camiseta' ? (me?.fotoCamisetaUrl ?? null) : premio === 'mochila' ? '/premios/mochila.jpg' : premio === 'garrafa' ? '/premios/garrafa.jpg' : null;
+  const src = premio === 'camiseta' ? (me?.fotoCamisetaUrl ?? null) : null;
   return { src, titulo: t(`jornada.premios.${premio}`), texto: t(`jornada.premios.${premio}Texto`), alt: premio === 'camiseta' ? t('jornada.premios.alt') : t(`jornada.premios.${premio}`),
-    Icone: premio === 'curso' ? GraduationCap : Shirt, ampliar: t('jornada.premios.ampliar') };
+    Icone: premio === 'diploma' ? Award : Shirt, ampliar: t('jornada.premios.ampliar') };
 }
 
 function Zoom({ premio, aberta, setAberta }: { premio: Premio; aberta: boolean; setAberta: (v: boolean) => void }) {
@@ -48,16 +48,14 @@ export const FotoCamiseta = ({ className }: { className?: string }) => <FotoPrem
 
 /** One prize card: the whole photo opens the zoom (magnifier in the corner), the badge says who wins it. */
 function CartaoPremio({ premio, compacto }: { premio: Premio; compacto: boolean }) {
-  const { t } = useIdioma();
   const { src, titulo, texto, alt, Icone, ampliar } = usePremio(premio);
   const [aberta, setAberta] = useState(false);
-  const top200 = premio === 'camiseta';
   return (
     <figure className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">
       <button type="button" onClick={() => setAberta(true)} aria-label={`${titulo}: ${ampliar}`} className="group relative block aspect-square bg-white focus-visible:outline-2 focus-visible:outline-[var(--brand)]">
         {src ? <img src={src} alt={alt} loading="lazy" className={`absolute inset-0 size-full object-contain ${compacto ? 'p-3 pt-8' : 'p-4 pt-9'}`} />
           : <span className="absolute inset-0 flex items-center justify-center"><Icone className={`${compacto ? 'size-12' : 'size-16'} text-[var(--brand)]`} /></span>}
-        <span className={`absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${top200 ? 'bg-[var(--brand)] text-white' : 'bg-foreground text-background'}`}>{t(top200 ? 'jornada.premios.top200' : 'jornada.premios.top10')}</span>
+        <span className="absolute left-2 top-2 rounded-full bg-[var(--brand)] px-2.5 py-0.5 text-xs font-semibold text-white">200</span>
         <span className="absolute bottom-2 right-2 rounded-full bg-background/90 p-1.5 shadow-sm opacity-80 group-hover:opacity-100"><ZoomIn className="size-3.5" /></span>
       </button>
       <figcaption className={`flex-1 border-t ${compacto ? 'p-2.5 text-xs' : 'p-3 text-sm'}`}><b className="block leading-snug">{titulo}</b><span className="text-muted-foreground">{texto}</span></figcaption>
@@ -67,9 +65,8 @@ function CartaoPremio({ premio, compacto }: { premio: Premio; compacto: boolean 
 }
 
 /**
- * Prizes of the "Seus dados" journey in four equal cards (2x2 when compact): the T-shirt for the top 200 of the pitch ranking
- * and, for the top 10, also the Databricks backpack, the thermal bottle and the 4-hour course.
+ * Prizes of the "Seus dados" journey in two equal cards: the T-shirt and the participation certificate, both for the top 200 of the pitch ranking.
  */
 export function PremiosJornada({ compacto = false }: { compacto?: boolean }) {
-  return <div className={`grid grid-cols-2 gap-3 ${compacto ? '' : 'md:grid-cols-4'}`}>{PREMIOS.map((p) => <CartaoPremio key={p} premio={p} compacto={compacto} />)}</div>;
+  return <div className="grid grid-cols-2 gap-3">{PREMIOS.map((p) => <CartaoPremio key={p} premio={p} compacto={compacto} />)}</div>;
 }

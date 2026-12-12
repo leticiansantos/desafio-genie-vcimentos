@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { ordemValida, statusSemTexto, wavValido } from './pitch';
+import express, { type Request, type Response } from 'express';
+import type { AddressInfo } from 'node:net';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ordemValida, rotasPitch, statusSemTexto, wavValido } from './pitch';
 
 describe('statusSemTexto', () => {
   it('keeps silence final but makes a short transcript with a failed chunk retryable', () => {
@@ -33,5 +35,38 @@ describe('ordemValida', () => {
     expect(ordemValida(-1)).toBe(false);
     expect(ordemValida(1.5)).toBe(false);
     expect(ordemValida(NaN)).toBe(false);
+  });
+});
+
+describe('POST /api/pitch in the "Seus dados" journey', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  // Route against a fake database: the person is signed up, the phase 2 opens on 05/01 and today is 10/12.
+  async function treinar(email: string, modo: string) {
+    vi.stubEnv('JORNADA', 'dados');
+    const app = express(); app.use(express.json());
+    const wrap = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response) => { try { await fn(req, res); } catch { res.status(500).json({ error: 'Erro interno' }); } };
+    const kit = { lakebase: { query: vi.fn(() => Promise.resolve({ rows: [{ n: 0, 1: 1 }] as Record<string, unknown>[] })) } };
+    rotasPitch(app, {
+      kit, S: 's', userOf: () => email, hoje: () => '2026-12-10', hojeVer: () => '2026-12-10',
+      janela: () => ({ abre: '2027-01-05', fecha: '2027-01-27' }), isEmbaixador: (e: string) => e === 'embaixadora@x.com',
+      guard: () => true, wrap, aoConcluir: () => Promise.resolve(), exemplo: () => '', ranking: () => Promise.resolve([]),
+    } as unknown as Parameters<typeof rotasPitch>[1]);
+    const srv = app.listen(0); const porta = (srv.address() as AddressInfo).port;
+    try {
+      const r = await fetch(`http://127.0.0.1:${porta}/api/pitch`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo }) });
+      return { status: r.status, corpo: (await r.json()) as { error?: string } };
+    } finally { srv.close(); }
+  }
+
+  it('refuses practice to participants before the phase 2 opens, with the date', async () => {
+    const r = await treinar('ana@x.com', 'treino');
+    expect(r.status).toBe(400);
+    expect(r.corpo.error).toBe('O Genie Pitch abre em 05/01');
+  });
+
+  it('lets an ambassador practise before the phase 2 opens (gets past the date check)', async () => {
+    const r = await treinar('embaixadora@x.com', 'treino');
+    expect(r.corpo.error).not.toContain('abre em');
   });
 });

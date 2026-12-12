@@ -74,7 +74,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export function validarDatas(d: Record<string, unknown>): string | null {
   for (const k of CHAVES) if (typeof d[k] !== 'string' || !ISO.test(d[k]) || Number.isNaN(Date.parse(`${d[k]}T12:00:00Z`))) return `Data inválida: ${k}`;
   const x = d as Record<ChaveData, string>;
-  if (!(x.fase1Fim < x.fase2Inicio)) return 'O fim da Fase 1 precisa ser antes da abertura do pitch.';
+  if (!(x.fase1Fim < x.fase2Inicio)) return 'O fim da Tarefa 1 precisa ser antes da abertura do pitch.';
   if (!(x.fase2Inicio <= x.fase2Fim)) return 'A abertura do pitch precisa ser no mesmo dia ou antes do fim.';
   return null;
 }
@@ -293,11 +293,11 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
     const dia = hoje(req); const fase = faseDe(dia);
     const { etapa, alvo } = etapaDe(dia);
     const dias = alvo ? Math.max(0, Math.round((Date.parse(`${alvo}T12:00:00Z`) - Date.parse(`${dia}T12:00:00Z`)) / 86_400_000)) : 0;
-    res.json({ inscritos: Number(i.rows[0]?.n ?? 0), avaliados: Number(p.rows[0]?.n ?? 0), camisetas: 200, premiados: 10, fase, etapa, dias, alvo });
+    res.json({ inscritos: Number(i.rows[0]?.n ?? 0), avaliados: Number(p.rows[0]?.n ?? 0), camisetas: 200, premiados: 0, fase, etapa, dias, alvo });
   }));
   // The T-shirt photo of this install (config/premio-camiseta.jpg, copied from PREMIO_CAMISETA; company brand, outside the repository).
-  app.get('/api/jornada/programa.png', (_req, res) => {
-    const f = join(process.cwd(), 'config', 'programa.png');
+  app.get('/api/jornada/programa.png', (req, res) => {
+    const f = arquivoPrograma(req.query.l === 'en' || req.query.l === 'es' ? req.query.l : 'pt');
     if (!existsSync(f)) { res.status(404).end(); return; }
     res.setHeader('Cache-Control', 'private, max-age=3600'); res.sendFile(f);
   });
@@ -380,13 +380,13 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
     if (!isEmbaixador(userOf(req))) { res.status(403).json({ error: 'Só os embaixadores.' }); return; }
     const { rows } = await q(`SELECT i.email, p.nome, p.area, i.tema, i.caso_id, i.fonte_dados, i.problema, i.camiseta, i.unidade, i.criado_em, i.atualizado_em
       FROM ${S}.inscricao_pitch i LEFT JOIN ${S}.participante p ON p.email = i.email ORDER BY i.criado_em`);
-    // Position in the pitch ranking (best evaluated score, then whoever reached it first, then the e-mail): the T-shirt goes to the top 200, the kit to the top 10.
+    // Position in the pitch ranking (best evaluated score, then whoever reached it first, then the e-mail): the T-shirt and the diploma go to the top 200.
     const rk = (await q(`SELECT DISTINCT ON (email) email, nota, concluido_em FROM ${S}.pitch WHERE modo = 'avaliacao' AND status = 'avaliado' AND nota IS NOT NULL
       ORDER BY email, nota DESC, concluido_em ASC`).catch(() => ({ rows: [] as Record<string, unknown>[] }))).rows
       .map((r) => ({ email: txt(r.email), nota: Number(r.nota), alcancadoEm: paraIso(r.concluido_em) }))
       .sort(porQuemAlcancouPrimeiro((x) => x.nota));
     const pos = new Map(rk.map((r, i) => [r.email, { posicao: i + 1, nota: r.nota, alcancadoEm: r.alcancadoEm }]));
-    const premio = (e: string) => { const p = pos.get(e); return !p ? 'sem pitch avaliado' : p.posicao <= 10 ? 'top 10: camiseta + kit + curso' : p.posicao <= 200 ? 'camiseta' : 'sem prêmio'; };
+    const premio = (e: string) => { const p = pos.get(e); return !p ? 'sem pitch avaliado' : p.posicao <= 200 ? 'camiseta + diploma' : 'sem prêmio'; };
     const cel = celCsv;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="inscricoes-genie-pitch.csv"');
@@ -409,5 +409,11 @@ export function programaDaMarca(l: Idioma) {
   return { nome: p.nome, resumo: em(p.resumo, l), chamada: em(p.chamada, l), link: p.link, fonte: p.fonte ? em(p.fonte, l) : null,
     itens: p.itens.map((x) => ({ titulo: em(x.titulo, l), texto: em(x.texto, l) })), numeros: p.numeros.map((x) => ({ valor: x.valor, rotulo: em(x.rotulo, l) })),
     // The file time goes in the URL: a new image (e.g. a logo in place of a flyer) is never hidden by the browser cache.
-    imagem: existsSync(join(process.cwd(), 'config', 'programa.png')) ? `/api/jornada/programa.png?v=${Math.round(statSync(join(process.cwd(), 'config', 'programa.png')).mtimeMs)}` : null, logo: p.logo };
+    imagem: existsSync(arquivoPrograma(l)) ? `/api/jornada/programa.png?l=${l}&v=${Math.round(statSync(arquivoPrograma(l)).mtimeMs)}` : null, logo: p.logo };
+}
+
+/** Program image in the person's language: config/programa-en.png serves English and Spanish when it exists (+AI), else config/programa.png (+IA). */
+function arquivoPrograma(l: Idioma): string {
+  const en = join(process.cwd(), 'config', 'programa-en.png');
+  return l !== 'pt' && existsSync(en) ? en : join(process.cwd(), 'config', 'programa.png');
 }

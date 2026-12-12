@@ -145,7 +145,7 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
     const caminho = `/Volumes/${cat}/${sch}/${vol}/${tabela}.${ext}`;
     // The private volume, created by the person (owner = the person). Idempotent.
     try {
-      await sqlPessoa(tok, `CREATE VOLUME IF NOT EXISTS ${cite(`${cat}.${sch}.${vol}`)} COMMENT 'Planilhas de ${email.replace(/'/g, '')} no Desafio Genie (privado: só a dona ou o dono lê)'`, []);
+      await sqlPessoa(tok, `CREATE VOLUME IF NOT EXISTS ${cite(`${cat}.${sch}.${vol}`)} COMMENT 'Planilhas de ${email.replace(/'/g, '')} no Desafio +IA (privado: só a dona ou o dono lê)'`, []);
     } catch (e) {
       if (/PERMISSION|privilege|not authorized/i.test((e as Error).message)) throw new ErroDados(403, `Você ainda não tem permissão para guardar planilhas em ${a.schemaPlanilhas}. Peça ao time de dados (CREATE VOLUME e CREATE TABLE no schema).`);
       throw e;
@@ -155,7 +155,7 @@ export function rotasPlanilha(app: Application, { q, S, userOf }: Ctx): void {
     const up = await pedir(`/api/2.0/fs/files${caminho}?overwrite=true`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: new Uint8Array(corpo) });
     if (up.status === 401 || up.status === 403) throw new ErroDados(403, `Você ainda não tem permissão para gravar no seu volume em ${a.schemaPlanilhas}. Peça ao time de dados.`);
     if (!up.ok) throw new ErroDados(502, `Não foi possível gravar o arquivo (${up.status}).`);
-    const comentario = (aba?: string) => `Planilha de ${a.nome} enviada por ${email} em ${new Date().toISOString().slice(0, 10)} pelo Desafio Genie (arquivo ${arquivo}${aba ? `, aba ${aba}` : ''}).`.replace(/'/g, '');
+    const comentario = (aba?: string) => `Planilha de ${a.nome} enviada por ${email} em ${new Date().toISOString().slice(0, 10)} pelo Desafio +IA (arquivo ${arquivo}${aba ? `, aba ${aba}` : ''}).`.replace(/'/g, '');
     const lit = (x: string) => `'${x.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
     const erroSql = (e: unknown): never => {
       const m = (e as Error).message;

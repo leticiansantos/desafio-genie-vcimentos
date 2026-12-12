@@ -9,7 +9,7 @@ import { LoadError } from './ui';
 const Datas = z.object({ fase1Fim: z.string(), fase2Inicio: z.string(), fase2Fim: z.string() });
 const Schema = z.object({ datas: Datas, padrao: Datas, modoTeste: z.boolean().default(false), alterado: z.record(z.string(), z.object({ por: z.string(), em: z.string() })) });
 type D = z.infer<typeof Datas>;
-const ROTULO: Record<keyof D, string> = { fase1Fim: 'Fim da Fase 1', fase2Inicio: 'Abertura do Genie Pitch', fase2Fim: 'Fim do Genie Pitch' };
+const ROTULO: Record<keyof D, string> = { fase1Fim: 'Fim da Tarefa 1', fase2Inicio: 'Abertura do Genie Pitch', fase2Fim: 'Fim do Genie Pitch' };
 const br = (x: string) => x.split('-').reverse().join('/');
 /** Real today in São Paulo (not the simulated date): the server uses the real date for what counts. */
 const hojeReal = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -34,7 +34,7 @@ export function AdminCalendarioJornada() {
   if (!d || !form) return <Skeleton className="h-48 w-full" />;
 
   const hoje = hojeReal();
-  const etapa = hoje <= d.datas.fase1Fim ? 'Fase 1' : hoje < d.datas.fase2Inicio ? 'Intervalo (treino livre)' : hoje <= d.datas.fase2Fim ? 'Genie Pitch aberto' : 'Pitch encerrado';
+  const etapa = hoje <= d.datas.fase1Fim ? 'Tarefa 1' : hoje < d.datas.fase2Inicio ? 'Intervalo (treino livre)' : hoje <= d.datas.fase2Fim ? 'Genie Pitch aberto' : 'Pitch encerrado';
   const modoTeste = teste ?? d.modoTeste;
   const mudou = (Object.keys(ROTULO) as (keyof D)[]).some((k) => form[k] !== d.datas[k]) || modoTeste !== d.modoTeste;
   const alterado = Object.values(d.alterado)[0];
@@ -71,7 +71,7 @@ export function AdminCalendarioJornada() {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="gap-1.5" onClick={abrirHoje}><Zap className="size-4" />Preencher para abrir o pitch hoje</Button>
           <Button className="gap-1.5" disabled={!mudou || salvando} onClick={() => {
-            if (!window.confirm(`Salvar para todo mundo? Em até 1 minuto: Fase 1 até ${br(form.fase1Fim)}, pitch de ${br(form.fase2Inicio)} a ${br(form.fase2Fim)}${modoTeste ? ', com o modo teste ligado (pitches oficiais não contam no ranking)' : ''}.`)) return;
+            if (!window.confirm(`Salvar para todo mundo? Em até 1 minuto: Tarefa 1 até ${br(form.fase1Fim)}, pitch de ${br(form.fase2Inicio)} a ${br(form.fase2Fim)}${modoTeste ? ', com o modo teste ligado (pitches oficiais não contam no ranking)' : ''}.`)) return;
             void enviar('/api/jornada/calendario', { ...form, modoTeste }, 'Datas salvas. Valem para todo mundo em até 1 minuto.');
           }}><Save className="size-4" />Salvar</Button>
           <Button variant="ghost" className="gap-1.5" disabled={salvando || Object.keys(d.alterado).length === 0} onClick={() => void enviar('/api/jornada/calendario/padrao', {}, 'De volta às datas da instalação.')}><RotateCcw className="size-4" />Voltar às datas da instalação</Button>

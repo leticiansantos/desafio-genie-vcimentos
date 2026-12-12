@@ -3,7 +3,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Ellipsis } from 'lucide-react';
 import { hojeParam } from '../api';
 import { useMe } from '../lib/me';
-import { nav } from '../lib/nav';
+import { nav, pitchAberto } from '../lib/nav';
 import { proximoPasso } from '../lib/jornada';
 import { useIdioma } from '../i18n';
 
@@ -16,7 +16,7 @@ export function BottomNav() {
   const { me } = useMe();
   const { pathname } = useLocation();
   const irPara = useNavigate();
-  const visiveis = nav(me?.jornada).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || Boolean(me?.embaixador)));
+  const visiveis = nav(me?.jornada, pitchAberto(me)).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || Boolean(me?.embaixador)));
   const barra = visiveis.filter((n) => !n.noMais);
   const mais = visiveis.filter((n) => n.noMais);
   const maisAtivo = mais.some((n) => n.to === pathname);
