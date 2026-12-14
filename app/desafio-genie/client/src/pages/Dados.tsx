@@ -15,7 +15,7 @@ import { fmtSeg, useSegundos } from '../lib/tempo';
 import { SeusCasos } from '../components/SeusCasos';
 import { ResultadosWorkshops } from '../components/ResultadosWorkshops';
 import { ArquivoSharepoint, MinhasPlanilhas } from '../components/MinhasPlanilhas';
-import { BotaoConectar, useConectores } from '../components/Conectores';
+import { useConectores } from '../components/Conectores';
 import { useNavigate } from 'react-router';
 import { useMe } from '../lib/me';
 import { useIdioma } from '../i18n';
@@ -65,18 +65,12 @@ export interface AreaChat { schemas: string[]; temDados: boolean; perguntaGeral:
 
 function AvisoSemDados({ area }: { area: AreaChat }) {
   const { t } = useIdioma();
-  const { d, m365, carregar } = useConectores();
-  const navigate = useNavigate();
-  const spLigado = Boolean(d?.disponivel && m365?.conectado);
-  const usarSp = () => { void navigate('/dados?aba=sharepoint'); };
   return (
     <Alert className="border-border bg-muted/30"><AlertDescription className="space-y-2">
       <div className="font-medium text-foreground">{t(area.temDados ? 'dados.semDados.foraArea' : 'dados.semDados.titulo')}</div>
       <div>{t('dados.semDados.texto2')}</div>
       <div className="flex flex-wrap gap-2">
-        {spLigado || !m365 ? <Button size="sm" variant={spLigado ? 'default' : 'outline'} onClick={usarSp}>{t('dados.semDados.sharepoint')}</Button>
-          : <BotaoConectar url={m365.urlLogin} id="microsoft_365" nome="Microsoft 365" carregar={carregar} size="sm" rotulo={t('dados.semDados.conectarSp')} />}
-        <Button size="sm" variant={spLigado ? 'outline' : 'default'} asChild><a href="/dados?aba=planilha">{t('dados.semDados.planilha')}</a></Button>
+        <Button size="sm" asChild><a href="/dados?aba=planilha">{t('dados.semDados.planilha')}</a></Button>
         {area.perguntaGeral && <Button size="sm" variant="ghost" className="h-auto whitespace-normal text-left py-1" onClick={() => area.onPerguntar(area.perguntaGeral!)}>{t('dados.semDados.geral')}</Button>}
       </div>
     </AlertDescription></Alert>
@@ -416,6 +410,13 @@ function MapaDados({ ativa, onPerguntar }: { ativa: boolean; onPerguntar: (texto
   );
 }
 
+/** SharePoint tab label, with the dot when the Microsoft 365 connector is on. Only mounted where the tab exists (not in the "Seus dados" journey). */
+function AbaSharepoint() {
+  const { t } = useIdioma();
+  const { m365 } = useConectores();
+  return <>{t('dados.abas.sharepoint')}{m365?.conectado && <span aria-hidden className="size-1.5 rounded-full bg-[var(--ok)]" />}</>;
+}
+
 /** "Pergunte aos seus dados": Genie One (MCP) with the person's login, the ontology the answers used and the data map. */
 export function DadosPage() {
   const { t } = useIdioma();
@@ -423,7 +424,7 @@ export function DadosPage() {
   // "Seus dados" journey: this page is "Meus dados" (spreadsheet and workshop cases); the chat lives on the home page.
   const jornada = me?.jornada === 'dados';
   const navigate = useNavigate();
-  const abas = jornada ? ['casos', 'planilha', 'sharepoint'] : (me?.dadosAbas ?? ['casos', 'chat', 'ontologia', 'mapa']);
+  const abas = jornada ? ['casos', 'planilha'] :(me?.dadosAbas ?? ['casos', 'chat', 'ontologia', 'mapa']);
   const casosAtivo = Boolean(me?.casos) && abas.includes('casos');
   const tem = (a: string) => abas.includes(a);
   // The tab asked for (?aba=, hash or click); the one shown is worked out on every render, because /api/me (journey, tabs)
@@ -432,7 +433,6 @@ export function DadosPage() {
   const visiveis = abas.filter((a) => a !== 'casos' || casosAtivo);
   const aba = abaPedida && visiveis.includes(abaPedida) ? abaPedida : casosAtivo ? 'casos' : jornada ? 'planilha' : (visiveis[0] ?? 'chat');
   const perguntarNoInicio = (q: string, caso?: string) => { void navigate(`/?pergunta=${encodeURIComponent(q)}${caso ? `&caso=${encodeURIComponent(caso)}` : ''}`); };
-  const con = useConectores();
   const [texto, setTexto] = useState('');
   // The case a question came from (asked from a case card): stored with the answer for the survey report.
   const [caso, setCaso] = useState<string | null>(null);
@@ -444,7 +444,7 @@ export function DadosPage() {
         <TabsList className="h-auto max-w-full flex-wrap justify-start">
           {jornada && casosAtivo && <TabsTrigger value="casos">{t('jornada.vitrine.eyebrow')}</TabsTrigger>}
           {tem('planilha') && <TabsTrigger value="planilha">{t('dados.abas.planilha')}</TabsTrigger>}
-          {tem('sharepoint') && <TabsTrigger value="sharepoint" className="gap-1.5">{t('dados.abas.sharepoint')}{con.m365?.conectado && <span aria-hidden className="size-1.5 rounded-full bg-[var(--ok)]" />}</TabsTrigger>}
+          {tem('sharepoint') && <TabsTrigger value="sharepoint" className="gap-1.5"><AbaSharepoint /></TabsTrigger>}
           {!jornada && casosAtivo && <TabsTrigger value="casos">{t('dados.abas.casos')}</TabsTrigger>}
           {tem('chat') && <TabsTrigger value="chat">{t('dados.abas.chat')}</TabsTrigger>}
           {tem('ontologia') && <TabsTrigger value="ontologia">{t('dados.abas.ontologia')}</TabsTrigger>}

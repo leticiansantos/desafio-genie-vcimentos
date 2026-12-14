@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { Alert, AlertDescription, Button, Card, CardContent, Skeleton } from '@databricks/appkit-ui/react';
-import { CheckCircle2, Circle, Database, Mic, Plug, Sparkles, Upload } from 'lucide-react';
+import { CheckCircle2, Circle, Database, Mic, Sparkles, Upload } from 'lucide-react';
 import { fmtData, getJson, hojeParam, post } from '../api';
 import { useNavigate } from 'react-router';
 import { CadastroCampos, useCadastro } from '../components/Cadastro';
@@ -16,7 +16,6 @@ import { PainelGenie } from '../components/PainelGenie';
 import { ConviteWorkshop } from '../components/ConviteWorkshop';
 import { HistoricoPerguntas, type ItemHistorico } from '../components/HistoricoPerguntas';
 import { FotoPremio } from '../components/PremiosJornada';
-import { BotaoConectar, CartaoConectores, useConectores } from '../components/Conectores';
 
 const JornadaSchema = z.object({
   hoje: z.string(), fase: z.enum(['fase1', 'intervalo', 'fase2', 'encerrado']),
@@ -110,7 +109,6 @@ function CardFase({ j, acoes, onMudou }: { j: Jornada; acoes: Acoes; onMudou: ()
             acao={<div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" className="gap-1.5" onClick={() => acoes.onTenhoDados(true)}><Database className="size-4" />{t('jornada.fase1.p3Sim')}</Button>
               <Button size="sm" className="gap-1.5" onClick={() => void navigate('/dados?aba=planilha')}><Upload className="size-4" />{t('jornada.fase1.p3Planilha')}</Button>
-              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => void navigate('/dados?aba=sharepoint')}><Plug className="size-4" />{t('jornada.fase1.p3Sharepoint')}</Button>
             </div>} />
           {c.dados && c.tenhoDados === true && (
             <p className="-mt-2 pl-8 text-xs text-muted-foreground">{t('jornada.fase1.p3Achou')} <button type="button" className="underline" onClick={() => acoes.onTenhoDados(null)}>{t('jornada.fase1.p3Rever')}</button></p>
@@ -228,7 +226,6 @@ export function InicioJornada() {
   const carregarHistG1 = useCallback(() => { getJson('/api/dados/historico?chat=genie_one', HistG1Schema).then((x) => setHistG1(x.itens)).catch(() => setHistG1([])); }, []);
   useEffect(() => { carregarHistG1(); }, [carregarHistG1]);
   const cad = useCadastro(me!);
-  const con = useConectores();
   const [erroCad, setErroCad] = useState<string | null>(null);
   if (!me) return <Skeleton className="h-96 w-full" />;
   const registrado = Boolean(me.participante?.registrado);
@@ -283,14 +280,7 @@ export function InicioJornada() {
             )}
             <div className={modoAtual === 'dados' ? '' : 'hidden'}>
               <PainelGenie sugestoes={sugGenieOne} feitas={feitasG1} ocupado={false} onSugestao={irChat}
-                historico={<HistoricoPerguntas itens={histG1} ocupado={false} onPerguntar={(q) => irChat(q)} />}
-                extra={<CartaoConectores con={con} />}
-                grupo={con.m365?.conectado ? { titulo: t('jornada.conectores.grupoSharepoint'), perguntas: [t('jornada.conectores.q1'), t('jornada.conectores.q3')] }
-                  : con.m365 ? { titulo: t('jornada.conectores.grupoSharepoint'), perguntas: [], cta: (
-                    <div className="space-y-2 rounded-md border border-dashed px-2.5 py-2.5 text-[13px] leading-snug">
-                      <p className="text-muted-foreground">{t('jornada.conectores.ctaSp')}</p>
-                      <BotaoConectar url={con.m365.urlLogin} id="microsoft_365" nome="Microsoft 365" carregar={con.carregar} size="sm" icone={<Plug className="size-3.5" />} rotulo={t('dados.planilha.spConectar')} />
-                    </div>) } : null}>
+                historico={<HistoricoPerguntas itens={histG1} ocupado={false} onPerguntar={(q) => irChat(q)} />}>
               <Chat info={{ titulo: 'Genie One', descricao: t('jornada.painel.genieOne', { area: j?.area?.nome ?? '' }), curta: t('jornada.painel.curtaGenieOne'), selos: [], url: me.genieOneUrl }} texto={texto} setTexto={setTexto} caso={casoUrl} pedido={pedido} sugestoes={[]} evitar={sugGenieOne} exemplos={sugGenieOne.slice(0, 3)} onPergunta={(q) => setFeitasG1((f) => new Set(f).add(q))} onResposta={() => { carregar(); carregarHistG1(); }} aposResposta={cardAchou} semAviso={perguntarAchou || j?.checklist.tenhoDados === true}
                 area={j?.area ? { schemas: j.area.schemaPlanilhas ? [...j.area.schemas, j.area.schemaPlanilhas] : j.area.schemas, temDados: j.area.temDados, perguntaGeral: j.area.perguntasGerais[0] ?? null,
                   onPerguntar: (q) => { if (me.genieGeral) irAgente(q); else irChat(q); } } : null} />
