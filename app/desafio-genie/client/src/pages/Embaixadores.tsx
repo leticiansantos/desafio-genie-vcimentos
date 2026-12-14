@@ -77,13 +77,13 @@ export function Embaixadores() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Visível só para os embaixadores" title="Área dos embaixadores"
-        description={me.jornada === 'dados' ? 'Acompanhe os 4 passos da Tarefa 1, as inscrições no Genie Pitch e os resultados dos workshops. Os CSVs têm nome e e-mail: use só para o programa.' : 'Comece pela aba Hoje: ela lista o que fazer agora. As outras abas estão na ordem da rotina: acompanhar, conteúdo e configurar.'} />
+        description={me.jornada === 'dados' ? 'Acompanhe os 4 passos da Tarefa 1, as inscrições no Genie Ideia e os resultados dos workshops. Os CSVs têm nome e e-mail: use só para o programa.' : 'Comece pela aba Hoje: ela lista o que fazer agora. As outras abas estão na ordem da rotina: acompanhar, conteúdo e configurar.'} />
       {!jornada && <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
         <Kpi accent label="Registrados" value={String(reg.length)} note="fizeram a primeira pergunta" />
         <Kpi label="Sem pergunta" value={String(part.length - reg.length)} note="cadastrados, falta perguntar" />
         <Kpi label="Perguntas no app" value={String(part.reduce((a, p) => a + p.perguntas, 0))} note="inclui as fora das missões" />
         <Kpi label="Para aprovar" value={String(pendentes)} note="publicações na Comunidade" />
-        <Kpi label="Ideias da M5" value={String(ideias.length)} note="candidatas ao Genie Pitch" />
+        <Kpi label="Ideias da M5" value={String(ideias.length)} note="candidatas ao Genie Ideia" />
       </div>}
 
       <Tabs value={abaAtual} onValueChange={setAba}>
@@ -105,7 +105,7 @@ export function Embaixadores() {
               {!jornada && <TabsTrigger value="moderacao">Moderação{pendentes > 0 && <span className="ml-1.5 rounded-full bg-[var(--warn)] px-1.5 text-[10px] font-semibold text-white tnum">{pendentes}</span>}</TabsTrigger>}
               {!jornada && <TabsTrigger value="ideias">Ideias</TabsTrigger>}
               <TabsTrigger value="perguntas">Perguntas</TabsTrigger>
-              <TabsTrigger value="pitch">Pitch</TabsTrigger>
+              <TabsTrigger value="pitch">Genie Ideia</TabsTrigger>
               <TabsTrigger value="videos">Vídeos</TabsTrigger>
             </TabsList>
           </div>

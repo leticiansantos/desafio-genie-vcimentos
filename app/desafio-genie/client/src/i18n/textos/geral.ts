@@ -2,7 +2,7 @@ import { secao } from '../secao';
 
 export const geral = secao({
   pt: {
-    nav: { inicio: 'Início', missoes: 'Missões', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidade', aprenda: 'Aprenda', sobre: 'Sobre', faq: 'Perguntas frequentes', embaixadores: 'Embaixadores', meusDados: 'Meus dados', dados: 'Seus dados' },
+    nav: { inicio: 'Início', missoes: 'Missões', pitch: 'Genie Ideia', ranking: 'Ranking', comunidade: 'Comunidade', aprenda: 'Aprenda', sobre: 'Sobre', faq: 'Perguntas frequentes', embaixadores: 'Embaixadores', meusDados: 'Meus dados', dados: 'Seus dados' },
     barra: { navegacao: 'Navegação', mais: 'Mais' },
     cabecalho: {
       guiaPagina: 'Guia desta página', passoPendente: 'passo pendente', aguardandoModeracao: 'Publicações aguardando aprovação',
@@ -11,7 +11,7 @@ export const geral = secao({
     menu: {
       abrirGenieOne: 'Abrir o Genie One', minhasPerguntas: 'Minhas perguntas', calendario: 'Missões no meu calendário',
       comoFunciona: 'Como funciona o programa', mostrarTela: 'Mostrar esta página na tela',
-      confirmarSair: 'Sair do programa? Seu cadastro, pontos, perguntas, pitches e publicações no app serão apagados. Não dá para desfazer.',
+      confirmarSair: 'Sair do programa? Seu cadastro, pontos, perguntas, ideias e publicações no app serão apagados. Não dá para desfazer.',
       naoSaiu: 'Não foi possível sair agora.', sair: 'Sair do programa e apagar meus dados',
     },
     simulada: {
@@ -36,7 +36,7 @@ export const geral = secao({
     },
   },
   en: {
-    nav: { inicio: 'Home', missoes: 'Missions', pitch: 'Genie Pitch', ranking: 'Leaderboard', comunidade: 'Community', aprenda: 'Learn', sobre: 'About', faq: 'FAQ', embaixadores: 'Ambassadors', meusDados: 'My data', dados: 'Your data' },
+    nav: { inicio: 'Home', missoes: 'Missions', pitch: 'Genie Idea', ranking: 'Leaderboard', comunidade: 'Community', aprenda: 'Learn', sobre: 'About', faq: 'FAQ', embaixadores: 'Ambassadors', meusDados: 'My data', dados: 'Your data' },
     barra: { navegacao: 'Navigation', mais: 'More' },
     cabecalho: {
       guiaPagina: 'Guide to this page', passoPendente: 'pending step', aguardandoModeracao: 'Posts waiting for approval',
@@ -45,7 +45,7 @@ export const geral = secao({
     menu: {
       abrirGenieOne: 'Open Genie One', minhasPerguntas: 'My questions', calendario: 'Missions in my calendar',
       comoFunciona: 'How the program works', mostrarTela: 'Show this page on screen',
-      confirmarSair: 'Leave the program? Your sign-up, points, questions, pitches and posts in the app will be deleted. This cannot be undone.',
+      confirmarSair: 'Leave the program? Your sign-up, points, questions, ideas and posts in the app will be deleted. This cannot be undone.',
       naoSaiu: 'We could not sign you out right now.', sair: 'Leave the program and delete my data',
     },
     simulada: {
@@ -70,7 +70,7 @@ export const geral = secao({
     },
   },
   es: {
-    nav: { inicio: 'Inicio', missoes: 'Misiones', pitch: 'Genie Pitch', ranking: 'Ranking', comunidade: 'Comunidad', aprenda: 'Aprende', sobre: 'Acerca de', faq: 'Preguntas frecuentes', embaixadores: 'Embajadores', meusDados: 'Mis datos', dados: 'Tus datos' },
+    nav: { inicio: 'Inicio', missoes: 'Misiones', pitch: 'Genie Idea', ranking: 'Ranking', comunidade: 'Comunidad', aprenda: 'Aprende', sobre: 'Acerca de', faq: 'Preguntas frecuentes', embaixadores: 'Embajadores', meusDados: 'Mis datos', dados: 'Tus datos' },
     barra: { navegacao: 'Navegación', mais: 'Más' },
     cabecalho: {
       guiaPagina: 'Guía de esta página', passoPendente: 'paso pendiente', aguardandoModeracao: 'Publicaciones esperando aprobación',
@@ -79,7 +79,7 @@ export const geral = secao({
     menu: {
       abrirGenieOne: 'Abrir Genie One', minhasPerguntas: 'Mis preguntas', calendario: 'Misiones en mi calendario',
       comoFunciona: 'Cómo funciona el programa', mostrarTela: 'Mostrar esta página en pantalla',
-      confirmarSair: '¿Salir del programa? Tu registro, puntos, preguntas, pitches y publicaciones en la app se borrarán. No se puede deshacer.',
+      confirmarSair: '¿Salir del programa? Tu registro, puntos, preguntas, ideas y publicaciones en la app se borrarán. No se puede deshacer.',
       naoSaiu: 'No fue posible salir ahora.', sair: 'Salir del programa y borrar mis datos',
     },
     simulada: {

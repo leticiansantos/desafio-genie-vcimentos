@@ -346,9 +346,9 @@ function ics(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
 /** "Seus dados" journey: the three dates of the challenge (end of phase 1, pitch opening and pitch closing). */
 function icsJornada(url: string, l: 'pt' | 'en' | 'es' = 'pt'): string {
   const T = {
-    pt: [['fase1', 'Desafio +IA · fim da Tarefa 1', 'Último dia para os 4 passos da Tarefa 1.'], ['abre', 'Desafio +IA · Genie Pitch abre', 'Grave o seu pitch com os seus dados.'], ['fecha', 'Desafio +IA · último dia do Genie Pitch', 'Último dia para gravar o pitch avaliado.']],
-    en: [['fase1', '+AI Challenge · end of Task 1', 'Last day for the 4 steps of Task 1.'], ['abre', '+AI Challenge · Genie Pitch opens', 'Record your pitch with your data.'], ['fecha', '+AI Challenge · last day of the Genie Pitch', 'Last day to record the evaluated pitch.']],
-    es: [['fase1', 'Desafío +AI · fin de la Tarea 1', 'Último día para los 4 pasos de la Tarea 1.'], ['abre', 'Desafío +AI · abre el Genie Pitch', 'Graba tu pitch con tus datos.'], ['fecha', 'Desafío +AI · último día del Genie Pitch', 'Último día para grabar el pitch evaluado.']],
+    pt: [['fase1', 'Desafio +IA · fim da Tarefa 1', 'Último dia para os 4 passos da Tarefa 1.'], ['abre', 'Desafio +IA · Genie Ideia abre', 'Grave a sua apresentação com os seus dados.'], ['fecha', 'Desafio +IA · último dia do Genie Ideia', 'Último dia para gravar a apresentação avaliada.']],
+    en: [['fase1', '+AI Challenge · end of Task 1', 'Last day for the 4 steps of Task 1.'], ['abre', '+AI Challenge · Genie Idea opens', 'Record your presentation with your data.'], ['fecha', '+AI Challenge · last day of the Genie Idea', 'Last day to record the evaluated presentation.']],
+    es: [['fase1', 'Desafío +AI · fin de la Tarea 1', 'Último día para los 4 pasos de la Tarea 1.'], ['abre', 'Desafío +AI · abre el Genie Idea', 'Graba tu presentación con tus datos.'], ['fecha', 'Desafío +AI · último día del Genie Idea', 'Último día para grabar la presentación evaluada.']],
   }[l];
   const dia: Record<string, string> = { fase1: DATAS.fase1Fim, abre: DATAS.fase2Inicio, fecha: DATAS.fase2Fim };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
@@ -999,18 +999,18 @@ export async function setupMissoes(kit: Kit) {
           ganho: conc.has('M3'), quando: conc.get('M3') ?? null },
         { id: 'janeiro', missoes: JAN, titulo: 'Sequência de janeiro', criterio: 'Concluir a M4, a M5 e a M6', icone: 'flame', cor: 'lava',
           ganho: ultima(JAN) !== null, quando: ultima(JAN), progresso: { atual: JAN.filter((c) => conc.has(c)).length, meta: JAN.length } },
-        { id: 'ideia', missoes: ['M5'], titulo: 'Ideia no ar', criterio: 'Enviar uma ideia para o Genie Pitch (M5)', icone: 'bulb', cor: 'warn',
+        { id: 'ideia', missoes: ['M5'], titulo: 'Ideia no ar', criterio: 'Enviar uma ideia para o Genie Ideia (M5)', icone: 'bulb', cor: 'warn',
           ganho: id.rows.length > 0, quando: quando(id.rows[0]?.criado_em) },
         { id: 'destaque', missoes: [], titulo: 'Destaque da semana', criterio: 'Ter uma publicação escolhida pelos embaixadores na Comunidade', icone: 'star', cor: 'warn',
           ganho: Boolean(destaque), quando: destaque ? dia(destaque) : null },
         { id: 'aprendiz', missoes: [], titulo: 'Aprendiz Genie', criterio: `Marcar ${META_APRENDIZ} vídeos da área Aprenda como assistidos`, icone: 'play', cor: 'brand',
           ganho: vistos >= META_APRENDIZ, quando: vistos >= META_APRENDIZ ? quando(vv.rows[META_APRENDIZ - 1]?.criado_em) : null,
           progresso: { atual: Math.min(vistos, META_APRENDIZ), meta: META_APRENDIZ } },
-        { id: 'hackday', missoes: ['M7'], titulo: 'Pitch entregue', criterio: 'Fazer um Genie Pitch avaliado, no app', icone: 'mic', cor: 'lava',
+        { id: 'hackday', missoes: ['M7'], titulo: 'Apresentação entregue', criterio: 'Fazer uma apresentação avaliada do Genie Ideia, no app', icone: 'mic', cor: 'lava',
           ganho: Boolean(meuPitch), quando: meuPitch ? meuPitch.alcancadoEm : null },
-        { id: 'nota80', missoes: ['M7'], titulo: 'Pitch nota 80+', criterio: 'Tirar 80 ou mais em um pitch avaliado', icone: 'star', cor: 'ok',
+        { id: 'nota80', missoes: ['M7'], titulo: 'Ideia com nota 80+', criterio: 'Tirar 80 ou mais em uma ideia avaliada', icone: 'star', cor: 'ok',
           ganho: (meuPitch?.nota ?? 0) >= 80, quando: null, detalhe: meuPitch ? `maior nota ${meuPitch.nota}` : null },
-        { id: 'top10', missoes: ['M7'], titulo: 'Top 10 do Genie Pitch', criterio: 'Ficar entre as 10 maiores notas do pitch quando o Genie Pitch fechar', icone: 'trophy', cor: 'warn',
+        { id: 'top10', missoes: ['M7'], titulo: 'Top 10 do Genie Ideia', criterio: 'Ficar entre as 10 maiores notas das ideias quando o Genie Ideia fechar', icone: 'trophy', cor: 'warn',
           ganho: pos >= 1 && pos <= 10 && hojeVale(req) > fechaPitch(), quando: null,
           detalhe: pos >= 1 && pos <= 10 ? `${pos}º lugar${hojeVale(req) > fechaPitch() ? '' : ' (provisório)'}` : null },
         { id: 'valor', missoes: [], titulo: 'Pergunta de valor', criterio: `Fazer ${META_VALOR} perguntas completas aos dados (período, métrica, recorte e foco)`, icone: 'target', cor: 'ok',

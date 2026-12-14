@@ -68,7 +68,7 @@ function espacoGenie(d: DadosEmpresa, fq: string, setor: SetorResumo): { seriali
   const voc = JSON.parse(readFileSync(join(DIR, d.setor, 'vocabulario.json'), 'utf-8')) as { tabelas: Record<string, string>; resumo: string; perguntas: string[]; formulas: string };
   const id = () => crypto.randomUUID().replace(/-/g, '');
   const tabelas = ['areas_programa', 'calendario_missoes', 'dicas_genie', 'faq', 'perguntas_exemplo', 'programa', 'regras_pontuacao', ...Object.values(voc.tabelas)];
-  const amostras = ['Quantos dias faltam para o Genie Pitch?', 'Qual é a missão desta semana?', 'Quantos pontos vale cada ação do programa?', 'Qual a dica de hoje?', ...voc.perguntas];
+  const amostras = ['Quantos dias faltam para o Genie Ideia?', 'Qual é a missão desta semana?', 'Quantos pontos vale cada ação do programa?', 'Qual a dica de hoje?', ...voc.perguntas];
   const instr = `Você é o assistente do Programa Embaixador Genie da ${d.empresaCurta}. Responda no idioma da pergunta (português, inglês ou espanhol; na dúvida, português do Brasil), em poucas frases, para uma pessoa de negócio, `
     + 'sem citar nomes de tabelas ou colunas. Nomes vindos dos dados (linhas, praças, áreas, clientes) ficam como estão nos dados, sem traduzir. Escreva datas como dd/mm/aaaa e não use travessões. Há dois assuntos: (1) o programa: missões, datas, regras de pontuação, prêmios, dicas, áreas e perguntas frequentes; '
     + `(2) uma ${setor.descricao_genie} FICTÍCIA usada para treinar perguntas: ${voc.resumo}. `
@@ -78,7 +78,7 @@ function espacoGenie(d: DadosEmpresa, fq: string, setor: SetorResumo): { seriali
     + 'Datas que contam para a meta (último dia que conta em cada mês), meta de usuários, fim da gratuidade e data do Genie Pitch estão na tabela programa: use-a para essas perguntas, não o calendário de missões. '
     + 'Não invente informações que não estão nos dados.';
   const exemplos: [string, string][] = [
-    ['Quantos dias faltam para o Genie Pitch?', `SELECT DATEDIFF(abre, CURRENT_DATE()) AS dias_para_abrir_o_pitch, DATEDIFF(fecha, CURRENT_DATE()) AS dias_para_fechar FROM ${fq}.calendario_missoes WHERE codigo = 'M7'`],
+    ['Quantos dias faltam para o Genie Ideia?', `SELECT DATEDIFF(abre, CURRENT_DATE()) AS dias_para_abrir_o_pitch, DATEDIFF(fecha, CURRENT_DATE()) AS dias_para_fechar FROM ${fq}.calendario_missoes WHERE codigo = 'M7'`],
     ['Qual é a missão desta semana?', `SELECT codigo, titulo, tema, abre, fecha FROM ${fq}.calendario_missoes WHERE CURRENT_DATE() BETWEEN abre AND fecha UNION ALL SELECT codigo, titulo, tema, abre, fecha FROM (SELECT * FROM ${fq}.calendario_missoes WHERE abre > CURRENT_DATE() ORDER BY abre LIMIT 1) WHERE NOT EXISTS (SELECT 1 FROM ${fq}.calendario_missoes WHERE CURRENT_DATE() BETWEEN abre AND fecha)`],
     ['Qual o último dia que conta em dezembro?', `SELECT valor FROM ${fq}.programa WHERE item = 'Último dia que conta em dezembro'`],
     ['Qual a dica de hoje?', `SELECT dica FROM ${fq}.dicas_genie WHERE data = CURRENT_DATE()`],

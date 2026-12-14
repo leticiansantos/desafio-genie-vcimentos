@@ -93,7 +93,7 @@ export function Personalizacao() {
           <div className="space-y-1">
             <Label htmlFor="boas" className="text-sm font-medium">Recado dos embaixadores <span className="font-normal text-xs text-muted-foreground tnum">({boasVindas.length}/400)</span></Label>
             <p className="text-xs text-muted-foreground">Aparece no topo da tela inicial de todos. Deixe vazio para não mostrar.</p>
-            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder={me.jornada === 'dados' ? 'Ex.: Faltam 5 dias para a Tarefa 1 fechar: faça os 4 passos e inscreva-se no pitch.' : 'Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta.'} />
+            <Textarea id="boas" rows={3} maxLength={400} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} placeholder={me.jornada === 'dados' ? 'Ex.: Faltam 5 dias para a Tarefa 1 fechar: faça os 4 passos e inscreva-se no Genie Ideia.' : 'Ex.: Bem-vindos! Esta semana vale a M1: faça sua primeira pergunta ao Genie até sexta.'} />
           </div>
 
           <div className="space-y-1">

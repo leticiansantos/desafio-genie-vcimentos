@@ -74,8 +74,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export function validarDatas(d: Record<string, unknown>): string | null {
   for (const k of CHAVES) if (typeof d[k] !== 'string' || !ISO.test(d[k]) || Number.isNaN(Date.parse(`${d[k]}T12:00:00Z`))) return `Data inválida: ${k}`;
   const x = d as Record<ChaveData, string>;
-  if (!(x.fase1Fim < x.fase2Inicio)) return 'O fim da Tarefa 1 precisa ser antes da abertura do pitch.';
-  if (!(x.fase2Inicio <= x.fase2Fim)) return 'A abertura do pitch precisa ser no mesmo dia ou antes do fim.';
+  if (!(x.fase1Fim < x.fase2Inicio)) return 'O fim da Tarefa 1 precisa ser antes da abertura do Genie Ideia.';
+  if (!(x.fase2Inicio <= x.fase2Fim)) return 'A abertura do Genie Ideia precisa ser no mesmo dia ou antes do fim.';
   return null;
 }
 /** "Open the pitch today" for tests: phase 1 ended yesterday, the pitch opens today, its end stays (or today if earlier). */
@@ -247,7 +247,7 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
   app.post('/api/jornada/inscricao', wrap(async (req, res) => {
     const b = InscricaoSchema.safeParse(req.body);
     if (!b.success) { res.status(400).json({ error: 'Preencha o tema, o problema, a camiseta e a unidade de entrega.' }); return; }
-    if (faseDe(hoje(req)) === 'encerrado') { res.status(400).json({ error: 'As inscrições do Genie Pitch terminaram.' }); return; }
+    if (faseDe(hoje(req)) === 'encerrado') { res.status(400).json({ error: 'As inscrições do Genie Ideia terminaram.' }); return; }
     const d = b.data;
     await q(`INSERT INTO ${S}.inscricao_pitch (email, tema, caso_id, fonte_dados, problema, camiseta, unidade) VALUES ($1, $2, $3, $4, $5, $6, $7)
       ON CONFLICT (email) DO UPDATE SET tema = EXCLUDED.tema, caso_id = EXCLUDED.caso_id, fonte_dados = EXCLUDED.fonte_dados, problema = EXCLUDED.problema,
@@ -386,10 +386,10 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
       .map((r) => ({ email: txt(r.email), nota: Number(r.nota), alcancadoEm: paraIso(r.concluido_em) }))
       .sort(porQuemAlcancouPrimeiro((x) => x.nota));
     const pos = new Map(rk.map((r, i) => [r.email, { posicao: i + 1, nota: r.nota, alcancadoEm: r.alcancadoEm }]));
-    const premio = (e: string) => { const p = pos.get(e); return !p ? 'sem pitch avaliado' : p.posicao <= 200 ? 'camiseta + diploma' : 'sem prêmio'; };
+    const premio = (e: string) => { const p = pos.get(e); return !p ? 'sem ideia avaliada' : p.posicao <= 200 ? 'camiseta + diploma' : 'sem prêmio'; };
     const cel = celCsv;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="inscricoes-genie-pitch.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="inscricoes-genie-ideia.csv"');
     res.send('\ufeff' + ['email;nome;area;tema;caso;dados;problema;camiseta;unidade;inscrito_em;atualizado_em;posicao_ranking;nota;alcancado_em;premio',
       ...rows.map((r) => [r.email, r.nome, r.area, r.tema, r.caso_id, r.fonte_dados, r.problema, r.camiseta, r.unidade, r.criado_em, r.atualizado_em,
         pos.get(txt(r.email))?.posicao ?? '', pos.get(txt(r.email))?.nota ?? '', pos.get(txt(r.email))?.alcancadoEm ?? '', premio(txt(r.email))].map(cel).join(';'))].join('\r\n'));

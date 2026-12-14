@@ -17,7 +17,7 @@ const ResumoSchema = z.object({ caso: z.string().default(''), area: z.string().d
 const ListaSchema = z.array(PitchSchema.extend({ email: z.string(), nome: z.string(), area: z.string(), resumo: ResumoSchema.nullable().catch(null).default(null), alcancadoEm: z.string().nullish() }));
 const MATURIDADE: Record<string, string> = { ideia: 'Ideia', prototipo: 'Protótipo com dados', em_uso: 'Em uso' };
 const OPORTUNIDADE: Record<string, string> = { treinamento: 'Treinamento', projeto: 'Projeto', divulgar: 'Caso para divulgar' };
-const OPORTUNIDADE_TITULO: Record<string, string> = { treinamento: 'Treinamentos pedidos nos pitches', projeto: 'Projetos pedidos nos pitches', divulgar: 'Casos para divulgar' };
+const OPORTUNIDADE_TITULO: Record<string, string> = { treinamento: 'Treinamentos pedidos nas ideias', projeto: 'Projetos pedidos nas ideias', divulgar: 'Casos para divulgar' };
 type Item = z.infer<typeof ListaSchema>[number];
 const nomeCriterio: Record<string, string> = { dor: 'Dor do negócio', caso: 'Caso de uso com o Genie', resultado: 'Resultados alcançados', exemplo: 'Demonstração no Genie One', clareza: 'Clareza e próximo passo' };
 const faixa = (n: number) => (n >= 80 ? 'text-[var(--ok)]' : n >= 60 ? 'text-[var(--warn)]' : 'text-[var(--bad)]');
@@ -48,7 +48,7 @@ export function AdminPitch() {
     return [...melhor.values()].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || quando(a).localeCompare(quando(b)) || a.email.localeCompare(b.email));
   }, [lista]);
 
-  if (erro) return <LoadError what={`Não foi possível carregar os pitches: ${erro}`} onRetry={carregar} />;
+  if (erro) return <LoadError what={`Não foi possível carregar as ideias: ${erro}`} onRetry={carregar} />;
   if (!lista || !me) return <Skeleton className="h-64 w-full" />;
   const fecha = me.datasJornada?.fase2Fim ?? me.missoes.find((m) => m.codigo === 'M7')?.fecha ?? '';
   const abre = me.datasJornada?.fase2Inicio ?? '';
@@ -61,7 +61,7 @@ export function AdminPitch() {
   const gerarResumos = async () => {
     setMsg(null);
     const r = await post('/api/admin/pitch/resumos', {});
-    setMsg(r.ok ? { ok: true, t: 'Resumos gerados para os pitches que faltavam.' } : { ok: false, t: r.error ?? 'Erro' });
+    setMsg(r.ok ? { ok: true, t: 'Resumos gerados para as ideias que faltavam.' } : { ok: false, t: r.error ?? 'Erro' });
     carregar();
   };
   const treinos = lista.filter((p) => p.modo === 'treino').length;
@@ -70,16 +70,16 @@ export function AdminPitch() {
 
   const anular = async () => {
     if (!aberto) return;
-    if (!window.confirm(`Anular o pitch de ${aberto.nome} (nota ${aberto.nota})? Ele sai do ranking e vale a próxima maior nota da pessoa.`)) return;
+    if (!window.confirm(`Anular a ideia de ${aberto.nome} (nota ${aberto.nota})? Ela sai do ranking e vale a próxima maior nota da pessoa.`)) return;
     const r = await post(`/api/admin/pitch/${aberto.id}/anular`, { motivo });
-    setMsg(r.ok ? { ok: true, t: `Pitch de ${aberto.nome} anulado. Vale a próxima maior nota da pessoa.` } : { ok: false, t: r.error ?? 'Erro' });
+    setMsg(r.ok ? { ok: true, t: `Ideia de ${aberto.nome} anulada. Vale a próxima maior nota da pessoa.` } : { ok: false, t: r.error ?? 'Erro' });
     if (r.ok) { setAberto(null); setMotivo(''); carregar(); }
   };
   const baixar = () => {
     const linhas = [['posicao', 'nome', 'email', 'area', 'nota', 'caso', 'data', 'alcancou_em'], ...ranking.map((p, i) => [i + 1, p.nome, p.email, p.area, p.nota ?? '', p.caso, p.iniciadoEm.slice(0, 10), fmtAlcancou(quando(p))])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map((l) => l.map(celCsv).join(';')).join('\n')], { type: 'text/csv' }));
-    a.download = 'ranking-pitch.csv'; a.click();
+    a.download = 'ranking-ideia.csv'; a.click();
   };
 
   return (
@@ -87,12 +87,12 @@ export function AdminPitch() {
       {msg && <Alert variant={msg.ok ? 'default' : 'destructive'}><AlertDescription>{msg.t}</AlertDescription></Alert>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {ranking.length} {ranking.length === 1 ? 'pessoa avaliada' : 'pessoas avaliadas'} · {tentativas} {tentativas === 1 ? 'avaliação' : 'avaliações'} · {treinos} {treinos === 1 ? 'treino' : 'treinos'}{testes ? ` · ${testes} ${testes === 1 ? 'pitch de teste' : 'pitches de teste'} (fora do ranking)` : ''}.
+          {ranking.length} {ranking.length === 1 ? 'pessoa avaliada' : 'pessoas avaliadas'} · {tentativas} {tentativas === 1 ? 'avaliação' : 'avaliações'} · {treinos} {treinos === 1 ? 'treino' : 'treinos'}{testes ? ` · ${testes} ${testes === 1 ? 'ideia de teste' : 'ideias de teste'} (fora do ranking)` : ''}.
           {provisorio ? ` Ranking provisório até ${br(fecha)}, quando o top 10 fecha.` : ' Ranking final: o top 10 está fechado.'}
         </p>
         <div className="flex flex-wrap gap-2">
           {faltamResumo > 0 && <Button size="sm" variant="outline" onClick={() => void gerarResumos()}>Gerar resumos que faltam ({faltamResumo})</Button>}
-          <Button size="sm" variant="outline" asChild><a href="/api/admin/pitch/resumos.csv"><Download className="size-4" />Resumo dos pitches (CSV)</a></Button>
+          <Button size="sm" variant="outline" asChild><a href="/api/admin/pitch/resumos.csv"><Download className="size-4" />Resumo das ideias (CSV)</a></Button>
           <Button size="sm" variant="outline" onClick={baixar} disabled={ranking.length === 0}><Download className="size-4" />Ranking (CSV)</Button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function AdminPitch() {
           ))}</TableBody>
         </Table>
         <p className="px-4 py-2 text-xs text-muted-foreground">Empate: fica na frente quem chegou primeiro à nota (data e horário de Brasília).</p>
-        {ranking.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{abre ? `Nenhum pitch avaliado ainda. O pitch abre em ${br(abre)} e fecha em ${br(fecha)}.` : 'Nenhum pitch avaliado ainda.'}</p>}
+        {ranking.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{abre ? `Nenhuma ideia avaliada ainda. O Genie Ideia abre em ${br(abre)} e fecha em ${br(fecha)}.` : 'Nenhuma ideia avaliada ainda.'}</p>}
       </CardContent></Card>
 
       {lista.some((p) => p.status === 'anulado') && (
@@ -157,7 +157,7 @@ export function AdminPitch() {
                 {aberto.telas.length > 0 && <div><div className="eyebrow mb-1">Telas descritas</div><ol className="list-decimal pl-5 space-y-1 text-muted-foreground">{aberto.telas.map((t) => <li key={t}>{t}</li>)}</ol></div>}
                 <div className="flex flex-wrap items-center gap-2 border-t pt-3">
                   <Input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo da anulação (a pessoa vê)" className="flex-1 min-w-56" />
-                  <Button variant="outline" className="text-[var(--bad)]" disabled={motivo.trim().length < 3} onClick={() => void anular()}><Ban className="size-4" />Anular pitch</Button>
+                  <Button variant="outline" className="text-[var(--bad)]" disabled={motivo.trim().length < 3} onClick={() => void anular()}><Ban className="size-4" />Anular ideia</Button>
                 </div>
               </div>
             </>

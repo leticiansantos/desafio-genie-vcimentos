@@ -18,15 +18,15 @@ const TRECHO_MAX_BYTES = 3 * 1024 * 1024; // 60 s of 16 kHz mono WAV is about 1.
 const LIMITE_DIA = 20;
 const TELAS_MAX = 12;
 
-export const ABERTURA = 'Olá, eu sou a banca do Genie Pitch. Você tem cinco minutos e eu não vou interromper. Qual é o caso de uso que você vai apresentar? Pode começar.';
-export const ENCERRAMENTO = 'Tempo encerrado. Obrigada, já estou avaliando o seu pitch.';
+export const ABERTURA = 'Olá, eu sou a banca do Genie Ideia. Você tem cinco minutos e eu não vou interromper. Qual é o caso de uso que você vai apresentar? Pode começar.';
+export const ENCERRAMENTO = 'Tempo encerrado. Obrigada, já estou avaliando a sua apresentação.';
 // The browser speaks sentence by sentence: these are the only sentences the voice endpoint may synthesize.
-const FRASES_BANCA = new Set([ABERTURA, ENCERRAMENTO, 'Obrigada, já estou avaliando o seu pitch.'].flatMap((t) => t.split(/(?<=[.!?…])\s+/).map((f) => f.trim())));
+const FRASES_BANCA = new Set([ABERTURA, ENCERRAMENTO, 'Obrigada, já estou avaliando a sua apresentação.'].flatMap((t) => t.split(/(?<=[.!?…])\s+/).map((f) => f.trim())));
 // The panel speaks the person's language. The served voice (Kokoro, pf_dora) is Portuguese: in English and Spanish the
 // browser voice speaks, in the page language.
 const FALAS: Record<Exclude<Idioma, 'pt'>, { abertura: string; encerramento: string }> = {
-  en: { abertura: "Hello, I am the Genie Pitch panel. You have five minutes and I will not interrupt. Which use case are you going to present? You can start.", encerramento: 'Time is up. Thank you, I am already evaluating your pitch.' },
-  es: { abertura: 'Hola, soy el jurado del Genie Pitch. Tiene cinco minutos y no voy a interrumpir. ¿Qué caso de uso va a presentar? Puede empezar.', encerramento: 'Se acabó el tiempo. Gracias, ya estoy evaluando su pitch.' },
+  en: { abertura: "Hello, I am the Genie Idea panel. You have five minutes and I will not interrupt. Which use case are you going to present? You can start.", encerramento: 'Time is up. Thank you, I am already evaluating your presentation.' },
+  es: { abertura: 'Hola, soy el jurado del Genie Idea. Tiene cinco minutos y no voy a interrumpir. ¿Qué caso de uso va a presentar? Puede empezar.', encerramento: 'Se acabó el tiempo. Gracias, ya estoy evaluando su presentación.' },
 };
 const falasDe = (l: Idioma) => (l === 'pt' ? { abertura: ABERTURA, encerramento: ENCERRAMENTO } : FALAS[l]);
 
@@ -36,7 +36,7 @@ export const RUBRICA: Criterio[] = [
   { id: 'caso', nome: 'Caso de uso com o Genie', peso: 20, procura: 'Qual pergunta ou agente do Genie, sobre quais dados, e como entra na rotina de quem usa. Descrição correta do que o Genie faz.', regra: 'Promessa genérica de "IA" sem dizer o que o Genie faz: máximo 40.' },
   { id: 'resultado', nome: 'Resultados alcançados', peso: 25, procura: 'Resultado medido ou estimado com número (horas, R$, %, prazo), antes e depois, e quem ganha.', regra: 'Sem nenhum número: máximo 50. Resultado só prometido, sem base: máximo 60.' },
   { id: 'exemplo', nome: 'Demonstração no Genie One', peso: 15, procura: 'Na tela compartilhada do Genie One, uma pergunta real feita ao Genie e a explicação, em voz, da pergunta e do resultado da resposta (o que o número ou o gráfico mostra e o que a pessoa decidiu com isso).', regra: 'Sem a tela do Genie One: máximo 20. Mostrou a tela mas não explicou a pergunta e o resultado: máximo 50.' },
-  { id: 'clareza', nome: 'Clareza e próximo passo', peso: 15, procura: 'Estrutura clara, bom uso do tempo e um próximo passo ou pedido explícito (escalar, levar a outra área).', regra: 'Pitch com menos de 2 minutos de fala, ou sem conclusão: máximo 60.' },
+  { id: 'clareza', nome: 'Clareza e próximo passo', peso: 15, procura: 'Estrutura clara, bom uso do tempo e um próximo passo ou pedido explícito (escalar, levar a outra área).', regra: 'Apresentação com menos de 2 minutos de fala, ou sem conclusão: máximo 60.' },
 ];
 /** The rubric shown to the person, in English and Spanish (the panel itself always reads the Portuguese one). */
 const RUBRICA_IDIOMA: Record<Exclude<Idioma, 'pt'>, Record<string, { nome: string; procura: string; regra: string }>> = {
@@ -45,14 +45,14 @@ const RUBRICA_IDIOMA: Record<Exclude<Idioma, 'pt'>, Record<string, { nome: strin
     caso: { nome: 'Use case with Genie', procura: 'Which Genie question or agent, on which data, and how it fits the routine of who uses it. A correct description of what Genie does.', regra: 'A generic "AI" promise without saying what Genie does: maximum 40.' },
     resultado: { nome: 'Results achieved', procura: 'A measured or estimated result with a number (hours, money, %, lead time), before and after, and who benefits.', regra: 'No number at all: maximum 50. A result only promised, without basis: maximum 60.' },
     exemplo: { nome: 'Demo in Genie One', procura: 'On the shared Genie One screen, a real question asked to Genie and the spoken explanation of the question and of the result of the answer (what the number or chart shows and what the person decided with it).', regra: 'Without the Genie One screen: maximum 20. Showed the screen but did not explain the question and the result: maximum 50.' },
-    clareza: { nome: 'Clarity and next step', procura: 'A clear structure, good use of time and an explicit next step or request (scale up, take it to another area).', regra: 'A pitch with less than 2 minutes of talk, or without a conclusion: maximum 60.' },
+    clareza: { nome: 'Clarity and next step', procura: 'A clear structure, good use of time and an explicit next step or request (scale up, take it to another area).', regra: 'A presentation with less than 2 minutes of talk, or without a conclusion: maximum 60.' },
   },
   es: {
     dor: { nome: 'Dolor del negocio', procura: 'Un problema concreto del área: quién lo sufre, con qué frecuencia y cuánto cuesta (horas, dinero, riesgo, retrabajo).', regra: 'Sin un dolor concreto y específico, la nota máxima es 40.' },
     caso: { nome: 'Caso de uso con Genie', procura: 'Qué pregunta o agente de Genie, sobre qué datos, y cómo entra en la rutina de quien lo usa. Descripción correcta de lo que hace Genie.', regra: 'Promesa genérica de "IA" sin decir qué hace Genie: máximo 40.' },
     resultado: { nome: 'Resultados alcanzados', procura: 'Resultado medido o estimado con número (horas, dinero, %, plazo), antes y después, y quién gana.', regra: 'Sin ningún número: máximo 50. Resultado solo prometido, sin base: máximo 60.' },
     exemplo: { nome: 'Demostración en Genie One', procura: 'En la pantalla compartida de Genie One, una pregunta real hecha a Genie y la explicación, en voz, de la pregunta y del resultado de la respuesta (qué muestra el número o el gráfico y qué decidió la persona con eso).', regra: 'Sin la pantalla de Genie One: máximo 20. Mostró la pantalla pero no explicó la pregunta y el resultado: máximo 50.' },
-    clareza: { nome: 'Claridad y próximo paso', procura: 'Estructura clara, buen uso del tiempo y un próximo paso o pedido explícito (escalar, llevarlo a otra área).', regra: 'Pitch con menos de 2 minutos de habla, o sin conclusión: máximo 60.' },
+    clareza: { nome: 'Claridad y próximo paso', procura: 'Estructura clara, buen uso del tiempo y un próximo paso o pedido explícito (escalar, llevarlo a otra área).', regra: 'Presentación con menos de 2 minutos de habla, o sin conclusión: máximo 60.' },
   },
 };
 const rubricaDe = (l: Idioma): Criterio[] => (l === 'pt' ? RUBRICA : RUBRICA.map((c) => ({ ...c, ...RUBRICA_IDIOMA[l][c.id] })));
@@ -260,7 +260,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
   const dono = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     const r = Number.isInteger(id) ? (await q(`SELECT * FROM ${S}.pitch WHERE id = $1 AND email = $2`, [id, userOf(req)])).rows[0] : undefined;
-    if (!r) { res.status(404).json({ error: 'Pitch não encontrado' }); return null; }
+    if (!r) { res.status(404).json({ error: 'Ideia não encontrada' }); return null; }
     return r;
   };
 
@@ -281,20 +281,20 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     if (!b.success) { res.status(400).json({ error: 'Modo inválido' }); return; }
     const j = janela(); const d = hoje(req);
     // "Seus dados" journey: before the phase 2 opens, practice is for the ambassadors only; participants wait for the date.
-    if (process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d < j.abre && !isEmbaixador(email)) { res.status(400).json({ error: `O Genie Pitch abre em ${j.abre.split('-').reverse().slice(0, 2).join('/')}` }); return; }
+    if (process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d < j.abre && !isEmbaixador(email)) { res.status(400).json({ error: `O Genie Ideia abre em ${j.abre.split('-').reverse().slice(0, 2).join('/')}` }); return; }
     if (!temModelo('stt') || !temModelo('default')) { res.status(400).json({ error: 'Esta instalação ainda não tem o modelo de fala configurado' }); return; }
     // "Seus dados" journey: practice is open from now until the end (no score); the evaluation only inside the window.
     const treinoLivre = process.env.JORNADA === 'dados' && b.data.modo === 'treino' && d <= j.fecha;
-    if (!treinoLivre && (d < j.abre || d > j.fecha)) { res.status(400).json({ error: `O pitch abre de ${j.abre.split('-').reverse().slice(0, 2).join('/')} a ${j.fecha.split('-').reverse().slice(0, 2).join('/')}` }); return; }
+    if (!treinoLivre && (d < j.abre || d > j.fecha)) { res.status(400).json({ error: `O Genie Ideia abre de ${j.abre.split('-').reverse().slice(0, 2).join('/')} a ${j.fecha.split('-').reverse().slice(0, 2).join('/')}` }); return; }
     const reg = await q(`SELECT 1 FROM ${S}.participante WHERE email = $1 AND registrado_em IS NOT NULL`, [email]);
-    if (!reg.rows.length) { res.status(403).json({ error: 'Conclua o registro com uma pergunta ao Genie antes do pitch' }); return; }
+    if (!reg.rows.length) { res.status(403).json({ error: 'Conclua o registro com uma pergunta ao Genie antes de apresentar a sua ideia' }); return; }
     // "Seus dados" journey: the pitch is for people signed up (theme, data and T-shirt), so the panel and the prizes have the context.
     if (process.env.JORNADA === 'dados') {
       const ins = await q(`SELECT 1 FROM ${S}.inscricao_pitch WHERE email = $1`, [email]).catch(() => ({ rows: [] as unknown[] }));
-      if (!ins.rows.length) { res.status(403).json({ error: 'Inscreva-se no Genie Pitch antes de gravar (tema, dados e camiseta).' }); return; }
+      if (!ins.rows.length) { res.status(403).json({ error: 'Inscreva-se no Genie Ideia antes de gravar (tema, dados e camiseta).' }); return; }
     }
     const dia = await q(`SELECT COUNT(*) AS n FROM ${S}.pitch WHERE email = $1 AND iniciado_em > NOW() - INTERVAL '1 day' AND status NOT IN ('cancelado', 'abandonado')`, [email]);
-    if (n(dia.rows[0]?.n) >= LIMITE_DIA) { res.status(429).json({ error: `Limite de ${LIMITE_DIA} pitches por dia atingido. Volte amanhã.` }); return; }
+    if (n(dia.rows[0]?.n) >= LIMITE_DIA) { res.status(429).json({ error: `Limite de ${LIMITE_DIA} gravações por dia atingido. Volte amanhã.` }); return; }
     // An earlier pitch left open (page closed mid-way) is closed as abandoned.
     // One statement: closes any open attempt of the person (another tab) and opens the new one.
     const r = await q(`WITH fecha AS (UPDATE ${S}.pitch SET status = 'abandonado' WHERE email = $1 AND status = 'em_andamento' RETURNING id)
@@ -304,7 +304,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
 
   app.post('/api/pitch/:id/trecho', wrap(async (req, res) => {
     const p = await dono(req, res); if (!p) return;
-    if (p.status !== 'em_andamento') { res.status(400).json({ error: 'Pitch já encerrado' }); return; }
+    if (p.status !== 'em_andamento') { res.status(400).json({ error: 'Apresentação já encerrada' }); return; }
     const ordem = Number(req.query.ordem);
     if (!ordemValida(ordem)) { res.status(400).json({ error: 'Trecho inválido' }); return; }
     if (Number(req.header('content-length') ?? 0) > TRECHO_MAX_BYTES) { res.status(413).json({ error: 'Trecho de áudio grande demais' }); return; }
@@ -319,7 +319,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const ok = await q(`INSERT INTO ${S}.pitch_trecho (pitch_id, ordem, texto, segundos, falhou)
       SELECT $1, $2, $3, $4, $5 WHERE EXISTS (SELECT 1 FROM ${S}.pitch WHERE id = $1 AND status = 'em_andamento')
       ON CONFLICT (pitch_id, ordem) DO UPDATE SET texto = EXCLUDED.texto, segundos = EXCLUDED.segundos, falhou = EXCLUDED.falhou RETURNING ordem`, [p.id, ordem, texto, segundos, falha !== null]);
-    if (!ok.rows.length) { res.status(409).json({ error: 'Pitch já encerrado' }); return; }
+    if (!ok.rows.length) { res.status(409).json({ error: 'Apresentação já encerrada' }); return; }
     if (falha !== null) {
       if (falha instanceof FilaCheia) res.status(503).json({ error: 'A banca está ocupada agora. Tente de novo em instantes.' });
       else res.status(502).json({ error: 'Não consegui transcrever este trecho agora. Tente de novo em instantes.' });
@@ -346,7 +346,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     // An evaluation left half-way (the app restarted) is freed after 5 minutes, so the person can ask again.
     const tomado = await q(`UPDATE ${S}.pitch SET status = 'avaliando', avaliando_em = NOW() WHERE id = $1 AND (status IN ('em_andamento', 'erro')
       OR (status = 'avaliando' AND (avaliando_em IS NULL OR avaliando_em < NOW() - INTERVAL '5 minutes'))) RETURNING id`, [p.id]);
-    if (!tomado.rows.length) { res.status(400).json({ error: 'Pitch já encerrado' }); return; }
+    if (!tomado.rows.length) { res.status(400).json({ error: 'Apresentação já encerrada' }); return; }
     const trechos = (await q(`SELECT texto, segundos, falhou FROM ${S}.pitch_trecho WHERE pitch_id = $1 ORDER BY ordem`, [p.id])).rows;
     const transcricao = trechos.map((t) => s(t.texto)).filter(Boolean).join(' ').trim();
     const segundos = Math.min(DURACAO_MAX, trechos.reduce((a, t) => a + (s(t.texto).trim() ? n(t.segundos) : 0), 0));
@@ -449,7 +449,7 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
       return [r.nome ?? r.email, r.email, r.area, r.nota, z0?.caso, z0?.problema, z0?.resultado, z0?.dados.join('; '), z0?.ferramentas.join('; '), z0?.valor, z0?.maturidade, z0?.oportunidade.tipo, z0?.oportunidade.tema, z0?.proximo_passo].map(c).join(',');
     });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="resumo-pitches.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="resumo-ideias.csv"');
     res.send('\ufeff' + [cab.join(','), ...linhas].join('\n') + '\n');
   }));
 
@@ -458,9 +458,9 @@ export function rotasPitch(app: Application, ctx: Ctx): void {
     const b = z.object({ motivo: z.string().trim().min(3).max(300) }).safeParse(req.body);
     if (!b.success) { res.status(400).json({ error: 'Informe o motivo (3 a 300 caracteres)' }); return; }
     const pid = Number(req.params.id);
-    if (!Number.isInteger(pid)) { res.status(400).json({ error: 'Pitch inválido' }); return; }
+    if (!Number.isInteger(pid)) { res.status(400).json({ error: 'Ideia inválida' }); return; }
     const r = await q(`UPDATE ${S}.pitch SET status = 'anulado', motivo = $2 WHERE id = $1 AND status = 'avaliado' RETURNING id`, [pid, b.data.motivo]);
-    if (!r.rows.length) { res.status(404).json({ error: 'Pitch não encontrado' }); return; }
+    if (!r.rows.length) { res.status(404).json({ error: 'Ideia não encontrada' }); return; }
     await q(`INSERT INTO ${S}.evento (email, tipo, texto) VALUES ($1, 'pitch_anulado', $2)`, [userOf(req), String(req.params.id)]);
     res.json({ ok: true });
   }));

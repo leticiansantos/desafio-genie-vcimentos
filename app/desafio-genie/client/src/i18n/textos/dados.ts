@@ -14,7 +14,7 @@ export const dados = secao({
     casos: {
       intro: 'Os casos que cada área levou aos workshops {{empresa}} + Databricks. Faça uma pergunta aos seus dados sobre o seu caso, conte como ele evoluiu na pesquisa e, se a sua área não tem caso, cadastre o seu.',
       desafio: { selo: 'Desafio extra de dezembro', titulo: 'Revisite o caso do seu workshop', texto: 'Abra o caso da sua área, faça uma pergunta aos seus dados e conte na pesquisa como ele evoluiu. Vale {{n}} pontos.', botao: 'Ver os casos', feito: 'Feito: você já respondeu a pesquisa do caso.' },
-      pitch: { titulo: 'Genie Pitch do caso', texto: 'Neste desafio, o pitch é o caso da sua área: o problema, o antes e depois com o Genie e um próximo passo que dá para implementar em poucas semanas. Os 3 melhores casos ganham, além do prêmio, apoio do time Databricks para implementar.' },
+      pitch: { titulo: 'Genie Ideia do caso', texto: 'Neste desafio, a ideia é o caso da sua área: o problema, o antes e depois com o Genie e um próximo passo que dá para implementar em poucas semanas. Os 3 melhores casos ganham, além do prêmio, apoio do time Databricks para implementar.' },
       perguntaProprio: 'Sobre o caso "{{titulo}}": quais dados temos hoje para acompanhar este problema?',
       todos: 'Todos', cadastrar: 'Cadastrar meu caso', csv: 'Respostas (CSV)', meus: 'Casos que você cadastrou',
       apresentado: 'Apresentado no workshop', sugerido: 'Sugerido', proprio: 'Seu caso',
@@ -73,7 +73,7 @@ export const dados = secao({
     casos: {
       intro: 'The cases each area brought to the {{empresa}} + Databricks workshops. Ask your data a question about your case, tell us how it evolved in the survey and, if your area has no case, add yours.',
       desafio: { selo: 'December extra challenge', titulo: 'Revisit your workshop case', texto: 'Open your area case, ask your data a question and tell us in the survey how it evolved. Worth {{n}} points.', botao: 'See the cases', feito: 'Done: you already answered the case survey.' },
-      pitch: { titulo: 'Genie Pitch of the case', texto: 'In this challenge, the pitch is your area case: the problem, the before and after with Genie and a next step that can be implemented in a few weeks. The 3 best cases win, besides the prize, support from the Databricks team to implement it.' },
+      pitch: { titulo: 'Genie Idea of the case', texto: 'In this challenge, the idea is your area case: the problem, the before and after with Genie and a next step that can be implemented in a few weeks. The 3 best cases win, besides the prize, support from the Databricks team to implement it.' },
       perguntaProprio: 'About the case "{{titulo}}": which data do we have today to follow this problem?',
       todos: 'All', cadastrar: 'Add my case', csv: 'Answers (CSV)', meus: 'Cases you added',
       apresentado: 'Presented at the workshop', sugerido: 'Suggested', proprio: 'Your case',
@@ -132,7 +132,7 @@ export const dados = secao({
     casos: {
       intro: 'Los casos que cada área llevó a los talleres {{empresa}} + Databricks. Hazle una pregunta a tus datos sobre tu caso, cuéntanos cómo evolucionó en la encuesta y, si tu área no tiene caso, registra el tuyo.',
       desafio: { selo: 'Desafío extra de diciembre', titulo: 'Retoma el caso de tu taller', texto: 'Abre el caso de tu área, hazle una pregunta a tus datos y cuéntanos en la encuesta cómo evolucionó. Vale {{n}} puntos.', botao: 'Ver los casos', feito: 'Listo: ya respondiste la encuesta del caso.' },
-      pitch: { titulo: 'Genie Pitch del caso', texto: 'En este desafío, el pitch es el caso de tu área: el problema, el antes y después con Genie y un próximo paso que se pueda implementar en pocas semanas. Los 3 mejores casos ganan, además del premio, apoyo del equipo de Databricks para implementarlo.' },
+      pitch: { titulo: 'Genie Idea del caso', texto: 'En este desafío, la idea es el caso de tu área: el problema, el antes y después con Genie y un próximo paso que se pueda implementar en pocas semanas. Los 3 mejores casos ganan, además del premio, apoyo del equipo de Databricks para implementarlo.' },
       perguntaProprio: 'Sobre el caso "{{titulo}}": ¿qué datos tenemos hoy para seguir este problema?',
       todos: 'Todos', cadastrar: 'Registrar mi caso', csv: 'Respuestas (CSV)', meus: 'Casos que registraste',
       apresentado: 'Presentado en el taller', sugerido: 'Sugerido', proprio: 'Tu caso',

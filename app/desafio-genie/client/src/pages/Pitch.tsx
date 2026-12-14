@@ -329,7 +329,7 @@ export function PitchPage() {
   // "Seus dados" journey: until the phase 2 opens, participants only see the opening date (no recording, no practice).
   if (me?.jornada === 'dados' && !pitchAberto(me) && me.datasJornada) return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Pitch" />
+      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Ideia" />
       <Alert className="border-[var(--warn)] bg-[var(--warn)]/10"><AlertDescription><div className="font-semibold text-foreground">{t('jornada.pitchAbre.titulo', { data: fmtData(me.datasJornada.fase2Inicio) })}</div><div className="mt-1">{t('jornada.pitchAbre.texto')}</div></AlertDescription></Alert>
       <Button variant="ghost" size="sm" className="w-fit" asChild><Link to={'/' + hojeParam()}><ArrowLeft className="size-4" />{t('pitch.voltarInicio')}</Link></Button>
     </div>
@@ -342,7 +342,7 @@ export function PitchPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Pitch"
+      <PageHeader eyebrow={t('pitch.eyebrow')} title="Genie Ideia"
         description={t('pitch.descricao', { min: cfg.duracaoMax / 60 })}
         actions={emCurso ? (
           <Button variant="outline" size="sm" onClick={cancelar} disabled={fase === 'enviando' || fase === 'avaliando'}><LogOut className="size-4" />{t('pitch.sairSemAvaliar')}</Button>

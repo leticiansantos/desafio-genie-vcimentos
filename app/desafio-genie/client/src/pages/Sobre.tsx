@@ -59,12 +59,12 @@ function SobreMissoes() {
             <p className="mt-3 text-base leading-relaxed text-muted-foreground max-w-2xl">{d.objetivo}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild><Link to={'/missoes' + hojeParam()}>{t('sobre.verMissoes')} <ArrowRight className="size-4" /></Link></Button>
-              <Button variant="outline" asChild><Link to={'/pitch' + hojeParam()}><Mic className="size-4" />Genie Pitch</Link></Button>
+              <Button variant="outline" asChild><Link to={'/pitch' + hojeParam()}><Mic className="size-4" />Genie Ideia</Link></Button>
               <Button variant="ghost" asChild><Link to={'/faq' + hojeParam()}><MessageCircleQuestion className="size-4" />{t('sobre.faq')}</Link></Button>
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            {[{ v: '200', l: t('sobre.kMinimo') }, { v: `${d.meta}+`, l: t('sobre.kMeta') }, { v: String(me.missoes.length), l: t('sobre.kMissoes') }, { v: periodoPitch, l: 'Genie Pitch' }].map((k) => (
+            {[{ v: '200', l: t('sobre.kMinimo') }, { v: `${d.meta}+`, l: t('sobre.kMeta') }, { v: String(me.missoes.length), l: t('sobre.kMissoes') }, { v: periodoPitch, l: 'Genie Ideia' }].map((k) => (
               <div key={k.l} className="rounded-xl border bg-card/90 p-3 sm:p-4"><div className="font-display text-xl sm:text-2xl tnum">{k.v}</div><div className="text-[11px] text-muted-foreground mt-0.5">{k.l}</div></div>
             ))}
           </div>
@@ -90,7 +90,7 @@ function SobreMissoes() {
       <section className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <Card className="shadow-none py-0 gap-0"><CardContent className="p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5"><span className="inline-flex size-9 items-center justify-center rounded-lg bg-[var(--lava-soft)] text-[var(--lava)]"><Mic className="size-4" /></span>
-            <div><h2 className="font-display text-lg leading-tight">Genie Pitch</h2><div className="text-xs text-muted-foreground">{t('sobre.pitchMeta', { period: periodoPitch })}</div></div></div>
+            <div><h2 className="font-display text-lg leading-tight">Genie Ideia</h2><div className="text-xs text-muted-foreground">{t('sobre.pitchMeta', { period: periodoPitch })}</div></div></div>
           <p className="text-sm leading-relaxed">{t('sobre.pitchExplica')}</p>
           <div className="flex items-start gap-3 rounded-xl border border-[var(--brand)] bg-[var(--brand-soft)] p-3 text-sm">
             <MonitorUp className="size-5 shrink-0 mt-0.5 text-[var(--brand)]" />
@@ -113,7 +113,7 @@ function SobreMissoes() {
         <SectionTitle aside={<Button variant="link" size="sm" className="px-0" asChild><Link to={'/placar' + hojeParam()}>{t('sobre.verRanking')}</Link></Button>}>{t('sobre.comoGanha')}</SectionTitle>
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="shadow-none py-0 gap-0"><CardContent className="p-5"><div className="eyebrow mb-1">{t('sobre.missoesUso')}</div><ul className="divide-y text-sm">{regrasMissoes.map(linha)}</ul></CardContent></Card>
-          <Card className="shadow-none py-0 gap-0"><CardContent className="p-5"><div className="eyebrow mb-1">Genie Pitch</div><ul className="divide-y text-sm">{regrasPitch.map(linha)}</ul>
+          <Card className="shadow-none py-0 gap-0"><CardContent className="p-5"><div className="eyebrow mb-1">Genie Ideia</div><ul className="divide-y text-sm">{regrasPitch.map(linha)}</ul>
             <p className="mt-3 text-xs text-muted-foreground">{t('sobre.bonusTop10')}</p></CardContent></Card>
         </div>
       </section>

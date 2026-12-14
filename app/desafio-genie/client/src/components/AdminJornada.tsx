@@ -13,7 +13,7 @@ const Schema = z.object({ fase: z.string(), datas: z.object({ fase1Fim: z.string
   total: N, areas: z.array(N.extend({ area: z.string() })), pessoas: z.array(Pessoa), tamanhos: z.record(z.string(), z.number()),
   extras: z.object({ avaliados: z.number(), resultados: z.number(), interesse: z.number(), perguntas: z.object({ genieOne: z.number(), agente: z.number() }) }).default({ avaliados: 0, resultados: 0, interesse: 0, perguntas: { genieOne: 0, agente: 0 } }) });
 type Andamento = z.infer<typeof Schema>;
-const FASE: Record<string, string> = { fase1: 'Tarefa 1 aberta', intervalo: 'Entre a Tarefa 1 e o pitch', fase2: 'Genie Pitch aberto', encerrado: 'Desafio encerrado' };
+const FASE: Record<string, string> = { fase1: 'Tarefa 1 aberta', intervalo: 'Entre a Tarefa 1 e a apresentação', fase2: 'Genie Ideia aberto', encerrado: 'Desafio encerrado' };
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '0%');
 const fmt = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
 
@@ -36,7 +36,7 @@ export function AdminJornada() {
   const t = d.total;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{FASE[d.fase] ?? d.fase}. Fase 1 até {fmt(d.datas.fase1Fim)}; inscrição no pitch aberta desde já; Genie Pitch de {fmt(d.datas.fase2Inicio)} a {fmt(d.datas.fase2Fim)}.</p>
+      <p className="text-sm text-muted-foreground">{FASE[d.fase] ?? d.fase}. Fase 1 até {fmt(d.datas.fase1Fim)}; inscrição no Genie Ideia aberta desde já; Genie Ideia de {fmt(d.datas.fase2Inicio)} a {fmt(d.datas.fase2Fim)}.</p>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-6">
         <Kpi accent label="Cadastrados" value={String(t.cadastrados)} note="com área escolhida" />
         <Kpi label="1. Genie One" value={String(t.genieOne)} note={`${pct(t.genieOne, t.cadastrados)} dos cadastrados`} />
@@ -46,18 +46,18 @@ export function AdminJornada() {
         <Kpi label="Tarefa 1 completa" value={String(t.concluiram)} note={`${pct(t.concluiram, t.cadastrados)} fizeram os 4 passos`} />
       </div>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Pitches avaliados" value={String(d.extras.avaliados)} note="pessoas com nota no ranking" />
+        <Kpi label="Ideias avaliadas" value={String(d.extras.avaliados)} note="pessoas com nota no ranking" />
         <Kpi label="Resultados contados" value={String(d.extras.resultados)} note="pesquisas da vitrine" />
         <Kpi label="Próxima rodada" value={String(d.extras.interesse)} note="interesses em novos workshops" />
         <Kpi label="Perguntas feitas" value={String(d.extras.perguntas.genieOne + d.extras.perguntas.agente)} note={`Genie One ${d.extras.perguntas.genieOne} · ${agente} ${d.extras.perguntas.agente}`} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <a href="/api/jornada/inscricoes.csv" className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 text-sm hover:bg-muted"><Download className="size-4" />Inscrições no pitch e camisetas (CSV)</a>
+        <a href="/api/jornada/inscricoes.csv" className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 text-sm hover:bg-muted"><Download className="size-4" />Inscrições no Genie Ideia e camisetas (CSV)</a>
         <a href="/api/dados/pesquisa.csv" className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 text-sm hover:bg-muted"><Download className="size-4" />Resultados dos workshops e casos cadastrados (CSV)</a>
         <a href="/api/dados/interesse.csv" className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 text-sm hover:bg-muted"><Download className="size-4" />Interesse na próxima rodada de workshops (CSV)</a>
       </div>
       <AvisarAtrasados d={d} />
-      <p className="text-xs text-muted-foreground">Os CSVs têm nome e e-mail: só embaixadores baixam (o servidor recusa os demais). A camiseta vai para os 200 primeiros do ranking do Genie Pitch; o tamanho e a unidade vêm da inscrição.</p>
+      <p className="text-xs text-muted-foreground">Os CSVs têm nome e e-mail: só embaixadores baixam (o servidor recusa os demais). A camiseta vai para os 200 primeiros do ranking do Genie Ideia; o tamanho e a unidade vêm da inscrição.</p>
       <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
         <Table>
           <TableHeader><TableRow>
@@ -101,7 +101,7 @@ export function ParticipantesJornada() {
         <Table>
           <TableHeader><TableRow>
             <TableHead className="pl-4">Pessoa</TableHead><TableHead>Área</TableHead><TableHead className="text-center">1. Genie One</TableHead><TableHead className="text-center">2. {agente}</TableHead>
-            <TableHead className="text-center">3. Seus dados</TableHead><TableHead className="text-center">4. Inscrição</TableHead><TableHead>Tema do pitch</TableHead><TableHead className="text-right pr-4">Perguntas</TableHead>
+            <TableHead className="text-center">3. Seus dados</TableHead><TableHead className="text-center">4. Inscrição</TableHead><TableHead>Tema da ideia</TableHead><TableHead className="text-right pr-4">Perguntas</TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {lista.length === 0 && <TableRow><TableCell colSpan={8} className="pl-4 text-muted-foreground">Ninguém encontrado.</TableCell></TableRow>}
@@ -133,9 +133,9 @@ function AvisarAtrasados({ d }: { d: Andamento }) {
   const br = (x: string) => x.split('-').reverse().slice(0, 2).join('/');
   const grupos = [
     { id: 'fase1', rotulo: 'Tarefa 1 incompleta', p: d.pessoas.filter((x) => x.feitos < 4),
-      texto: `Oi! Faltam poucos dias para a Tarefa 1 do Desafio +IA fechar (${br(d.datas.fase1Fim)}). Você já começou: entre no app e termine os 4 passos para concorrer no Genie Pitch.` },
-    { id: 'inscricao', rotulo: 'Sem inscrição no pitch', p: d.pessoas.filter((x) => !x.inscricao),
-      texto: `Oi! O Genie Pitch vai de ${br(d.datas.fase2Inicio)} a ${br(d.datas.fase2Fim)}. Inscreva-se no app com o tema do seu caso: os 200 primeiros do ranking ganham a camiseta.` },
+      texto: `Oi! Faltam poucos dias para a Tarefa 1 do Desafio +IA fechar (${br(d.datas.fase1Fim)}). Você já começou: entre no app e termine os 4 passos para concorrer no Genie Ideia.` },
+    { id: 'inscricao', rotulo: 'Sem inscrição no Genie Ideia', p: d.pessoas.filter((x) => !x.inscricao),
+      texto: `Oi! O Genie Ideia vai de ${br(d.datas.fase2Inicio)} a ${br(d.datas.fase2Fim)}. Inscreva-se no app com o tema do seu caso: os 200 primeiros do ranking ganham a camiseta.` },
   ];
   const copiar = async (id: string, v: string) => { try { await navigator.clipboard.writeText(v); setCopiado(id); setTimeout(() => setCopiado(null), 2500); } catch { setCopiado(null); } };
   return (

@@ -158,11 +158,11 @@ export function ConfiguracaoPage() {
 
         {passo === 4 && <div className="space-y-4">
           <div>
-            <div className="eyebrow mb-2">Modelos do Genie Pitch</div>
+            <div className="eyebrow mb-2">Modelos do Genie Ideia</div>
             <ul className="grid gap-2 sm:grid-cols-2 text-sm">
               {[
-                { ok: s.modelos.avaliacao, t: 'Banca que avalia o pitch', d: 'Endpoint Claude Sonnet.' },
-                { ok: s.modelos.transcricao, t: `Transcrição da fala${s.modelos.transcricaoTipo ? ` (${s.modelos.transcricaoTipo === 'whisper' ? 'Whisper no workspace' : 'Gemini'})` : ''}`, d: 'Sem ela, o pitch fica bloqueado. No Azure, o Gemini pede a ativação ADI; a alternativa é o Whisper (scripts/registrar_whisper.py).' },
+                { ok: s.modelos.avaliacao, t: 'Banca que avalia a apresentação', d: 'Endpoint Claude Sonnet.' },
+                { ok: s.modelos.transcricao, t: `Transcrição da fala${s.modelos.transcricaoTipo ? ` (${s.modelos.transcricaoTipo === 'whisper' ? 'Whisper no workspace' : 'Gemini'})` : ''}`, d: 'Sem ela, a apresentação fica bloqueada. No Azure, o Gemini pede a ativação ADI; a alternativa é o Whisper (scripts/registrar_whisper.py).' },
                 { ok: s.modelos.telas, t: 'Leitura das telas compartilhadas', d: 'Sem ela, a banca avalia só a fala.' },
                 { ok: s.modelos.voz, t: 'Voz da banca', d: 'Sem ela, o navegador fala.' },
               ].map((m) => (

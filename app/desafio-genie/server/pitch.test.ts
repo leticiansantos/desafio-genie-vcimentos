@@ -62,7 +62,7 @@ describe('POST /api/pitch in the "Seus dados" journey', () => {
   it('refuses practice to participants before the phase 2 opens, with the date', async () => {
     const r = await treinar('ana@x.com', 'treino');
     expect(r.status).toBe(400);
-    expect(r.corpo.error).toBe('O Genie Pitch abre em 05/01');
+    expect(r.corpo.error).toBe('O Genie Ideia abre em 05/01');
   });
 
   it('lets an ambassador practise before the phase 2 opens (gets past the date check)', async () => {
