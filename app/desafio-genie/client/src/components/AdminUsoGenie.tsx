@@ -10,7 +10,7 @@ import { Kpi, LoadError, PersonMark } from './ui';
 
 const PessoaSchema = z.object({
   email: z.string(), nome: z.string(), area: z.string(), noPrograma: z.boolean(), ativoMes: z.boolean(), ativoAnterior: z.boolean(),
-  diasAtivos: z.number(), perguntas: z.number(), dbu: z.number(), semanal: z.boolean(), onde: z.array(z.string()), ultimoUso: z.string().nullable(), primeiroUsoMes: z.string().nullable(),
+  diasAtivos: z.number(), perguntas: z.number(), semanal: z.boolean(), onde: z.array(z.string()), ultimoUso: z.string().nullable(), primeiroUsoMes: z.string().nullable(),
   diasAnterior: z.number().default(0), perguntasAnterior: z.number().nullable().default(null), ondeAnterior: z.array(z.string()).default([]),
 });
 const UsoSchema = z.object({
@@ -106,7 +106,7 @@ export function AdminUsoGenie() {
           note={d.ativos >= d.minimo ? `mínimo de ${d.minimo} atingido` : `faltam ${d.minimo - d.ativos} para o mínimo de ${d.minimo}`} />
         <Kpi label={`Ativos em ${NOME_MES[d.mesAnterior.slice(5, 7)]}`} value={String(d.ativosAnterior)} note="mês anterior, até o dia 28" />
         <Kpi label="Novos em 7 dias" value={String(d.novos7d)} note="primeiro uso no mês nos últimos 7 dias de dados" />
-        <Kpi label="Usuários semanais" value={String(d.semanais)} note="15 DBU ou mais em alguma semana (3 a 4 perguntas)" />
+        <Kpi label="Usuários semanais" value={String(d.semanais)} note="uso de 3 a 4 perguntas em alguma semana" />
       </div>
 
       {d.historico.length > 1 && (
@@ -179,7 +179,7 @@ export function AdminUsoGenie() {
       </CardContent></Card>
       <p className="text-xs text-muted-foreground leading-relaxed">
         Conta quem fez pelo menos uma pergunta no Genie One ou no Genie Agents (inclusive pelo app) entre os dias 1 e 28, com o login da empresa; contas de serviço ficam de fora.
-        Fonte: tabelas de sistema do workspace (faturamento e auditoria), com algumas horas de atraso. O número oficial da Databricks pode ser um pouco diferente. Visível só para os embaixadores.
+        Fonte: tabelas de sistema do workspace (uso e auditoria), com algumas horas de atraso. O número oficial da Databricks pode ser um pouco diferente. Visível só para os embaixadores.
       </p>
     </div>
   );

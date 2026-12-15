@@ -9,7 +9,7 @@ import { ErroDados, host, tokenDe } from './genieOne';
  * (counts for the SPIF). When the answer completes, it is stored as step 2 of phase 1 (response_id "geral-<id>").
  */
 export const AGENTE_ID = process.env.GENIE_GERAL_SPACE_ID ?? '';
-const Pergunta = z.object({ pergunta: z.string().trim().min(3).max(2000), conversationId: z.string().regex(/^[\w-]{1,80}$/).optional() });
+const Pergunta = z.object({ pergunta: z.string().trim().min(3).max(6000), conversationId: z.string().regex(/^[\w-]{1,80}$/).optional() });
 const Cancelar = z.object({ conversationId: z.string().regex(/^[\w-]{1,80}$/), responseId: z.string().regex(/^[\w-]{1,80}$/) });
 
 interface Ctx { q: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>; S: string; userOf: (req: Request) => string }

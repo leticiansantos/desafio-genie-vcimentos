@@ -77,7 +77,7 @@ export function SobreJornada() {
   ];
   // Coming from the prizes tile of the home page (#premios): scroll to the prizes.
   useEffect(() => { const h = window.location.hash.slice(1); if (h === 'premios' || h === 'faq') setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }, []);
-  const faq = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ p: s(`faq${i}p`), r: s(`faq${i}r`) }));
+  const faq = [1, 2, 3, 4, 5, 6, 7].map((i) => ({ p: s(`faq${i}p`), r: s(`faq${i}r`) }));
   const regulamento = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => s(`reg${i}`));
   return (
     <div className="space-y-8">

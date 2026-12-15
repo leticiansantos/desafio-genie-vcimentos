@@ -26,7 +26,7 @@ const ProgressoResp = z.object({ progresso: Progresso, concluido: z.boolean() })
 type Setup = z.infer<typeof SetupSchema>;
 
 const PASSOS = ['Empresa', 'Setor', 'Áreas', 'Embaixadores', 'Modelos e acessos', 'Concluir'];
-const ACESSO: Record<string, string> = { schema: 'Dados do programa no Unity Catalog', sistema: 'Uso do Genie (tabelas de sistema)', custo: 'Custo por perfil (histórico de consultas e preços)', genie: 'Genie do programa' };
+const ACESSO: Record<string, string> = { schema: 'Dados do programa no Unity Catalog', sistema: 'Uso do Genie (tabelas de sistema)', genie: 'Genie do programa' };
 
 /**
  * First-run setup of a template install (SETUP_MODO=wizard), for the ambassadors: company, industry, areas, ambassadors,
@@ -175,13 +175,13 @@ export function ConfiguracaoPage() {
           </div>
           <div>
             <div className="flex items-center justify-between"><div className="eyebrow">Acessos</div><Button size="sm" variant="outline" onClick={() => void verificar()}><ShieldCheck className="size-4" />Verificar agora</Button></div>
-            {verif && <ul className="mt-2 space-y-1.5 text-sm">{verif.map((v) => (
+            {verif && <ul className="mt-2 space-y-1.5 text-sm">{verif.filter((v) => v.id !== 'custo').map((v) => (
               <li key={v.id} className="flex items-start gap-2">{v.ok ? <Check className="size-4 shrink-0 text-[var(--ok)] mt-0.5" /> : <CircleAlert className="size-4 shrink-0 text-[var(--warn)] mt-0.5" />}
                 <span><b>{ACESSO[v.id] ?? v.id}:</b> {v.ok ? v.detalhe : 'ainda sem acesso.'}</span></li>
             ))}</ul>}
             <div className="mt-3 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed space-y-1">
               <p><b>Com o admin do workspace:</b> o grupo de participantes precisa de CAN USE no app, CAN RUN no Genie do programa e CAN USE no warehouse. O install.sh faz isso quando recebe o grupo.</p>
-              <p><b>Com o admin do metastore:</b> leitura de system.billing.usage, system.billing.list_prices, system.access.audit e system.query.history para o service principal do app (abas Uso do Genie e Perfis e custo).</p>
+              <p><b>Com o admin do metastore:</b> leitura de system.billing.usage, system.billing.list_prices, system.access.audit e system.query.history para o service principal do app (abas Uso do Genie e Perfis).</p>
               <p><b>Genie One das áreas:</b> cada área precisa do seu Genie space com dados reais, compartilhado com as pessoas da área. É lá que o uso conta para a meta.</p>
             </div>
           </div>

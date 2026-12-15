@@ -2,16 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { Alert, AlertDescription, Button, Card, CardContent, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input, Progress,
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Skeleton, Textarea } from '@databricks/appkit-ui/react';
-import { BadgeCheck, CheckCircle2, Gauge, Lightbulb, MessageSquareText, Presentation, Quote, Rocket, Sparkles, Users } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, Lightbulb, MessageSquareText, Presentation, Quote, Rocket, Sparkles, Users } from 'lucide-react';
 import { getJson, post } from '../api';
 import { localeAtual, useIdioma } from '../i18n';
 import { useMe } from '../lib/me';
-import { CadastroCaso, UsoConsciente } from './SeusCasos';
+import { CadastroCaso } from './SeusCasos';
 import { LoadError } from './ui';
 
 const CasoSchema = z.object({
   id: z.string(), workshop: z.string(), area: z.string(), titulo: z.string(), problema: z.string(), proposta: z.string(), proximoPasso: z.string(),
-  perguntas: z.array(z.string()), consumo: z.enum(['baixo', 'médio', 'alto']), origem: z.enum(['apresentado', 'sugerido']), nota: z.string(), beneficio: z.string().default(''), selo: z.string().default(''),
+  perguntas: z.array(z.string()), origem: z.enum(['apresentado', 'sugerido']), nota: z.string(), beneficio: z.string().default(''), selo: z.string().default(''),
 });
 const DadosSchema = z.object({
   ativo: z.boolean(),
@@ -28,7 +28,6 @@ type Caso = z.infer<typeof CasoSchema>;
 type Resultados = z.infer<typeof ResultadosSchema>;
 
 const dataCurta = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' });
-const nivelChave = (c: Caso['consumo']) => (c === 'médio' ? 'medio' : c);
 
 function SeloOrigem({ origem }: { origem: Caso['origem'] }) {
   const { t } = useIdioma();
@@ -155,7 +154,6 @@ function CasoCard({ caso, ws, contado, destacar, onPerguntar, onContar, onDetalh
       <CardContent className="flex h-full flex-col gap-3 px-4 py-4 text-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-1.5"><SeloOrigem origem={caso.origem} />{caso.selo && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-accent,#96E637)] px-2 py-0.5 text-xs font-semibold text-[var(--brand-ink,#14224A)]"><BadgeCheck className="size-3" />{caso.selo}</span>}</span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" title={t('dados.casos.consumoDica')}><Gauge className="size-3.5" />{t('jornada.vitrine.consumo', { nivel: t(`dados.casos.nivel.${nivelChave(caso.consumo)}`) })}</span>
         </div>
         <div>
           <div className="font-display text-[15px] leading-snug">{caso.titulo}</div>
@@ -308,11 +306,6 @@ export function ResultadosWorkshops({ ativa, onPerguntar }: { ativa: boolean; on
         </div>
       )}
 
-      <details className="rounded-lg border border-dashed px-4 py-3 text-sm">
-        <summary className="cursor-pointer font-medium">{t('jornada.vitrine.consciente')}</summary>
-        <div className="pt-2"><UsoConsciente semTitulo /></div>
-      </details>
-
       <Sheet open={Boolean(detalhe)} onOpenChange={(o) => { if (!o) setDetalhe(null); }}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           {detalhe && (<>
@@ -330,7 +323,6 @@ export function ResultadosWorkshops({ ativa, onPerguntar }: { ativa: boolean; on
               <div className="space-y-1.5"><div className="eyebrow text-muted-foreground">{t('jornada.vitrine.perguntas')}</div>
                 {detalhe.perguntas.map((q) => <button key={q} type="button" onClick={() => onPerguntar(q, detalhe.id)} className="flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left text-[13px] hover:bg-[var(--brand-soft)]/40"><MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-[var(--brand)]" />{q}</button>)}
               </div>
-              <div className="text-xs text-muted-foreground inline-flex items-center gap-1"><Gauge className="size-3.5" />{t('jornada.vitrine.consumo', { nivel: t(`dados.casos.nivel.${nivelChave(detalhe.consumo)}`) })}</div>
               <div className="flex flex-wrap gap-2 pt-2">
                 {!respondidas.has(detalhe.id) && <Button onClick={() => { setContar(detalhe); setDetalhe(null); }}>{t('jornada.vitrine.contar')}</Button>}
                 {detalhe.origem === 'sugerido' && <Button variant="outline" onClick={() => { setCadastro(detalhe); setDetalhe(null); }}>{t('jornada.vitrine.ajustar')}</Button>}

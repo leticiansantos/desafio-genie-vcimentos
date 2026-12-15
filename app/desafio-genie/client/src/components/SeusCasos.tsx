@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { Alert, AlertDescription, Badge, Button, Card, CardContent, Input, Skeleton, Textarea } from '@databricks/appkit-ui/react';
-import { CheckCircle2, Download, Lightbulb, MessageSquareText, PencilLine, Plus } from 'lucide-react';
+import { CheckCircle2, Download, MessageSquareText, PencilLine, Plus } from 'lucide-react';
 import { getJson, post } from '../api';
 import { localeAtual, useIdioma } from '../i18n';
 
 const CasoSchema = z.object({
   id: z.string(), workshop: z.string(), area: z.string(), titulo: z.string(), problema: z.string(), proposta: z.string(), proximoPasso: z.string(),
-  perguntas: z.array(z.string()), consumo: z.enum(['baixo', 'médio', 'alto']), origem: z.enum(['apresentado', 'sugerido', 'proprio']), nota: z.string(),
+  perguntas: z.array(z.string()), origem: z.enum(['apresentado', 'sugerido', 'proprio']), nota: z.string(),
 });
 const CasosSchema = z.object({
   ativo: z.boolean(),
@@ -22,21 +22,6 @@ type Casos = z.infer<typeof CasosSchema>;
 type Caso = z.infer<typeof CasoSchema>;
 
 const dataCurta = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(localeAtual(), { day: '2-digit', month: 'short' });
-
-/** Three habits that keep Genie useful and cheap: what the program teaches about usage and cost. */
-export function UsoConsciente({ semTitulo = false }: { semTitulo?: boolean }) {
-  const { t } = useIdioma();
-  return (
-    <Card className="shadow-none border-dashed py-0 gap-0"><CardContent className="px-4 py-3 space-y-1.5 text-sm">
-      {!semTitulo && <div className="flex items-center gap-2 font-medium"><Lightbulb className="size-4 text-[var(--brand)]" />{t('dados.casos.consciente.titulo')}</div>}
-      <ul className="list-disc pl-5 space-y-0.5 text-muted-foreground">
-        <li>{t('dados.casos.consciente.r1')}</li>
-        <li>{t('dados.casos.consciente.r2')}</li>
-        <li>{t('dados.casos.consciente.r3')}</li>
-      </ul>
-    </CardContent></Card>
-  );
-}
 
 /** "Como seu caso evoluiu": six short answers; the server only accepts it after one question to the data. */
 function Pesquisa({ caso, jaPerguntou, onPerguntar, onFeito }: { caso: { id: string; perguntas: string[] }; jaPerguntou: boolean; onPerguntar: (q: string) => void; onFeito: () => void }) {
@@ -124,7 +109,6 @@ function CasoCard({ caso, workshop, respondida, jaPerguntou, onPerguntar, onAjus
           <Badge variant={caso.origem === 'apresentado' ? 'secondary' : 'outline'} className="font-normal">{t(`dados.casos.${caso.origem}`)}</Badge>
           <span className="text-muted-foreground">{caso.area}{workshop ? ` · ${workshop.nome} · ${dataCurta(workshop.data)}` : ''}</span>
         </div>
-        {caso.origem !== 'proprio' && <span className="shrink-0 whitespace-nowrap text-muted-foreground" title={t('dados.casos.consumoDica')}>{t('dados.casos.consumo')}: <b className="font-medium text-foreground">{t(`dados.casos.nivel.${caso.consumo === 'médio' ? 'medio' : caso.consumo}`)}</b></span>}
       </div>
       <div className="font-display text-base leading-snug">{caso.titulo}</div>
       <p className="text-muted-foreground leading-snug"><span className="font-medium text-foreground">{t('dados.casos.problema')}:</span> {caso.problema}</p>
@@ -178,7 +162,6 @@ export function SeusCasos({ ativa, onPerguntar }: { ativa: boolean; onPerguntar:
           <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => setCadastro('novo')}><Plus className="size-3.5" />{t('dados.casos.cadastrar')}</Button>
         </div>
       </div>
-      <UsoConsciente />
       {cadastro && <CadastroCaso key={cadastro === 'novo' ? 'novo' : cadastro.id} base={cadastro === 'novo' ? null : cadastro} onCancelar={() => setCadastro(null)} onFeito={() => { setCadastro(null); carregar(); }} />}
       {d.meus.length > 0 && (
         <div className="space-y-2">
@@ -186,7 +169,7 @@ export function SeusCasos({ ativa, onPerguntar }: { ativa: boolean; onPerguntar:
           <div className="grid gap-3 md:grid-cols-2">
             {d.meus.map((m) => (
               <CasoCard key={m.id} respondida={respondidas.has(m.id)} jaPerguntou={d.jaPerguntou} onPerguntar={onPerguntar} onAjustar={() => {}} onRespondida={carregar}
-                caso={{ id: m.id, workshop: '', area: m.area, titulo: m.titulo, problema: m.problema, proposta: m.proposta, proximoPasso: '', perguntas: [t('dados.casos.perguntaProprio', { titulo: m.titulo })], consumo: 'baixo', origem: 'proprio', nota: '' }} />
+                caso={{ id: m.id, workshop: '', area: m.area, titulo: m.titulo, problema: m.problema, proposta: m.proposta, proximoPasso: '', perguntas: [t('dados.casos.perguntaProprio', { titulo: m.titulo })], origem: 'proprio', nota: '' }} />
             ))}
           </div>
         </div>

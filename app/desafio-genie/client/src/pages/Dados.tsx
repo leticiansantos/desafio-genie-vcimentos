@@ -103,7 +103,7 @@ function TurnoView({ turno, area, aviso = true }: { turno: Turno; area?: AreaCha
           {(d?.passos.length ?? 0) > 0 && <><ul className="list-disc pl-5 text-xs text-muted-foreground space-y-0.5">{passosLegiveis(d!.passos).map((p) => <li key={p}>{p}</li>)}</ul><p className="pl-5 text-[11px] text-muted-foreground/80">{t('dados.chat.passosOrigem')}</p></>}
         </CardContent></Card>
       )}
-      {turno.estado === 'erro' && <Alert variant="destructive"><AlertDescription>{turno.erro === ERRO_REDE ? turno.erro : /403|acesso|permiss/i.test(turno.erro ?? '') ? t('jornada.erros.semAcesso') : t('jornada.erros.genie')}</AlertDescription></Alert>}
+      {turno.estado === 'erro' && <Alert variant="destructive"><AlertDescription>{turno.erro === ERRO_REDE || /caracteres/i.test(turno.erro ?? '') ? turno.erro : /403|acesso|permiss/i.test(turno.erro ?? '') ? t('jornada.erros.semAcesso') : t('jornada.erros.genie')}</AlertDescription></Alert>}
       {ia && d && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, Button, GenieChatMessageList, Textarea, useGenieChat } from '@databricks/appkit-ui/react';
 import { post } from './api';
 import { useMe } from './lib/me';
-import { CustoPergunta } from './components/CustoPergunta';
 import { BoasPraticas, DicasPergunta } from './components/BoasPerguntas';
 import { useIdioma } from './i18n';
 
@@ -44,8 +43,6 @@ export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
   }, [sendMessage, status]);
   const enviados = useRef(new Set<string>());
   const [falha, setFalha] = useState<null | (() => void)>(null);
-  // Cost strip for the latest answer registered on the server (it measures the cost right after).
-  const [ultimaRespondida, setUltimaRespondida] = useState<{ id: string; pergunta: string } | null>(null);
   const [texto, setTexto] = useState('');
 
   useEffect(() => {
@@ -56,7 +53,7 @@ export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
       const statementIds = (m.attachments ?? []).map((a) => a.query?.statementId).filter((x): x is string => Boolean(x));
       const corpo = { pergunta: pergunta || '(pergunta)', conversationId: conversationId ?? undefined, messageId: m.id, statementIds };
       void post('/api/pergunta', corpo).then((r) => {
-        if (r.ok) { setUltimaRespondida({ id: m.id, pergunta }); onRespondida(r); return; }
+        if (r.ok) { onRespondida(r); return; }
         setFalha(() => () => { void post('/api/pergunta', corpo).then((r2) => { if (r2.ok) { setFalha(null); onRespondida(r2); } }); });
       });
     });
@@ -90,7 +87,6 @@ export function ProgramaChat({ email, sugestoes, onRespondida }: Props) {
           {t('chat.vazio')}
         </div>
       )}
-      {ultimaRespondida && messages.length > 0 && status !== 'streaming' && <CustoPergunta messageId={ultimaRespondida.id} pergunta={ultimaRespondida.pergunta} onMelhorar={setTexto} />}
       {status === 'streaming' && <p className="px-3 text-xs text-muted-foreground">{t('chat.consultando')}</p>}
       {(status === 'error' || error) && (
         <Alert variant="destructive" className="mx-3 mb-2"><AlertDescription>

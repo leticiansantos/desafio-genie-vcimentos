@@ -142,7 +142,9 @@ interface Ctx {
   isEmbaixador: (email: string) => boolean;
 }
 
-const Pergunta = z.object({ pergunta: z.string().trim().min(3).max(2000), conversationId: z.string().regex(/^[\w-]+$/).optional() });
+/** Longest question sent to Genie One: long questions with context and a sample SQL are common (about 2,500 characters). */
+export const LIMITE_PERGUNTA = 6000;
+const Pergunta = z.object({ pergunta: z.string().trim().min(3).max(LIMITE_PERGUNTA), conversationId: z.string().regex(/^[\w-]+$/).optional() });
 const ID = /^[\w-]{1,200}$/;
 const NOME_UC = /^[\w-]{1,255}$/;
 
@@ -160,7 +162,7 @@ export function rotasDados(app: Application, { q, S, userOf, idiomaDe, isEmbaixa
 
   app.post('/api/dados/perguntar', rota(async (req, res) => {
     const b = Pergunta.safeParse(req.body);
-    if (!b.success) throw new ErroDados(400, 'Escreva uma pergunta de 3 a 2000 caracteres.');
+    if (!b.success) throw new ErroDados(400, `Escreva uma pergunta de 3 a ${LIMITE_PERGUNTA} caracteres.`);
     const { dados } = await ferramenta(tokenDe(req), userOf(req), 'genie_ask', { question: b.data.pergunta, ...(b.data.conversationId ? { conversation_id: b.data.conversationId } : {}) });
     res.json({ conversationId: txt(dados.conversation_id), responseId: txt(dados.response_id), status: txt(dados.status) });
   }));
