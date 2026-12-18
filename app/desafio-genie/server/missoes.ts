@@ -440,7 +440,7 @@ async function marcaDe(kit: Kit) {
     'custo_visivel', 'moeda', 'cambio', 'dicas_pergunta')`);
   const c = Object.fromEntries(rows.map((r) => [str(r.chave), str(r.valor)]));
   const inst = marcaDaInstalacao();
-  return { logo: c.logo || inst.logo, cor: c.cor_destaque || inst.cor, boasVindas: c.boas_vindas ?? '', canalTeams: c.canal_teams ?? CFG.sobre.canal_teams,
+  return { logo: c.logo || inst.logo, logoEscuro: c.logo ? null : inst.logoEscuro, cor: c.cor_destaque || inst.cor, boasVindas: c.boas_vindas ?? '', canalTeams: c.canal_teams ?? CFG.sobre.canal_teams,
     custoVisivel: c.custo_visivel !== 'nao', moeda: c.moeda === 'BRL' ? 'BRL' : 'USD', cambio: Number(c.cambio) > 0 ? Number(c.cambio) : 5.5, dicasPergunta: c.dicas_pergunta !== 'nao' };
 }
 
@@ -720,7 +720,7 @@ export async function setupMissoes(kit: Kit) {
       res.json({ pendentesModeracao: pendentes, meta: CFG.meta, operacao: { rotulo: ct.operacao.rotulo, linhaExemplo: CFG.operacao.linha_exemplo, perguntaExemplo: ct.operacao.pergunta_exemplo, ilustracao: ct.operacao.ilustracao, boasPerguntas: ct.boas_perguntas },
         programaInicio: CFG.missoes.reduce((a, m) => (m.abre < a ? m.abre : a), '9999-12-31'), programaFim: CFG.missoes.reduce((a, m) => (m.fecha > a ? m.fecha : a), ''),
         email, hoje: d, empresa: CFG.empresa, empresaCurta: CFG.empresa_curta, embaixadores: nomesEmbaixadores(), areas: AREAS ? AREAS.areas.map((a) => a.nome) : CFG.areas,
-        embaixador: isEmbaixador(email), jornada: JORNADA_DADOS ? 'dados' : 'missoes', datasJornada: DATAS, textosMarca: JORNADA_DADOS ? textosDaMarca(CFG.empresa_curta) : null, programa: JORNADA_DADOS ? programaDaMarca(idiomaDe(req)) : null, genieGeral: JORNADA_DADOS && Boolean(AGENTE_ID), genieGeralUrl: JORNADA_DADOS && AGENTE_ID ? `${hostDados()}/genie/rooms/${AGENTE_ID}` : null, perguntasAgente: (AREAS?.perguntas_agente ?? []).map((x) => emTexto(x, idiomaDe(req))), fotoCamiseta: JORNADA_DADOS && temFotoCamiseta(), fotoCamisetaUrl: JORNADA_DADOS ? urlFotoCamiseta() : null, chatDados: CHAT_DADOS, casos: Boolean(CASOS), dadosAbas: DADOS_ABAS, setupPendente: !SETUP_OK, genieOneUrl: GENIE_ONE_URL, logo: marca.logo, corDestaque: marca.cor, boasVindas: marca.boasVindas, tourVisto: tour, idioma,
+        embaixador: isEmbaixador(email), jornada: JORNADA_DADOS ? 'dados' : 'missoes', datasJornada: DATAS, textosMarca: JORNADA_DADOS ? textosDaMarca(CFG.empresa_curta) : null, programa: JORNADA_DADOS ? programaDaMarca(idiomaDe(req)) : null, genieGeral: JORNADA_DADOS && Boolean(AGENTE_ID), genieGeralUrl: JORNADA_DADOS && AGENTE_ID ? `${hostDados()}/genie/rooms/${AGENTE_ID}` : null, perguntasAgente: (AREAS?.perguntas_agente ?? []).map((x) => emTexto(x, idiomaDe(req))), fotoCamiseta: JORNADA_DADOS && temFotoCamiseta(), fotoCamisetaUrl: JORNADA_DADOS ? urlFotoCamiseta() : null, chatDados: CHAT_DADOS, casos: Boolean(CASOS), dadosAbas: DADOS_ABAS, setupPendente: !SETUP_OK, genieOneUrl: GENIE_ONE_URL, logo: marca.logo, logoEscuro: marca.logoEscuro, corDestaque: marca.cor, boasVindas: marca.boasVindas, tourVisto: tour, idioma,
         perguntas: { custoVisivel: marca.custoVisivel || isEmbaixador(email), moeda: marca.moeda, cambio: marca.cambio, dicas: marca.dicasPergunta },
         regras: { ...PONTOS, hackdayPos: HACKDAY_POS, hackdayPosDemais: 60 },
         participante: eu ? { nome: eu.nome, area: eu.area, registrado: eu.registrado, pontos: eu.pontos, alcancadoEm: eu.alcancadoEm, detalhes: eu.detalhes,

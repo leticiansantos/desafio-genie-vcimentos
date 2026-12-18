@@ -49,12 +49,15 @@ export const temFotoCamiseta = () => existsSync(join(process.cwd(), 'config', 'p
 /** URL of the T-shirt photo with a version (file time), so a new photo is never hidden by the browser cache. */
 export const urlFotoCamiseta = () => (temFotoCamiseta() ? `/api/jornada/camiseta.jpg?v=${Math.round(statSync(join(process.cwd(), 'config', 'premio-camiseta.jpg')).mtimeMs)}` : null);
 
-export function marcaDaInstalacao(): { logo: string | null; cor: string | null } {
+export function marcaDaInstalacao(): { logo: string | null; logoEscuro: string | null; cor: string | null } {
   const svg = join(process.cwd(), 'config', 'marca-logo.svg'); const png = join(process.cwd(), 'config', 'marca-logo.png');
   const logo = existsSync(svg) ? `data:image/svg+xml;base64,${readFileSync(svg).toString('base64')}`
     : existsSync(png) ? `data:image/png;base64,${readFileSync(png).toString('base64')}` : null;
+  // Version of the logo for the dark theme (e.g. the white word mark), from MARCA_LOGO_ESCURO at install time.
+  const escuro = join(process.cwd(), 'config', 'marca-logo-escuro.png');
+  const logoEscuro = existsSync(escuro) ? `data:image/png;base64,${readFileSync(escuro).toString('base64')}` : null;
   const cor = /^#[0-9a-f]{6}$/i.test(process.env.MARCA_COR ?? '') ? process.env.MARCA_COR!.toUpperCase() : null;
-  return { logo, cor };
+  return { logo, logoEscuro, cor };
 }
 
 // ---------- phases ----------

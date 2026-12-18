@@ -162,3 +162,9 @@ html { scroll-padding-top: 4.5rem; scrollbar-gutter: stable; overflow-y: scroll;
 /* Modal dialogs lock the body scroll and add a right margin the size of the scrollbar. The scrollbar belongs to html here
    (overflow-y: scroll), so that margin only pushes the page sideways: remove it. */
 body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }
+
+/* Dark theme with a dark company colour: solid brand fills keep the real colour (white text on them stays readable);
+   text and borders use the light tint set in --brand (lib/me.tsx). */
+@media (prefers-color-scheme: dark) {
+  .bg-\[var\(--brand\)\] { background-color: var(--brand-solid, var(--brand)); }
+}

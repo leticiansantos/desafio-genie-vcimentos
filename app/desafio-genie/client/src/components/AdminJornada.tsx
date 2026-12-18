@@ -158,7 +158,7 @@ export function ParticipantesJornada() {
           <BotaoCsv onClick={csvParticipantes} />
         </div>
         <p className="text-xs text-muted-foreground">Cadastrados no app, com os 4 passos da Tarefa 1.</p>
-        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
+        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-auto max-h-[28rem] print:max-h-none print:overflow-visible [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader><TableRow>
               <TableHead className="pl-4">Pessoa</TableHead><TableHead>Área</TableHead>
@@ -189,7 +189,7 @@ export function ParticipantesJornada() {
           <BotaoCsv onClick={csvPendentes} />
         </div>
         <p className="text-xs text-muted-foreground">Abriram o app e não fizeram o cadastro inicial (um registro de acesso por dia).</p>
-        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
+        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-auto max-h-[28rem] print:max-h-none print:overflow-visible [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader><TableRow>
               <TableHead className="pl-4">E-mail</TableHead>
@@ -216,7 +216,7 @@ export function ParticipantesJornada() {
           <BotaoCsv onClick={csvSoG1} />
         </div>
         <p className="text-xs text-muted-foreground">Usaram o Genie One fora do app e nunca abriram o app do desafio.</p>
-        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-x-auto">
+        <Card className="shadow-none py-0"><CardContent className="p-0 overflow-auto max-h-[28rem] print:max-h-none print:overflow-visible [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader><TableRow>
               <TableHead className="pl-4">Pessoa</TableHead>

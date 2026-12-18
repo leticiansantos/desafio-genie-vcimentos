@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ideiasSugeridas } from '../lib/ideiasSugeridas';
 import { z } from 'zod';
 import { Alert, AlertDescription, Button, Input, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue, Textarea } from '@databricks/appkit-ui/react';
-import { Mic } from 'lucide-react';
-import { getJson, post } from '../api';
+import { Lightbulb, Mic } from 'lucide-react';
+import { fmtData, getJson, post } from '../api';
 import { FotoCamiseta } from './PremiosJornada';
 import { useIdioma } from '../i18n';
+import { useMe } from '../lib/me';
 
 const CasosSchema = z.object({
   ativo: z.boolean(),
@@ -23,7 +25,8 @@ const NOVO = '__novo__';
  * top 200 of the pitch ranking). Open from now until the end of the pitch window; it can be edited.
  */
 export function InscricaoPitch({ atual, area, onFeito, onCancelar }: { atual: Inscricao | null; area: string | null; onFeito: () => void; onCancelar: () => void }) {
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
+  const { me } = useMe();
   const [casos, setCasos] = useState<z.infer<typeof CasosSchema> | null>(null);
   const [planilhas, setPlanilhas] = useState<{ arquivo: string; tabela: string }[]>([]);
   useEffect(() => {
@@ -76,6 +79,22 @@ export function InscricaoPitch({ atual, area, onFeito, onCancelar }: { atual: In
           </SelectContent>
         </Select>
       </div>
+      {!atual && (
+        <div className="space-y-2 rounded-md border border-dashed border-[var(--brand)]/50 bg-card p-3">
+          <div className="flex items-center gap-1.5 font-medium"><Lightbulb className="size-4 text-[var(--brand)]" />{t('jornada.inscricao.sugestaoTitulo')}</div>
+          <p className="text-xs text-muted-foreground">{t('jornada.inscricao.sugestaoTexto', { data: fmtData(me?.datasJornada?.fase2Inicio ?? '') })}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ideiasSugeridas(area, idioma).map((s, i) => (
+              <button key={s.tema} type="button" onClick={() => { setTema(s.tema); setProblema(s.problema); setFonte('genie_one'); }}
+                className={`rounded-md border p-2.5 text-left transition-colors hover:border-[var(--brand)] ${tema === s.tema ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'bg-card'}`}>
+                <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">{t(i === 0 ? 'jornada.inscricao.sugestaoArea' : 'jornada.inscricao.sugestaoGeral')}</span>
+                <span className="block font-medium">{s.tema}</span>
+                <span className="block text-xs text-muted-foreground">{s.problema}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="space-y-1">{rotulo(t('jornada.inscricao.tema'), 'insc-tema')}<Input id="insc-tema" className="bg-card" value={tema} maxLength={120} onChange={(e) => setTema(e.target.value)} placeholder={t('jornada.inscricao.temaPh')} /></div>
       <div className="space-y-1">{rotulo(t('jornada.inscricao.problema'), 'insc-problema')}<Textarea id="insc-problema" className="bg-card min-h-16" value={problema} maxLength={300} onChange={(e) => setProblema(e.target.value)} /></div>
       <div className="space-y-1.5">{rotulo(t('jornada.inscricao.fonte'))}

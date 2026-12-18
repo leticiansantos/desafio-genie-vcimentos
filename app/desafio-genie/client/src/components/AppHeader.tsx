@@ -39,7 +39,7 @@ export function AppHeader() {
     <header className="print:hidden sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
       <div className="max-w-6xl mx-auto h-14 px-3 md:px-6 flex items-center gap-3">
         <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label={t('geral.nav.inicio')}>
-          {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={me.jornada === 'dados' ? 25 : 30} largo={me.jornada === 'dados'} />}
+          {me && <ClientMark name={me.empresaCurta} logo={me.logo} logoEscuro={me.logoEscuro} size={me.jornada === 'dados' ? 25 : 30} largo={me.jornada === 'dados'} />}
           <span className="text-muted-foreground/60 text-sm leading-none" aria-hidden>×</span>
           {/* "Seus dados" journey: one line (company logo × Databricks · Desafio +IA), no company name under it. */}
           {me?.jornada === 'dados' ? <AppBrand /> : (

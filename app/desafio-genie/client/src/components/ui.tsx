@@ -50,9 +50,15 @@ export function Kpi({ label, value, unit, note, progress, accent = false }: { la
 }
 
 /** Customer mark for co-branding: uploaded logo, or initials when there is none. */
-export function ClientMark({ name, logo, size = 32, largo = false }: { name: string; logo?: string | null; size?: number; largo?: boolean }) {
-  // Wide company logos (word marks) keep their proportion instead of being squeezed into a square.
-  if (logo && largo) return <img src={logo} alt={name} className="shrink-0 object-contain" style={{ height: size * 0.85, width: 'auto', maxWidth: size * 4.5 }} />;
+export function ClientMark({ name, logo, logoEscuro, size = 32, largo = false }: { name: string; logo?: string | null; logoEscuro?: string | null; size?: number; largo?: boolean }) {
+  // Wide company logos (word marks) keep their proportion instead of being squeezed into a square. On the dark theme the
+  // install's dark version is used (e.g. the white word mark); without one, the logo sits on a white chip.
+  if (logo && largo) return (
+    <picture className="shrink-0">
+      {logoEscuro && <source srcSet={logoEscuro} media="(prefers-color-scheme: dark)" />}
+      <img src={logo} alt={name} className={`object-contain ${logoEscuro ? '' : 'dark:rounded-md dark:bg-white dark:px-1.5 dark:py-0.5'}`} style={{ height: size * 0.85, width: 'auto', maxWidth: size * 4.5, boxSizing: 'content-box' }} />
+    </picture>
+  );
   if (logo) {
     return <img src={logo} alt={name} className="rounded-md object-contain bg-white border border-border shrink-0" style={{ width: size, height: size, padding: Math.round(size / 10) }} />;
   }

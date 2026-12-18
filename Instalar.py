@@ -265,7 +265,7 @@ open(f"{STAGE}/config/areas.json", "w", encoding="utf-8").write(json.dumps(AREAS
 casos = json.loads(ic.trocar_catalogo(ler(ENV.get("CASOS_JSON") or "vc/casos.json"), CATALOG))
 assert casos.get("casos") and casos.get("workshops"), "casos.json sem casos ou workshops"
 open(f"{STAGE}/config/casos.json", "w", encoding="utf-8").write(json.dumps(casos, ensure_ascii=False, indent=1))
-for chave, padrao, destino in (("MARCA_LOGO", "vc/marca.png", "marca-logo.png"), ("PROGRAMA_IMAGEM", "vc/mais-ia-logo.png", "programa.png"),
+for chave, padrao, destino in (("MARCA_LOGO", "vc/marca.png", "marca-logo.png"), ("MARCA_LOGO_ESCURO", "vc/marca-escuro.png", "marca-logo-escuro.png"), ("PROGRAMA_IMAGEM", "vc/mais-ia-logo.png", "programa.png"),
                                ("PROGRAMA_IMAGEM_EN", "vc/mais-ai-logo.png", "programa-en.png"),
                                ("PREMIO_CAMISETA", "vc/premio-camiseta.jpg", "premio-camiseta.jpg")):
     shutil.copy(f"{ROOT}/{ENV.get(chave) or padrao}", f"{STAGE}/config/{destino}")

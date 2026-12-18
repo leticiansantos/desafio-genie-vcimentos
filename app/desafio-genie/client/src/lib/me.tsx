@@ -53,11 +53,22 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const jornadaDados = me?.jornada === 'dados';
   useEffect(() => {
     const s = document.documentElement.style;
-    if (cor) { s.setProperty('--cliente', cor); s.setProperty('--cliente-soft', `color-mix(in oklch, ${cor} 14%, var(--card))`); }
-    else { s.removeProperty('--cliente'); s.removeProperty('--cliente-soft'); }
-    // "Seus dados" journey: the company colour is the accent of the whole app (links, badges, highlights).
-    if (cor && jornadaDados) { s.setProperty('--brand', cor); s.setProperty('--brand-soft', `color-mix(in oklch, ${cor} 12%, var(--card))`); }
-    else { s.removeProperty('--brand'); s.removeProperty('--brand-soft'); }
+    const escuro = window.matchMedia('(prefers-color-scheme: dark)');
+    const aplicar = () => {
+      // A dark company colour (e.g. navy) disappears on the dark theme: text, borders and rings use a light tint of it there,
+      // and solid fills keep the real colour (--brand-solid, see index.css), so white text on them stays readable.
+      const destaque = cor && escuro.matches ? `color-mix(in oklch, ${cor} 40%, white)` : cor;
+      if (cor) { s.setProperty('--cliente', cor); s.setProperty('--cliente-soft', `color-mix(in oklch, ${cor} 14%, var(--card))`); }
+      else { s.removeProperty('--cliente'); s.removeProperty('--cliente-soft'); }
+      // "Seus dados" journey: the company colour is the accent of the whole app (links, badges, highlights).
+      if (cor && destaque && jornadaDados) {
+        s.setProperty('--brand', destaque); s.setProperty('--brand-solid', cor);
+        s.setProperty('--brand-soft', `color-mix(in oklch, ${cor} ${escuro.matches ? 35 : 12}%, var(--card))`);
+      } else { s.removeProperty('--brand'); s.removeProperty('--brand-solid'); s.removeProperty('--brand-soft'); }
+    };
+    aplicar();
+    escuro.addEventListener('change', aplicar);
+    return () => escuro.removeEventListener('change', aplicar);
   }, [cor, jornadaDados]);
   // First visit of someone not registered yet: the tour opens by itself until it is closed once.
   const tour = manual || (!fechado && Boolean(me) && !me?.tourVisto && !me?.participante?.registrado);
