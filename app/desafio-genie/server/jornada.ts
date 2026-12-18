@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Application, Request, Response } from 'express';
 import { z } from 'zod';
 import { CASOS } from './genieOne';
+import { nomesWorkspace, perguntasGenieOne } from './usoGenie';
 import { ErroMensagem, tokenOuVazio, validarMensagem } from './genieMensagem';
 import { em, TextoSchema, type Idioma } from '../shared/casos';
 
@@ -335,6 +336,37 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
       q(`SELECT email, tabela FROM ${S}.planilha`),
       q(`SELECT email, tema, camiseta FROM ${S}.inscricao_pitch`),
     ]);
+    // People who opened the app (one 'acesso' event per day) but never finished the sign-up: one more pending step for the ambassadors.
+    const ac = await q(`SELECT e.email, min(e.criado_em) AS primeiro, max(e.criado_em) AS ultimo, COUNT(*) AS dias FROM ${S}.evento e
+        LEFT JOIN ${S}.participante p ON p.email = e.email WHERE e.tipo = 'acesso' AND p.registrado_em IS NULL GROUP BY e.email ORDER BY max(e.criado_em) DESC`)
+      .catch(() => ({ rows: [] as Record<string, unknown>[] }));
+    const quando = (v: unknown) => (v instanceof Date ? v.toISOString() : txt(v));
+    // Genie One questions per month of the journey (phase 1 month and pitch month), counting the ones asked outside the app
+    // (audit view). Without the system tables, the questions asked in the app are used instead.
+    const meses = [...new Set([DATAS.fase1Fim.slice(0, 7), DATAS.fase2Inicio.slice(0, 7)])];
+    let g1 = await perguntasGenieOne(meses);
+    const g1Fonte: 'sistema' | 'app' = g1 ? 'sistema' : 'app';
+    if (!g1) {
+      const app_ = await q(`SELECT email, to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') AS mes, COUNT(*) AS n FROM ${S}.dados_resposta
+          WHERE response_id NOT LIKE 'geral-%' GROUP BY 1, 2`).catch(() => ({ rows: [] as Record<string, unknown>[] }));
+      g1 = new Map();
+      for (const x of app_.rows) { const e = txt(x.email); const o = g1.get(e) ?? {}; o[txt(x.mes)] = Number(x.n ?? 0); g1.set(e, o); }
+    }
+    const porMes = (e: string) => meses.map((m) => g1?.get(e.toLowerCase())?.[m] ?? 0);
+    // Questions asked in the app per month (Genie One and the general agent), so a person who only asked the agent also counts.
+    const noApp = await q(`SELECT lower(email) AS email, to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') AS mes, COUNT(*) AS n FROM ${S}.dados_resposta GROUP BY 1, 2`)
+      .catch(() => ({ rows: [] as Record<string, unknown>[] }));
+    const appPor = new Map<string, Record<string, number>>();
+    for (const x of noApp.rows) { const e = txt(x.email); const o = appPor.get(e) ?? {}; o[txt(x.mes)] = Number(x.n ?? 0); appPor.set(e, o); }
+    const appMes = (e: string) => meses.map((m) => appPor.get(e.toLowerCase())?.[m] ?? 0);
+    const semCadastro = ac.rows.map((x) => ({ email: txt(x.email), primeiroAcesso: quando(x.primeiro), ultimoAcesso: quando(x.ultimo), dias: Number(x.dias ?? 0), g1Meses: porMes(txt(x.email)) }))
+      .filter((x) => x.email && !isEmbaixador(x.email));
+    // People who asked Genie One (outside the app) but never opened it: they count as users of the program too.
+    const conhecidos = new Set([...pa.rows.map((p) => txt(p.email).toLowerCase()), ...ac.rows.map((x) => txt(x.email).toLowerCase())]);
+    const nomes = await nomesWorkspace().catch(() => new Map<string, string>());
+    const soGenieOne = [...(g1Fonte === 'sistema' ? g1.keys() : [])].filter((e) => !conhecidos.has(e) && !isEmbaixador(e))
+      .map((e) => ({ email: e, nome: nomes.get(e) ?? '', g1Meses: porMes(e) })).filter((x) => x.g1Meses.some((n) => n > 0))
+      .sort((a, b) => b.g1Meses.reduce((s, n) => s + n, 0) - a.g1Meses.reduce((s, n) => s + n, 0));
     const respPor = new Map<string, RespostaVista[]>();
     const nPerg = new Map<string, number>();
     for (const x of r.rows) {
@@ -358,7 +390,7 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
       if (ck.planilha) a.planilhas += 1; if (ck.inscricao) a.inscritos += 1; if (ck.concluida) a.concluiram += 1;
       areas.set(nome, a);
       return { email: e, nome: txt(p.nome), area: nome, genieOne: ck.perguntaGenieOne, agente: ck.perguntaAgente, dados: ck.dados, planilha: ck.planilha,
-        inscricao: ck.inscricao, tema: insc.get(e)?.tema ?? null, feitos: ck.feitos, perguntas: nPerg.get(e) ?? 0 };
+        inscricao: ck.inscricao, tema: insc.get(e)?.tema ?? null, feitos: ck.feitos, perguntas: nPerg.get(e) ?? 0, g1Meses: porMes(e), appMeses: appMes(e) };
     }).sort((x, y) => y.feitos - x.feitos || x.nome.localeCompare(y.nome));
     const lista = [...areas.values()].sort((x, y) => y.cadastrados - x.cadastrados);
     const total = zero();
@@ -373,7 +405,7 @@ export function rotasJornada(app: Application, { q, S, userOf, hoje, isEmbaixado
       contar(`SELECT COUNT(*) AS n FROM ${S}.interesse_workshop`),
     ]);
     const perguntas = { genieOne: r.rows.reduce((t, x) => t + Number(x.n1 ?? 0), 0), agente: r.rows.reduce((t, x) => t + Number(x.nag ?? 0), 0) };
-    res.json({ fase: faseDe(hoje(req)), datas: DATAS, total, areas: lista, pessoas, tamanhos, extras: { avaliados, resultados, interesse, perguntas } });
+    res.json({ fase: faseDe(hoje(req)), datas: DATAS, total, areas: lista, pessoas, semCadastro, soGenieOne, genieOneMeses: meses, genieOneFonte: g1Fonte, tamanhos, extras: { avaliados, resultados, interesse, perguntas } });
   }));
   // Ambassadors: the Genie Pitch sign-ups with theme, data and T-shirt (CSV, Excel-friendly). The prize goes to the top 200 of the ranking.
   app.get('/api/jornada/inscricoes.csv', wrap(async (req, res) => {

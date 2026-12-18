@@ -23,7 +23,8 @@ import { AdminPerfis } from '../components/AdminPerfis';
 import { AdminJornada, ParticipantesJornada } from '../components/AdminJornada';
 
 const ABAS = ['hoje', 'participantes', 'uso', 'perfis', 'lembretes', 'moderacao', 'ideias', 'perguntas', 'pitch', 'videos', 'calendario', 'equipe', 'personalizacao'];
-const abaInicial = () => { const a = new URLSearchParams(window.location.search).get('aba') ?? ''; return ABAS.includes(a) ? a : 'hoje'; };
+// No ?aba= in the URL: '' (each journey opens on its own first tab: Participantes in "Seus dados", Hoje in the missions).
+const abaInicial = () => { const a = new URLSearchParams(window.location.search).get('aba') ?? ''; return ABAS.includes(a) ? a : ''; };
 
 const Part = z.array(z.object({
   email: z.string(), nome: z.string(), area: z.string(), registrado: z.boolean(), pontos: z.number(), perguntas: z.number(),
@@ -72,7 +73,7 @@ export function Embaixadores() {
   const reg = part.filter((p) => p.registrado);
   // "Seus dados" journey: the M1 to M7 tabs (today, reminders, moderation, ideas, calendar) do not apply.
   const jornada = me.jornada === 'dados';
-  const abaAtual = jornada && ['hoje', 'lembretes', 'moderacao', 'ideias'].includes(aba) ? 'jornada' : aba;
+  const abaAtual = !aba ? (jornada ? 'participantes' : 'hoje') : jornada && ['hoje', 'lembretes', 'moderacao', 'ideias'].includes(aba) ? 'jornada' : aba;
   const m5 = me.missoes.find((m) => m.codigo === 'M5');
   return (
     <div className="space-y-6">
@@ -87,13 +88,14 @@ export function Embaixadores() {
       </div>}
 
       <Tabs value={abaAtual} onValueChange={setAba}>
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-2" data-tour="abas">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-2 print:hidden" data-tour="abas">
           <div className="flex flex-col gap-1">
             <span className="eyebrow px-1">Acompanhar</span>
             <TabsList className="h-auto flex-wrap justify-start [&>button]:flex-none">
+              {jornada && <TabsTrigger value="participantes">Participantes</TabsTrigger>}
               {jornada && <TabsTrigger value="jornada">Desafio Seus dados</TabsTrigger>}
               {!jornada && <TabsTrigger value="hoje" data-tour="aba-hoje">Hoje{(me.missoes.some((m) => m.aguardando) || pendentes > 0) && <span className="ml-1.5 size-2 rounded-full bg-[var(--warn)] inline-block" aria-label="há algo para fazer hoje" />}</TabsTrigger>}
-              <TabsTrigger value="participantes">Participantes</TabsTrigger>
+              {!jornada && <TabsTrigger value="participantes">Participantes</TabsTrigger>}
               <TabsTrigger value="uso" data-tour="aba-uso">Uso do Genie</TabsTrigger>
               <TabsTrigger value="perfis" data-tour="aba-perfis">Perfis</TabsTrigger>
               {!jornada && <TabsTrigger value="lembretes">Lembretes</TabsTrigger>}

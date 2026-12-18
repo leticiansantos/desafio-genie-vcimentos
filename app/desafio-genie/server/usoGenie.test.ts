@@ -10,7 +10,7 @@ vi.mock('@databricks/sdk-experimental', () => ({
   WorkspaceClient: class { apiClient = { request: h.request }; },
 }));
 
-import { custoMedioMes, filtroCsv, limparTabelaSys, sysAudit } from './usoGenie';
+import { custoMedioMes, filtroCsv, limparTabelaSys, perguntasGenieOne, sysAudit } from './usoGenie';
 
 const ok = { status: { state: 'SUCCEEDED' }, result: { data_array: [] } };
 const falha = { status: { state: 'FAILED', error: { message: 'boom' } } };
@@ -66,5 +66,31 @@ describe('filtroCsv (B15c)', () => {
     expect(filtroCsv('x"\r\nSet-Cookie: a')).toBe('todos');
     expect(filtroCsv(undefined)).toBe('todos');
     expect(filtroCsv(['ativos'])).toBe('todos');
+  });
+});
+
+describe('perguntasGenieOne (Genie One questions per person, outside the app too)', () => {
+  it('sums per person and month and keeps only the asked months', async () => {
+    h.request.mockResolvedValue({ status: { state: 'SUCCEEDED' }, result: { data_array: [
+      ['ana@x.com', '2026-12', '3'], ['ana@x.com', '2026-12', '2'], ['bia@x.com', '2027-01', '1'], ['caio@x.com', '2026-11', '9'],
+    ] } });
+    const mapa = await perguntasGenieOne(['2026-12', '2027-01']);
+    expect(mapa?.get('ana@x.com')).toEqual({ '2026-12': 5 });
+    expect(mapa?.get('bia@x.com')).toEqual({ '2027-01': 1 });
+    expect(mapa?.has('caio@x.com')).toBe(false);
+    const q = calls().find((c) => String(c.payload?.statement).includes('createGenieChatResponse'));
+    expect(q).toBeDefined();
+  });
+  it('returns null (not cached) when the audit query fails, so the caller falls back to the app', async () => {
+    h.request.mockResolvedValue(falha);
+    expect(await perguntasGenieOne(['2025-03'])).toBeNull();
+    const n = calls().length;
+    expect(await perguntasGenieOne(['2025-03'])).toBeNull();
+    expect(calls().length).toBeGreaterThan(n);
+  });
+  it('rejects malformed months without querying', async () => {
+    h.request.mockResolvedValue(ok);
+    expect(await perguntasGenieOne(['dez/26'])).toBeNull();
+    expect(h.request).not.toHaveBeenCalled();
   });
 });

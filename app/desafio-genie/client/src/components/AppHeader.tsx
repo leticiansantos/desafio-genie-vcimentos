@@ -36,7 +36,7 @@ export function AppHeader() {
   const itens = nav(me?.jornada, pitchAberto(me)).filter((n) => (!n.soDados || Boolean(me?.chatDados)) && (!n.restrito || me?.embaixador) && !n.semTopo);
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
+    <header className="print:hidden sticky top-0 z-20 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
       <div className="max-w-6xl mx-auto h-14 px-3 md:px-6 flex items-center gap-3">
         <NavLink to={'/' + hojeParam()} className="flex items-center gap-2.5 shrink-0" aria-label={t('geral.nav.inicio')}>
           {me && <ClientMark name={me.empresaCurta} logo={me.logo} size={me.jornada === 'dados' ? 25 : 30} largo={me.jornada === 'dados'} />}

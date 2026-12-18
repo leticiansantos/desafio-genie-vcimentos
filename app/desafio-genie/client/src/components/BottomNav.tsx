@@ -22,7 +22,7 @@ export function BottomNav() {
   const maisAtivo = mais.some((n) => n.to === pathname);
   const pendente = me?.participante?.registrado ? proximoPasso(me).fase === 'passo' : false;
   return (
-    <nav className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" aria-label={t('geral.barra.navegacao')} data-tour="nav">
+    <nav className="print:hidden lg:hidden fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" aria-label={t('geral.barra.navegacao')} data-tour="nav">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${barra.length + 1}, minmax(0, 1fr))` }}>
         {barra.map((n) => (
           <NavLink key={n.to} to={n.to + hojeParam()} end={n.to === '/'} className={({ isActive }) => tab(isActive || Boolean(n.tambem?.includes(pathname)))}>

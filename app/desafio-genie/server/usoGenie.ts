@@ -88,7 +88,7 @@ function filtroWorkspaces(): string {
 
 /** Workspace users (display names) for the people who use Genie but are not in the app; cached for a day. */
 let nomesCache: { em: number; mapa: Map<string, string> } | null = null;
-async function nomesWorkspace(): Promise<Map<string, string>> {
+export async function nomesWorkspace(): Promise<Map<string, string>> {
   if (nomesCache && Date.now() - nomesCache.em < 86_400_000) return nomesCache.mapa;
   const mapa = new Map<string, string>();
   try {
@@ -360,4 +360,40 @@ export function rotasUsoGenie(app: Application, ctx: Ctx) {
     res.setHeader('Content-Disposition', `attachment; filename="uso-genie-${u.mes}-${f}.csv"`);
     res.send('﻿' + linhas.map((l) => l.map(cel).join(';')).join('\n'));
   }));
+}
+
+/**
+ * Genie One questions per person in two months (Brasília time), from the audit view: they include the questions asked
+ * outside the app (a Genie One tab). null when the system tables cannot be read yet (the caller falls back to the app).
+ * Cached for 10 minutes; a failure is not cached.
+ */
+const g1Cache = new Map<string, { em: number; v: Promise<Map<string, Record<string, number>> | null> }>();
+export function perguntasGenieOne(meses: string[]): Promise<Map<string, Record<string, number>> | null> {
+  const chave = meses.join(',');
+  const c = g1Cache.get(chave);
+  if (c && Date.now() - c.em < 600_000) return c.v;
+  const v = (async () => {
+    if (!meses.every((m) => /^\d{4}-\d{2}$/.test(m))) return null;
+    try {
+      const audit = await sysAudit();
+      const rows = await sqlSp(`SELECT lower(user_identity.email) AS email, date_format(from_utc_timestamp(event_time, 'America/Sao_Paulo'), 'yyyy-MM') AS mes, COUNT(*) AS n
+        FROM ${audit}
+        WHERE action_name = 'createGenieChatResponse' AND response.status_code = 200 AND user_identity.email LIKE '%@%'
+          AND event_date BETWEEN date_sub(CAST(:ini AS DATE), 1) AND last_day(CAST(:fim AS DATE))${filtroWorkspaces()}
+        GROUP BY ALL`, [{ name: 'ini', value: `${meses[0]}-01` }, { name: 'fim', value: `${meses[meses.length - 1]}-01` }]);
+      const mapa = new Map<string, Record<string, number>>();
+      for (const r of rows) {
+        const e = String(r[0] ?? ''); const m = String(r[1] ?? '');
+        if (!e || !meses.includes(m)) continue;
+        const x = mapa.get(e) ?? {}; x[m] = (x[m] ?? 0) + Number(r[2] ?? 0); mapa.set(e, x);
+      }
+      return mapa;
+    } catch (e) {
+      console.warn('[uso] perguntas ao Genie One pelas tabelas de sistema:', (e as Error).message.slice(0, 200));
+      g1Cache.delete(chave);
+      return null;
+    }
+  })();
+  g1Cache.set(chave, { em: Date.now(), v });
+  return v;
 }
